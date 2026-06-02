@@ -2,6 +2,7 @@ export interface InvoiceItem {
   description: string;
   quantity: number;
   unitPrice: number;
+  taxRate?: number; // percentage (e.g., 20)
 }
 
 export interface Invoice {
@@ -9,6 +10,7 @@ export interface Invoice {
   clientName: string;
   clientEmail: string;
   clientAddress?: string;
+  clientCountry?: string;
   invoiceNumber: string;
   issueDate: string;
   dueDate: string;
@@ -17,7 +19,10 @@ export interface Invoice {
   discountRate: number; // percentage (e.g., 5)
   items: InvoiceItem[];
   notes?: string;
+  paymentNotes?: string;
+  termsConditions?: string;
   status: 'paid' | 'pending' | 'draft' | 'overdue';
+  template?: "Modern" | "Executive" | "Minimal"; // Factorized templates: Modern (Stripes/QuickBooks), Executive (Dark Navy/Gold), Minimal (Swiss Minimalist)
 }
 
 export interface MetricCardValue {

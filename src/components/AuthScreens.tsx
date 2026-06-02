@@ -1,7 +1,7 @@
 import { useState, FormEvent } from "react";
 import { Mail, Lock, User, ArrowRight, Sparkles, ChevronLeft, AlertCircle, Info, Sun, Moon } from "lucide-react";
 import { FakturasTextLogo } from "./FakturasLogo";
-import { supabase, isSupabaseConfigured, validateEmail } from "../lib/supabase";
+import { supabase, validateEmail } from "../lib/supabase";
 
 interface AuthScreensProps {
   currentView: "login" | "signup" | "forgot-password";
@@ -43,27 +43,6 @@ export default function AuthScreens({
     setLoading(true);
 
     try {
-      if (!isSupabaseConfigured) {
-        // Safe fallback Sandbox mode when Supabase variables are not specified yet in settings
-        setTimeout(() => {
-          setLoading(false);
-          if (currentView === "login") {
-            const mockUser = {
-              email,
-              user_metadata: { full_name: fullName || email.split("@")[0] },
-              id: "sandbox-user-id",
-            };
-            onAuthSuccess(mockUser);
-            setView("dashboard");
-          } else if (currentView === "signup") {
-            setSuccess("Your account was created in Sandbox mode. Click 'Sign In' to access the dashboard.");
-          } else {
-            setSuccess("A password reset link has been simulated successfully.");
-          }
-        }, 800);
-        return;
-      }
-
       if (currentView === "login") {
         const { data, error: authError } = await supabase!.auth.signInWithPassword({
           email,
@@ -76,7 +55,7 @@ export default function AuthScreens({
           setView("dashboard");
         }
       } else if (currentView === "signup") {
-        const { data, error: authError } = await supabase!.auth.signUp({
+        const { error: authError } = await supabase!.auth.signUp({
           email,
           password,
           options: {
@@ -87,7 +66,8 @@ export default function AuthScreens({
         });
 
         if (authError) throw authError;
-        setSuccess("Registration successful! Please check your inbox for the confirmation link.");
+
+        setSuccess("Account created. Please check your email to confirm your account.");
       } else if (currentView === "forgot-password") {
         const { error: authError } = await supabase!.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/#dashboard`,
@@ -98,20 +78,26 @@ export default function AuthScreens({
       }
     } catch (err: any) {
       console.error("Auth error:", err);
-      setError(err.message || "An unexpected error occurred.");
+      
+      const errMsg = err.message || "";
+      let userMessage = "An unexpected error occurred during authorization. Please try again.";
+      
+      if (errMsg.toLowerCase().includes("invalid grant") || errMsg.toLowerCase().includes("invalid login credentials")) {
+        userMessage = "Invalid credentials. Please verify your email address and password.";
+      } else if (errMsg.toLowerCase().includes("email already") || errMsg.toLowerCase().includes("user already registered") || errMsg.toLowerCase().includes("already exists")) {
+        userMessage = "An account with this email address already exists. Please Sign In instead.";
+      } else if (errMsg.toLowerCase().includes("password should be") || errMsg.toLowerCase().includes("weak password") || errMsg.toLowerCase().includes("signup_password_unacceptable")) {
+        userMessage = "Weak password. Your password must be at least 6 characters long.";
+      } else if (errMsg.toLowerCase().includes("email not confirmed") || errMsg.toLowerCase().includes("confirm your email") || errMsg.toLowerCase().includes("verification") || errMsg.toLowerCase().includes("not_confirmed")) {
+        userMessage = "Email verification is required. Please check your inbox and click the confirmation link to verify your account.";
+      } else {
+        userMessage = err.message || "An unexpected error occurred.";
+      }
+      
+      setError(userMessage);
     } finally {
       setLoading(false);
     }
-  };
-
-  const skipToSandbox = () => {
-    const mockUser = {
-      email: "finance@fakturas-sandbox.com",
-      user_metadata: { full_name: "Sandbox Administrator" },
-      id: "sandbox-user-id-direct",
-    };
-    onAuthSuccess(mockUser);
-    setView("dashboard");
   };
 
   return (
@@ -186,30 +172,6 @@ export default function AuthScreens({
             </h3>
           </div>
 
-          {!isSupabaseConfigured && (
-            <div className={`mb-6 p-4 rounded-xl border text-xs space-y-2 transition-all ${
-              isDarkMode 
-                ? "bg-[#F5C542]/5 border-[#F5C542]/20 text-slate-300" 
-                : "bg-[#F5C542]/10 border-[#F5C542]/30 text-slate-800"
-            }`}>
-              <div className="flex items-start gap-2">
-                <Info className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-[#F5C542]">Supabase Credentials Pending:</span>
-                  <p className="mt-1 font-light leading-relaxed">
-                    Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the AI Studio Secrets panel. Running in <strong>Sandbox mode</strong> for instant preview.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={skipToSandbox}
-                type="button"
-                className="w-full text-center text-[#F5C542] hover:brightness-110 font-bold hover:underline transition-all block pt-1 select-none cursor-pointer"
-              >
-                Instant Access via Sandbox &rarr;
-              </button>
-            </div>
-          )}
 
           {error && (
             <div className={`mb-6 p-4 rounded-xl border text-xs flex items-start gap-2.5 animate-shake ${

@@ -14,7 +14,7 @@ import { FakturasLogo, FakturasTextLogo } from "./components/FakturasLogo";
 import { Invoice } from "./types";
 import AuthScreens from "./components/AuthScreens";
 import DashboardView from "./components/DashboardView";
-import { supabase, isSupabaseConfigured } from "./lib/supabase";
+import { supabase } from "./lib/supabase";
 // @ts-ignore
 import heroScene from "./assets/images/fakturas_new_hero_1779476323472.png";
 
@@ -63,7 +63,7 @@ function parseInvoiceHeuristic(prompt: string): Invoice {
     
     items = [
       {
-        description: lowercasePrompt.includes("design") ? "Enterprise Visual System Architecture Design" : "Distributed Smart Ledger Auditing Protocols",
+        description: lowercasePrompt.includes("design") ? "Enterprise Visual System Architecture Design" : "Professional Consulting & System Integration Services",
         quantity: hours,
         unitPrice: rate
       }
@@ -82,7 +82,7 @@ function parseInvoiceHeuristic(prompt: string): Invoice {
     vatRate: lowercasePrompt.includes("vat") || lowercasePrompt.includes("tax") ? 20 : 0,
     discountRate: lowercasePrompt.includes("discount") || lowercasePrompt.includes("code") ? 10 : 0,
     items,
-    notes: "Integrated with Fakturas ledger verification compliance systems.",
+    notes: "Thank you for your business. Standard payment instructions apply.",
     status: "pending"
   };
 }
@@ -125,21 +125,12 @@ export default function App() {
 
   // Auth synchronization effect
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setAuthLoading(false);
-      const cached = localStorage.getItem("fakturas_sandbox_user");
-      if (cached) {
-        setUser(JSON.parse(cached));
-      }
-      return;
-    }
-
-    supabase!.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setAuthLoading(false);
     });
 
-    const { data: { subscription } } = supabase!.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setAuthLoading(false);
     });
@@ -180,11 +171,7 @@ export default function App() {
   }, [route, user, authLoading]);
 
   const handleLogout = async () => {
-    if (isSupabaseConfigured) {
-      await supabase!.auth.signOut();
-    } else {
-      localStorage.removeItem("fakturas_sandbox_user");
-    }
+    await supabase.auth.signOut();
     setUser(null);
     navigateTo("landing");
   };
@@ -260,7 +247,7 @@ export default function App() {
         throw new Error("Gemini fallback triggered");
       }
     } catch {
-      // Execute local parser offline/sandbox mode instantly
+      // Execute client-side visual synthesizer securely
       console.log("Leveraging ultra-resilient heuristic parser...");
       const mockInv = parseInvoiceHeuristic(text);
       setSyntheticInvoice(mockInv);
@@ -296,9 +283,6 @@ export default function App() {
         setView={navigateTo} 
         onAuthSuccess={(u) => {
           setUser(u);
-          if (!isSupabaseConfigured) {
-            localStorage.setItem("fakturas_sandbox_user", JSON.stringify(u));
-          }
         }}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
@@ -496,7 +480,7 @@ export default function App() {
                 onClick={() => { setMobileMenuOpen(false); user ? navigateTo("dashboard") : navigateTo("signup"); }}
                 className="bg-[#F5C542] hover:bg-[#ffeb99] text-[#050B1A] font-extrabold tracking-[0.12em] py-2 px-5 rounded-[12px] text-[9px] uppercase shadow-[0_4px_12px_rgba(245,197,66,0.2)] active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-[#F5C542]/20"
               >
-                {user ? "ACCESS LEDGER" : "START FREE"}
+                {user ? "ACCESS DASHBOARD" : "START FREE"}
               </button>
             </div>
           </div>
@@ -655,13 +639,13 @@ export default function App() {
           <div className="w-full max-w-4xl text-center space-y-3 mt-4 mb-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5C542]/10 border border-[#F5C542]/20 text-[#F5C542] text-[9.5px] font-mono uppercase tracking-[0.15em] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-ping" />
-              <span>Interactive Application Sandbox</span>
+              <span>Interactive Application Environment</span>
             </div>
             <h2 className={`font-serif-luxury text-3xl sm:text-5xl tracking-tight transition-colors duration-300 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
               Live Product Preview
             </h2>
             <p className={`text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed transition-colors duration-300 ${isDarkMode ? "text-slate-400" : "text-slate-600"}`}>
-              Test the actual invoice generation module below. Experience how easily Fakturas handles smart currency translation, automated ledger matching, and direct compliant billing output.
+              Test the actual invoice generation module below. Experience how easily Fakturas handles smart currency translation, automated invoice matching, and direct professional billing output.
             </p>
           </div>
 
@@ -812,7 +796,7 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-2.5 font-sans">
                   <div className="w-5 h-5 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-[#F5C542] text-[10px] shrink-0 font-bold font-mono">✓</div>
-                  <span className={isDarkMode ? "text-slate-300" : "text-slate-700"}>Generates structured ledger entries instantly</span>
+                  <span className={isDarkMode ? "text-slate-300" : "text-slate-700"}>Generates structured billing records instantly</span>
                 </div>
                 <div className="flex items-center gap-2.5 font-sans">
                   <div className="w-5 h-5 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-[#F5C542] text-[10px] shrink-0 font-bold font-mono">✓</div>
@@ -876,7 +860,7 @@ export default function App() {
                   onClick={scrollToPlayground}
                   className="bg-[#F5C542] hover:bg-[#ffeb99] text-[#050B1A] font-extrabold text-[10px] px-3.5 py-1.5 rounded transition-all active:scale-95 shadow-md shadow-[#F5C542]/20 border border-[#F5C542]/20"
                 >
-                  Try Sandbox
+                  Try Dashboard
                 </button>
               </div>
             </div>
@@ -914,7 +898,7 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-gold-500 shrink-0" />
-                    <span>Multi-Currency Sandbox Engine</span>
+                    <span>Multi-Currency Cloud Engine</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-gold-500 shrink-0" />
@@ -1215,10 +1199,10 @@ export default function App() {
                             : "bg-slate-50 border-slate-200 text-[#07122A] focus:border-[#F5C542]/50"
                         }`}
                       >
-                        <option value="enterprise">Enterprise Ledger Suite ($149)</option>
-                        <option value="api">Treasury API Webhook integration</option>
-                        <option value="compliance">Corporate compliance & VAT Article 203</option>
-                        <option value="other">General secure inquiries</option>
+                        <option value="enterprise">Enterprise Invoicing Suite ($149)</option>
+                        <option value="api">Developer API & Webhook integration</option>
+                        <option value="compliance">Corporate Compliance & Tax configurations</option>
+                        <option value="other">General Business Inquiries</option>
                       </select>
                     </div>
 
@@ -1285,7 +1269,7 @@ export default function App() {
                 <div className="space-y-1">
                   <h4 className={`text-xs font-sans uppercase tracking-wider font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>GLOBAL HEADQUARTERS</h4>
                   <p className="text-[11px] text-slate-500 font-sans">Berlin, Germany</p>
-                  <p className="text-[10px] leading-relaxed text-slate-400">Engineering, product, and European compliance sandbox infrastructure.</p>
+                  <p className="text-[10px] leading-relaxed text-slate-400">Engineering, product, and European compliance cloud infrastructure.</p>
                 </div>
               </div>
 
@@ -1330,14 +1314,14 @@ export default function App() {
                 <span className={`font-display font-semibold tracking-[0.2em] text-sm select-none ${isDarkMode ? "text-white" : "text-slate-900"}`}>FAKTURAS</span>
               </div>
               <p className="text-[10px] leading-relaxed text-slate-500">
-                FAKTURAS Treasury Technologies Inc. <br />
-                Pristine digital ledgers verified globally under automated cryptographic standards.
+                FAKTURAS Invoicing Technologies Inc. <br />
+                Professional billing and smart invoicing solutions built for modern businesses.
               </p>
             </div>
 
             {/* Col 2 Product */}
             <div className="space-y-3 text-left">
-              <h4 className={`text-[10px] tracking-wider uppercase font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>Ledger Suite</h4>
+              <h4 className={`text-[10px] tracking-wider uppercase font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>Product Suite</h4>
               <ul className="space-y-2 text-[10px]">
                 <li><a href="#features" className="hover:text-gold-500">AI Synthesizer</a></li>
                 <li><a href="#features" className="hover:text-gold-500">VAT Article Compliance</a></li>
@@ -1353,7 +1337,7 @@ export default function App() {
                 <li><a href="#pricing" className="hover:text-gold-500">Pricing Models</a></li>
                 <li><a href="#features" className="hover:text-gold-500">Developer Documentation</a></li>
                 <li><a href="#features" className="hover:text-gold-500">Compliance Guideline Book</a></li>
-                <li><a href="#features" className="hover:text-gold-500">Status Node Ledger</a></li>
+                <li><a href="#features" className="hover:text-gold-500">System Platform Status</a></li>
               </ul>
             </div>
 

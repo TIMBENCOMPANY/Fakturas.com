@@ -468,7 +468,7 @@ export default function DashboardMockup({ isDarkMode }: DashboardMockupProps) {
                 </div>
               </div>
 
-              {/* VAT Breakdown Ledger Table */}
+              {/* VAT Breakdown Table */}
               <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? "border-white/5 bg-white/[0.01]" : "border-slate-100 bg-white"}`}>
                 <div className={`grid grid-cols-[80px_1fr_100px_100px] p-2.5 font-mono text-[9.5px] font-bold text-slate-400 border-b ${isDarkMode ? "border-white/5 bg-white/[0.02]" : "border-slate-150 bg-slate-50/50"}`}>
                   <span>COUNTRY</span>
@@ -503,8 +503,8 @@ export default function DashboardMockup({ isDarkMode }: DashboardMockupProps) {
           {activeTab === "timeline" && (
             <div className="space-y-4 animate-fadeIn text-left">
               <div>
-                <h3 className={`text-base font-semibold tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>Audit Activity Timeline</h3>
-                <p className="text-slate-400 text-[10px] mt-0.5">Real-time ledger activity and cryptographic verification logs.</p>
+                <h3 className={`text-base font-semibold tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>Activity Timeline</h3>
+                <p className="text-slate-400 text-[10px] mt-0.5">Real-time activity logs and billing updates.</p>
               </div>
 
               {/* Vertical timeline items */}
@@ -583,7 +583,7 @@ export default function DashboardMockup({ isDarkMode }: DashboardMockupProps) {
               </span>
             </div>
             <div className="font-mono text-[#F5C542] font-semibold flex items-center gap-1">
-              <span>LEDGERS SYNCED REAL-TIME</span>
+              <span>DATA SYNCED REAL-TIME</span>
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
             </div>
           </div>

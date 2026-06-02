@@ -8,10 +8,10 @@ interface AILoaderProps {
 
 const steps = [
   { id: 1, text: "Consulting Fakturas LLM Core...", icon: Cpu },
-  { id: 2, text: "Extracting ledger deliverables & rates...", icon: Coins },
+  { id: 2, text: "Extracting invoice line items & rates...", icon: Coins },
   { id: 3, text: "Cross-referencing multi-currency exchange tables...", icon: Sparkles },
   { id: 4, text: "Verifying tax, VAT, and regulatory compliance...", icon: ShieldCheck },
-  { id: 5, text: "Constructing double-entry ledger journals...", icon: FileSpreadsheet },
+  { id: 5, text: "Constructing professional invoice structures...", icon: FileSpreadsheet },
   { id: 6, text: "Generating ultra-high-resolution dynamic invoice...", icon: FileCheck },
 ];
 
@@ -56,7 +56,7 @@ export default function AILoader({ onComplete, promptText }: AILoaderProps) {
 
       <div className="max-w-md w-full glass-panel p-8 rounded-2xl relative z-10 border border-gold-500/20">
         <h4 className="text-sm font-mono uppercase tracking-[0.25em] text-gold-400/80 mb-2 text-center">Fakturas Intelligence Core</h4>
-        <h3 className="text-xl font-semibold text-white mb-6 text-center tracking-tight">Synthesizing Smart Ledger</h3>
+        <h3 className="text-xl font-semibold text-white mb-6 text-center tracking-tight">Synthesizing Smart Invoice</h3>
 
         {/* Display Prompt being parsed */}
         <div className="bg-royal-900/60 border border-slate-800 p-3 rounded-lg mb-6 text-xs text-slate-300 italic font-mono truncate">
