@@ -206,12 +206,12 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await expect(
     page.getByRole("heading", { name: "Create your workspace" }),
   ).toBeVisible();
-  await page.getByText("Delete my account", { exact: true }).click();
+  await page.locator("summary").filter({hasText: /^Delete my account$/}).click();
   await page.getByLabel("Confirm your account email").fill(email);
   await page
     .getByRole("checkbox", { name: "Permanently erase my account" })
     .check();
-  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.locator("details[open] form").getByRole("button", { name: "Delete my account", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Your workspace" }),
   ).toBeVisible();
