@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 
+test.use({ actionTimeout: 15_000 });
+
 async function capturedSignInMail(request: APIRequestContext, email: string) {
   const mailbox = "http://127.0.0.1:54324/api/v1";
   let message: { Text: string; HTML: string } | undefined;
@@ -102,6 +104,7 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await page
     .getByRole("link", { name: "Monthly schedule and reminders" })
     .click();
+  await expect(page.getByText(/QA Buyer · \$150\.00/)).toBeVisible();
   await page.getByLabel("Next monthly issue date").fill("2099-01-31");
   await page.getByLabel("Payment reminder delay in days").fill("2");
   await page.getByRole("button", { name: "Save schedule" }).click();

@@ -52,6 +52,7 @@ export default async function Settings({
     s = settings.data,
     remindOn = queue.data?.remind_on;
   const today = new Date().toISOString().slice(0, 10);
+  const amount = money(BigInt(doc.total_minor), doc.currency as Currency);
   const fields = (
     <>
       <input type="hidden" name="source" value={id} />
@@ -65,7 +66,7 @@ export default async function Settings({
       <h1>Schedule for {doc.number}</h1>
       <p>
         <Link href={"/workspace/documents/" + id}>View source invoice</Link> ·{" "}
-        {doc.client} · {money(doc.total_minor, doc.currency as Currency)}
+        {doc.client} · {amount}
       </p>
       {messages[result] && (
         <p role={["saved", "reviewed"].includes(result) ? "status" : "alert"}>
@@ -109,7 +110,7 @@ export default async function Settings({
           <>
             <p>
               Follow up with {doc.client} about {doc.number}. The outstanding
-              amount is {money(doc.total_minor, doc.currency as Currency)}, due{" "}
+              amount is {amount}, due{" "}
               {doc.due_on}.
             </p>
             {role === "owner" && (
