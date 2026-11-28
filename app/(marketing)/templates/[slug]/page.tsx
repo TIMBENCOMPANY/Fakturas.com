@@ -25,6 +25,13 @@ export default async function TemplateDetail(props: Props) {
   const template = await findTemplate(props);
   return (
     <section className="mk-wrap mk-interior">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
+        "@context":"https://schema.org", "@type":"BreadcrumbList", itemListElement:[
+          { "@type":"ListItem", position:1, name:"FAKTURAS", item:"https://fakturas.com/" },
+          { "@type":"ListItem", position:2, name:"Invoice templates", item:"https://fakturas.com/templates" },
+          { "@type":"ListItem", position:3, name:template.name+" invoice template", item:"https://fakturas.com/templates/"+template.id }
+        ]
+      })}}/>
       <Link className="mk-back" href="/templates">
         <ArrowLeft /> All templates
       </Link>

@@ -25,3 +25,11 @@ For hosted email links, set AUTH_SITE_ORIGIN to the exact HTTPS preview origin a
 The GitHub disposable workspace workflow starts Supabase locally, captures an OTP in Mailpit and exercises onboarding, issuing, payment tracking, private archive retrieval and export with a synthetic account. This workflow requires a Docker-capable runner.
 
 Optional AI drafting requires operator configuration plus workspace-owner consent. The integration and billing webhook are disabled by default. The [subscription integration guide](lib/billing/README.md) covers sandbox activation, trusted mappings and reconciliation.
+
+## Hosted beta
+
+The Vercel Preview on the development branch uses the dedicated EU Supabase project. Use the stable [beta sign-in](https://fakturas-com-git-dev-saas-rebuild-2026-11-29-tim-ben-s-projects.vercel.app/login) so the initiating browser and PKCE callback share a cookie origin. Vercel deployment protection requires team access or a preview sharing link. In Supabase Auth, use this exact branch origin as the Site URL and its /auth/confirm path as the redirect allowlist entry.
+
+In the workspace document editor, Save draft preserves an unfinished invoice or quote. Open it again from Documents. Issuing a saved draft allocates its number and removes the draft in one transaction. On an issued invoice, owners can configure a monthly review date and payment reminder. Due invoices are issued on owner confirmation. The review queue sends no automatic emails.
+
+The [billing guide](lib/billing/README.md) covers the disabled Paddle sandbox subscription adapter and its trusted workspace mappings. Merchant subscription billing is separate from settling customers’ invoices.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/lib/documents/brand";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import type { CSSProperties } from "react";
 import { templates } from "../../lib/documents/templates";
@@ -14,8 +15,8 @@ export function Sheet({ template }: { template: Template }) {
     >
       <div className="mk-sheet">
         <div className="mk-sheet-brand">
-          <i />
-          {template.name.toUpperCase()} STUDIO
+          <BrandMark size={14} />
+          FAKTURAS
         </div>
         <div className="mk-sheet-title">Invoice</div>
         <div className="mk-sheet-id">INV–0024</div>

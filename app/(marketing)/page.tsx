@@ -54,6 +54,13 @@ const schema = {
       url: "https://fakturas.com/",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
+      featureList: [
+        "Invoice and quote creation",
+        "Multi-currency invoicing",
+        "VAT and discounts",
+        "PDF export",
+        "Payment tracking",
+      ],
       publisher: { "@id": "https://fakturas.com/#organization" },
     },
   ],
@@ -129,6 +136,38 @@ export default function Home() {
             <TemplateCard key={t.id} template={t} />
           ))}
         </div>
+      </section>
+      <section
+        className="mk-wrap mk-questions"
+        aria-labelledby="invoice-questions"
+      >
+        <h2 id="invoice-questions">Before your first invoice</h2>
+        <details>
+          <summary>Can I download an invoice without an account?</summary>
+          <p>
+            Yes. Open the free invoice generator, enter your business and client
+            details, add the work you’re billing for, then download the PDF. A
+            workspace lets you save drafts, issue numbered invoices and track
+            payment.
+          </p>
+        </details>
+        <details>
+          <summary>How are discounts and VAT calculated?</summary>
+          <p>
+            For each line, FAKTURAS multiplies quantity by unit price, subtracts
+            the line discount and applies your VAT rate to the discounted
+            amount. Each step rounds to the currency’s minor unit. Your
+            workspace totals remain grouped by currency.
+          </p>
+        </details>
+        <details>
+          <summary>Can I turn a quote into an invoice?</summary>
+          <p>
+            Yes. Open an issued quote in your workspace and choose “Create
+            invoice from quote.” Review the copied terms, set the dates and
+            issue it with a new invoice number.
+          </p>
+        </details>
       </section>
     </>
   );

@@ -653,13 +653,6 @@
   align-items: center;
   gap: 6px;
 }
-.mk-sheet-brand i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--sheet-accent);
-  border-radius: 50%;
-}
 .mk-sheet-title {
   font: 700 40px/1.1 var(--display-font);
   letter-spacing: -0.07em;
@@ -970,4 +963,30 @@
   .mk-kicker {
     font-size: 9px;
   }
+}
+.mk-questions {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  max-width: 56rem;
+}
+.mk-questions h2 {
+  font: 650 clamp(1.7rem, 4vw, 2.6rem) var(--display-font);
+}
+.mk-questions details {
+  border-bottom: 1px solid var(--edge);
+  padding-block: 1rem;
+}
+.mk-questions summary {
+  cursor: pointer;
+  color: var(--white);
+  font-weight: 600;
+}
+.mk-questions details p {
+  color: var(--muted);
+  max-width: 65ch;
+  line-height: 1.65;
+}
+.mk-mat-signature .mk-sheet-title {
+  background: var(--sheet-accent);
+  color: #151515;
+  padding: 5px 9px 7px;
 }

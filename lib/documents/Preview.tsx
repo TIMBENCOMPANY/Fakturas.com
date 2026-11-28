@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { calculate, money, type Draft } from "./model";
-import { templateFor } from "./templates";
+import { foregroundOn, templateFor } from "./templates";
+import { BrandMark } from "./brand";
 export function Preview({
   draft: d,
   number = "Draft",
@@ -18,7 +19,12 @@ export function Preview({
   return (
     <article
       className={`invoice-paper paper-${style.layout} table-${style.tableStyle}`}
-      style={{ "--accent": d.accent } as CSSProperties}
+      style={
+        {
+          "--accent": d.accent,
+          "--accent-ink": foregroundOn(d.accent),
+        } as CSSProperties
+      }
       aria-label="Document preview"
     >
       <header>
@@ -87,11 +93,15 @@ export function Preview({
         ))}
       </dl>
       {d.notes && (
-        <footer>
+        <section className="paper-notes">
           <small>Notes</small>
           <p>{d.notes}</p>
-        </footer>
+        </section>
       )}
+      <footer className="paper-imprint">
+        <BrandMark size={16} />
+        <span>Created with FAKTURAS</span>
+      </footer>
     </article>
   );
 }

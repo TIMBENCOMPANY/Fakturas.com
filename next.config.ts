@@ -10,7 +10,9 @@ const privatePaths = [
 ];
 const config: NextConfig = {
   poweredByHeader: false,
-  outputFileTracingIncludes: { "/*": ["./assets/pdf/**/*"] },
+  outputFileTracingIncludes: {
+    "/*": ["./assets/pdf/**/*", "./public/brand/fakturas-mark.png"],
+  },
   async headers() {
     const protectedPaths =
       process.env.VERCEL_ENV === "preview" ? ["/:path*"] : privatePaths;

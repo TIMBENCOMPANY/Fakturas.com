@@ -29,6 +29,7 @@ type Props = {
   clients?: Client[];
   products?: Product[];
   suggest?: Suggest;
+  saveDraft?: (d: Draft) => Promise<{error?: string}>;
   save?: (
     d: Draft,
     request: string,
@@ -40,6 +41,7 @@ export function Editor({
   products = [],
   save,
   suggest,
+  saveDraft,
 }: Props) {
   const [draft, set] = useState(initial),
     [error, setError] = useState(""),
@@ -127,7 +129,8 @@ export function Editor({
   );
   return (
     <div className="doc-grid">
-      <form className="doc-form" onSubmit={submit}>
+      <form className="doc-form" id="document-fields" onSubmit={submit}>
+        <a href="#document-preview" className="doc-mobile-jump">View live preview ↓</a>
         <fieldset disabled={busy}>
           <legend>Document settings</legend>
           <div className="doc-fields">
@@ -176,6 +179,7 @@ export function Editor({
             <label>
               Template
               <select
+                aria-label="Template"
                 value={draft.template}
                 onChange={(e) => {
                   const t = templateFor(e.target.value);
@@ -342,13 +346,25 @@ export function Editor({
           {txt("notes", "Payment instructions or terms", true)}
         </fieldset>
         {error && <p role="alert">{error}</p>}
+        {saveDraft && <button type="button" disabled={busy} onClick={async () => {
+          setBusy(true);
+          setError("");
+          try {
+            const result = await saveDraft(draft);
+            if (result.error) throw Error(result.error);
+            router.push("/workspace/documents?saved=1");
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not save the draft.");
+          } finally { setBusy(false); }
+        }}>Save draft</button>}
         <button type="submit" className="doc-primary" disabled={busy}>
           {busy ? "Preparing…" : save ? "Issue " + draft.kind : "Download PDF"}
         </button>
       </form>
-      <aside className="doc-preview">
-        <h2>Live preview</h2>
+      <aside className="doc-preview" id="document-preview">
+        <div className="doc-preview-bar"><h2>Live preview</h2><span>{templateFor(draft.template).name}</span></div>
         <Preview draft={draft} />
+        <a href="#document-fields" className="doc-mobile-jump">Back to editor ↑</a>
       </aside>
     </div>
   );

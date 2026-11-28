@@ -33,3 +33,9 @@ The document detail view supports repeating an issued invoice and turning a quot
 The document list derives overdue status from the UTC calendar date and the stored due date. A future reminder job should re-read the current payment status and the tenant's delivery preference immediately before sending. Persist a unique (document, reminder stage, due date) key and provider acceptance ID to handle retries. Automatic dispatch is disabled.
 
 Online invoice collection is separate from SaaS subscriptions. When connecting a payment provider, bind a payment intent to an immutable document, amount in minor units, currency and workspace. Confirm settlement on a verified webhook and record a unique provider transaction before changing invoice status. A browser redirect can display progress but cannot authorize settlement.
+
+## Draft editing and review queues
+
+A workspace can hold 100 unpublished invoice or quote drafts. Writers save against a revision, allowing an identical retry and rejecting conflicting edits. Issuing locks the workspace, verifies the revision, calls the existing numbering and entitlement transaction with the draft ID as the idempotency key and removes the draft. Drafts, schedules and issued occurrences are included in owner exports and follow workspace deletion.
+
+Monthly schedules retain an anchor day across short months. PostgreSQL records one issuance per source and UTC occurrence, advances the schedule atomically and retains the source payment terms. The review queue derives reminder eligibility from the due date, owner preference and payment status. The Paddle sandbox adapter verifies signed webhook payloads, re-reads provider state and applies entitlements only to an operator-bound subscription. A workspace can have one billing provider binding.

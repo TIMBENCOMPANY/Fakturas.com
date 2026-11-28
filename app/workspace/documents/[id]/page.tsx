@@ -31,6 +31,7 @@ export default async function DocumentPage({
         <h1>{data.number}</h1>
         <p>Status · {data.status}</p>
         <div className="doc-actions">
+          {data.kind === "invoice" && <Link href={"/workspace/schedules/"+id}>Monthly schedule and reminders</Link>}
           {role !== "viewer" && (
             <Link href={"/workspace/documents/new?copy=" + id}>
               {data.kind === "quote"

@@ -23,34 +23,42 @@ export default async function Dashboard() {
   const rows = (summary.data ?? []) as Summary[];
   return (
     <>
-      <h1>Revenue dashboard</h1>
-      {role !== "viewer" && (
-        <div className="ws-row">
-          <Link className="ws-action" href="/workspace/documents/new">
-            Create invoice
-          </Link>
-          <Link href="/workspace/documents/new?kind=quote">Create quote</Link>
-        </div>
-      )}
-      <section className="ws-grid">
+      <div className="ws-dashboard-heading">
+        <h1>Revenue dashboard</h1>
+        {role !== "viewer" && (
+          <div className="ws-row">
+            <Link className="ws-action" href="/workspace/documents/new">
+              Create invoice
+            </Link>
+            <Link href="/workspace/documents/new?kind=quote">Create quote</Link>
+          </div>
+        )}
+      </div>
+      <section className="ws-revenue-grid" aria-label="Revenue by currency">
         {rows.length ? (
           rows.map((s) => (
-            <div className="ws-panel" key={s.currency}>
+            <div className="ws-revenue" key={s.currency}>
               <h2>{s.currency} revenue</h2>
-              <p>Paid invoices</p>
+              <p>Received</p>
               <strong className="ws-stat">
                 {money(BigInt(s.received), s.currency, workspace.locale)}
               </strong>
-              <p>
-                Outstanding ·{" "}
-                {money(BigInt(s.outstanding), s.currency, workspace.locale)}
-                <br />
-                {s.invoice_count} invoices
-              </p>
+              <dl>
+                <div>
+                  <dt>Outstanding</dt>
+                  <dd>
+                    {money(BigInt(s.outstanding), s.currency, workspace.locale)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Invoices issued</dt>
+                  <dd>{s.invoice_count}</dd>
+                </div>
+              </dl>
             </div>
           ))
         ) : (
-          <div className="ws-panel">
+          <div className="ws-revenue">
             <h2>No invoices yet</h2>
             <p>
               Your paid and outstanding balances will appear here, grouped by

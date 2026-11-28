@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {BrandMark} from "@/lib/documents/brand";
 import { Editor } from "@/lib/documents/Editor";
 import { emptyDraft } from "@/lib/documents/model";
 import { templateFor } from "@/lib/documents/templates";
@@ -17,9 +18,9 @@ export default async function Generator({
 }) {
   const t = templateFor((await searchParams).template || "signature");
   return (
-    <main className="doc-shell">
+    <main className="doc-shell doc-public">
       <nav>
-        <Link href="/">← FAKTURAS</Link>
+        <Link href="/" className="doc-brand"><BrandMark/> FAKTURAS</Link>
         <Link href="/login">Sign in</Link>
       </nav>
       <h1>Invoice generator</h1>

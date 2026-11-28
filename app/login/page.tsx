@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { authenticationOrigin } from "@/lib/db/origin";
 import { configured } from "@/lib/db/server";
 import { sendCode, verifyCode } from "./actions";
 import "../workspace/workspace.css";
@@ -12,6 +14,11 @@ export default async function Login({
 }: {
   searchParams: Promise<{ step?: string; error?: string }>;
 }) {
+  const origin = authenticationOrigin();
+  // PKCE requires the initiating and returning browser to share a cookie origin.
+  if (process.env.VERCEL_ENV === "preview" && origin && (await headers()).get("host") !== new URL(origin).host) {
+    redirect(origin + "/login");
+  }
   const { step, error } = await searchParams;
   const email = (await cookies()).get("fakturas-login-email")?.value;
   const verify = step === "verify" && Boolean(email);
@@ -79,4 +86,5 @@ export default async function Login({
     </main>
   );
 }
+
 

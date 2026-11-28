@@ -3,7 +3,7 @@ export const templates = [
   [
     "signature",
     "Signature",
-    "#A36B0D",
+    "#F5BB48",
     "band",
     "A gold-accented header and generous spacing.",
   ],
@@ -92,4 +92,15 @@ export const templates = [
 }));
 export function templateFor(id: string) {
   return templates.find((template) => template.id === id) ?? templates[0];
+}
+export function foregroundOn(accent: string) {
+  const luminance = [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+    const value = parseInt(accent.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return (
+      sum +
+      weight *
+        (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+    );
+  }, 0);
+  return luminance > 0.179 ? "#000000" : "#ffffff";
 }

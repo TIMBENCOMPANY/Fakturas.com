@@ -1,7 +1,13 @@
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
-import { emptyDraft, emptyItem } from "@/lib/documents/model";
+import {
+  calculate,
+  currencies,
+  type Currency,
+  emptyDraft,
+  emptyItem,
+} from "@/lib/documents/model";
 const db = new PGlite();
 const a = crypto.randomUUID(),
   b = crypto.randomUUID(),
@@ -52,6 +58,47 @@ beforeAll(async () => {
   await identity(a);
 });
 afterAll(() => db.close());
+it("matches preview and PostgreSQL rounding across every supported currency", async () => {
+  for (const currency of Object.keys(currencies) as Currency[]) {
+    const digits = currencies[currency];
+    const price = digits === 0 ? "37" : "37." + "1".repeat(digits);
+    const items = [
+      {
+        ...emptyItem(),
+        description: "Fractional service",
+        price,
+        quantity: "2.375",
+        discount: "12.57",
+        vat: "18.5",
+      },
+      {
+        ...emptyItem(),
+        description: "Credit in full",
+        price,
+        quantity: "1",
+        discount: "100",
+        vat: "5",
+      },
+    ];
+    await db.exec("begin");
+    try {
+      const record = await issue(crypto.randomUUID(), {
+        ...draft,
+        currency,
+        items,
+      });
+      const { rows } = await db.query<{ amount: string }>(
+        "select total_minor::text as amount from public.documents where id=$1",
+        [record.rows[0].id],
+      );
+      expect(rows[0].amount, currency).toBe(
+        calculate(items, currency).total.toString(),
+      );
+    } finally {
+      await db.exec("rollback");
+    }
+  }
+});
 it("requires owner opt-in and enforces per-user and shared workspace AI quotas", async () => {
   const ws = crypto.randomUUID();
   const users = Array.from({ length: 3 }, () => crypto.randomUUID());

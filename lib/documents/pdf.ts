@@ -3,7 +3,7 @@ import path from "node:path";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { money, validateDraft, type Draft } from "./model";
-import { templateFor } from "./templates";
+import { foregroundOn, templateFor } from "./templates";
 
 export async function renderPdf(d: Draft, number = "Draft") {
   const totals = validateDraft(d);
@@ -16,6 +16,9 @@ export async function renderPdf(d: Draft, number = "Draft") {
     await readFile(path.join(process.cwd(), "assets/pdf/DejaVuSans.ttf")),
     { subset: true },
   );
+  const mark = await pdf.embedPng(
+    await readFile(path.join(process.cwd(), "public/brand/fakturas-mark.png")),
+  );
   const hex = d.accent.slice(1);
   const channels = [0, 2, 4].map(
     (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
@@ -23,16 +26,7 @@ export async function renderPdf(d: Draft, number = "Draft") {
   const accent = rgb(channels[0], channels[1], channels[2]),
     ink = rgb(0.09, 0.09, 0.09),
     white = rgb(1, 1, 1);
-  const contrast =
-    channels.reduce(
-      (sum, v, i) =>
-        sum +
-        [0.2126, 0.7152, 0.0722][i] *
-          (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
-      0,
-    ) > 0.179
-      ? ink
-      : white;
+  const contrast = foregroundOn(d.accent) === "#000000" ? rgb(0, 0, 0) : white;
   const { layout, tableStyle } = templateFor(d.template);
   let page = pdf.addPage([595, 842]),
     y = 788;
@@ -87,14 +81,22 @@ export async function renderPdf(d: Draft, number = "Draft") {
       y -= size + 6;
     }
   }
-  const title = d.kind === "quote" ? "QUOTE" : "INVOICE";
+  const title = d.kind === "quote" ? "Quote" : "Invoice";
+  const headerSize = layout === "masthead" ? 37 : 34;
+  const sellerHeader = wrap(d.seller, 365, 10)[0];
   if (layout === "band") {
     page.drawRectangle({ x: 0, y: 747, width: 595, height: 95, color: accent });
-    draw(title, 40, 783, 27, contrast);
+    draw(sellerHeader, 40, 810, 10, contrast);
+    draw(title, 40, 762, headerSize, contrast);
+    draw(number, 555 - width(number, 12), 766, 12, contrast);
   } else if (layout === "masthead") {
-    draw(title, (595 - width(title, 27)) / 2, 783, 27);
+    draw(sellerHeader, (595 - width(sellerHeader, 10)) / 2, 808, 10);
+    draw(title, (595 - width(title, headerSize)) / 2, 763, headerSize);
+    draw(number, 555 - width(number, 10), 753, 10);
   } else {
-    draw(title, 40, 783, 27);
+    draw(sellerHeader, 40, 808, 10);
+    draw(title, 40, 762, headerSize);
+    right(number, 555, 766, 12);
     if (layout === "sidebar")
       page.drawRectangle({ x: 0, y: 0, width: 12, height: 842, color: accent });
   }
@@ -104,25 +106,30 @@ export async function renderPdf(d: Draft, number = "Draft") {
     thickness: 2,
     color: accent,
   });
-  y = 713;
-  para(number, 14);
-  para(
-    "Issued " +
-      d.date +
-      "     •     " +
-      (d.kind === "quote" ? "Valid until " : "Due ") +
-      d.due,
-  );
-  y -= 8;
-  para("FROM", 9);
-  para(d.seller, 13);
-  if (d.sellerAddress) para(d.sellerAddress);
-  y -= 6;
-  para("BILL TO", 9);
-  para(d.client, 13);
-  if (d.clientAddress) para(d.clientAddress);
-  if (d.email) para(d.email);
-  y -= 10;
+  draw("Issued", 40, 718, 9);
+  draw(d.date, 40, 700, 12);
+  draw(d.kind === "quote" ? "Valid until" : "Due date", 305, 718, 9);
+  draw(d.due, 305, 700, 12);
+  y = 664;
+  const sellerLines = [
+    ...wrap(d.seller, 240, 12),
+    ...wrap(d.sellerAddress, 240, 10),
+  ];
+  const clientLines = [
+    ...wrap(d.client, 240, 12),
+    ...wrap(d.clientAddress, 240, 10),
+    ...wrap(d.email, 240, 10),
+  ];
+  draw("FROM", 40, y, 9);
+  draw("BILL TO", 305, y, 9);
+  y -= 20;
+  for (let i = 0; i < Math.max(sellerLines.length, clientLines.length); i++) {
+    ensure(15);
+    if (sellerLines[i]) draw(sellerLines[i], 40, y, i === 0 ? 12 : 10);
+    if (clientLines[i]) draw(clientLines[i], 305, y, i === 0 ? 12 : 10);
+    y -= 15;
+  }
+  y -= 16;
   function tableHead() {
     ensure(46);
     if (tableStyle === "compact")
@@ -185,8 +192,18 @@ export async function renderPdf(d: Draft, number = "Draft") {
     ["VAT", totals.vat],
     ["Total (" + d.currency + ")", totals.total],
   ] as const) {
-    draw(label, 325, y, 11);
-    right(money(value, d.currency), 550, y, 11);
+    const isTotal = label.startsWith("Total");
+    if (isTotal) {
+      page.drawLine({
+        start: { x: 320, y: y + 13 },
+        end: { x: 555, y: y + 13 },
+        thickness: 1.25,
+        color: accent,
+      });
+      y -= 5;
+    }
+    draw(label, 325, y, isTotal ? 14 : 10);
+    right(money(value, d.currency), 550, y, isTotal ? 14 : 10);
     y -= 20;
   }
   if (d.notes) {
@@ -196,14 +213,35 @@ export async function renderPdf(d: Draft, number = "Draft") {
     para(d.notes);
   }
   const pages = pdf.getPages();
-  pages.forEach((p, i) =>
+  pages.forEach((p, i) => {
+    p.drawLine({
+      start: { x: 40, y: 46 },
+      end: { x: 555, y: 46 },
+      thickness: 0.4,
+      color: rgb(0.82, 0.82, 0.82),
+    });
+    p.drawRectangle({
+      x: 40,
+      y: 21,
+      width: 16,
+      height: 16,
+      color: rgb(0, 0, 0),
+    });
+    p.drawImage(mark, { x: 42, y: 23, width: 12, height: 12 });
+    p.drawText("Created with FAKTURAS", {
+      x: 62,
+      y: 25,
+      font,
+      size: 8,
+      color: ink,
+    });
     p.drawText(String(i + 1) + " / " + pages.length, {
       x: 520,
       y: 25,
       font,
       size: 8,
       color: ink,
-    }),
-  );
+    });
+  });
   return pdf.save();
 }

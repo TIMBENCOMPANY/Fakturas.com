@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BrandMark } from "@/lib/documents/brand";
+import { WorkspaceNav } from "./workspace-nav";
 import { requireWorkspace } from "@/lib/db/server";
 import { navigation, workspaceLanguage } from "@/lib/i18n/navigation";
 import { signOut } from "../login/actions";
@@ -24,20 +26,14 @@ export default async function WorkspaceLayout({
     <div className="ws ws-shell" dir={locale === "ar" ? "rtl" : "ltr"}>
       <header lang={locale}>
         <Link href="/" className="ws-brand">
-          FAKTURAS
+          <BrandMark /> FAKTURAS
         </Link>
         <span>{workspace.name}</span>
         <form action={signOut}>
           <button className="ws-secondary">{labels[7]}</button>
         </form>
       </header>
-      <nav lang={locale} aria-label="Workspace">
-        {routes.map((route, index) => (
-          <Link key={route} href={"/workspace" + route}>
-            {labels[index]}
-          </Link>
-        ))}
-      </nav>
+      <WorkspaceNav routes={routes} labels={labels} locale={locale} />
       <main className="ws-content">{children}</main>
     </div>
   );

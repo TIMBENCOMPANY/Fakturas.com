@@ -10,13 +10,14 @@ import {
 } from "@/lib/documents/model";
 import { Editor } from "@/lib/documents/Editor";
 import { issueDocument } from "../actions";
+import { storeDraft, issueDraft } from "../draft-actions";
 import { aiConfigured } from "@/lib/documents/ai";
 import { generateSuggestions, toggleAiDrafts } from "./ai-actions";
 import "@/lib/documents/document.css";
 export default async function NewDocument({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string; copy?: string }>;
+  searchParams: Promise<{ kind?: string; copy?: string; draft?: string }>;
 }) {
   const { db, workspace: w, role } = await requireWorkspace();
   if (role === "viewer")
@@ -67,10 +68,27 @@ export default async function NewDocument({
     draft = { ...snapshot, date: draft.date, due: draft.due };
   }
   draft.kind = query.kind === "quote" ? "quote" : "invoice";
+  const draftId = query.draft || crypto.randomUUID();
+  let revision = 0;
+  if (query.draft) {
+    if (!/^[0-9a-f-]{36}$/i.test(draftId)) notFound();
+    const { data, error } = await db
+      .from("document_drafts")
+      .select("revision,payload")
+      .eq("workspace_id", w.id)
+      .eq("id", draftId)
+      .maybeSingle();
+    if (error) throw Error("Unable to load saved draft.");
+    if (!data) notFound();
+    revision = data.revision;
+    draft = data.payload as Draft;
+  }
   return (
     <div className="doc-shell">
       <Link href="/workspace/documents">← Documents</Link>
-      <h1>New {draft.kind}</h1>
+      <h1>
+        {revision ? "Edit" : "New"} {draft.kind}
+      </h1>
       <p>Issued documents keep a permanent copy of these details.</p>
       {aiAvailable && role === "owner" && (
         <form action={toggleAiDrafts} className="doc-actions">
@@ -84,7 +102,10 @@ export default async function NewDocument({
         initial={draft}
         clients={clients.data}
         products={products.data}
-        save={issueDocument}
+        save={
+          revision ? issueDraft.bind(null, draftId, revision) : issueDocument
+        }
+        saveDraft={storeDraft.bind(null, draftId, revision)}
         suggest={aiEnabled ? generateSuggestions : undefined}
       />
     </div>

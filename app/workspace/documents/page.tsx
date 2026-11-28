@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { SavedDrafts } from "./saved-drafts";
 import { requireWorkspace } from "@/lib/db/server";
 import { money, type Currency } from "@/lib/documents/model";
 import "@/lib/documents/document.css";
 export default async function Documents({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; error?: string; saved?: string }>;
 }) {
   const { db, workspace, role } = await requireWorkspace();
   const page = Math.max(
@@ -28,6 +29,13 @@ export default async function Documents({
     <div className="doc-shell">
       <Link href="/workspace">← Dashboard</Link>
       <h1>Documents</h1>
+      <Link href="/workspace/schedules">Invoice schedules and reminders</Link>
+      {(await searchParams).error === "draft" && (
+        <p role="alert">
+          The draft changed. Check the current version before discarding it.
+        </p>
+      )}
+      {(await searchParams).saved === "1" && <p role="status">Draft saved.</p>}
       {role !== "viewer" && (
         <div className="doc-actions">
           <Link className="doc-link-btn" href="/workspace/documents/new">
@@ -36,6 +44,7 @@ export default async function Documents({
           <Link href="/workspace/documents/new?kind=quote">Create quote</Link>
         </div>
       )}
+      <SavedDrafts />
       {!data.length ? (
         <p>No documents on this page.</p>
       ) : (

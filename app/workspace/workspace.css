@@ -202,3 +202,192 @@
   text-align: start;
   padding: 0.5rem;
 }
+.ws {
+  --ws-bg: #0d0e0f;
+  --ws-card: #171819;
+  --ws-border: #38383c;
+  font-family: var(--body-font);
+  font-variant-numeric: tabular-nums;
+}
+.ws a:hover {
+  text-decoration: underline;
+}
+.ws .ws-brand,
+.doc-brand {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  font-family: var(--display-font);
+  font-size: 1.08rem;
+  letter-spacing: 0.015em;
+}
+.ws-card .ws-brand::before {
+  content: "";
+  background: #000 url("/brand/fakturas-mark.png") center/contain no-repeat;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+.ws-shell > header,
+.ws-shell > nav {
+  padding-inline: max(20px, calc((100% - 76rem) / 2));
+}
+.ws-shell > header {
+  background: #070708;
+  min-height: 65px;
+  flex-wrap: nowrap;
+}
+.ws-shell > header > span {
+  border-inline-start: 1px solid #444;
+  padding-inline-start: 1rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ws-shell > nav {
+  display: block;
+  background: #101112;
+  padding-block: 0;
+}
+.ws-shell > nav > div {
+  display: flex;
+  gap: clamp(0.75rem, 2.4vw, 2.4rem);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  scrollbar-color: #454547 #141415;
+}
+.ws-shell > nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding-inline: 0.15rem;
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: #bcbdc0;
+  border-block-end: 2px solid transparent;
+}
+.ws-shell > nav a[aria-current] {
+  color: #f5bb48;
+  border-color: #f5bb48;
+  font-weight: 650;
+}
+.ws-shell > nav a:hover {
+  color: #fff;
+}
+.ws-shell > nav a:focus-visible {
+  outline-offset: -4px;
+}
+.ws-content {
+  max-width: 79rem;
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 32px) 64px;
+}
+.ws-panel {
+  padding: clamp(17px, 2.2vw, 30px);
+}
+.ws-panel > h2:first-child,
+.ws-revenue h2 {
+  margin-top: 0;
+}
+.ws-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+.ws-dashboard-heading h1,
+.ws-dashboard-heading .ws-row {
+  margin: 0;
+}
+.ws-revenue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+.ws-revenue {
+  padding: clamp(20px, 3vw, 36px);
+  background: #191a1b;
+  border: 1px solid #3b3c3e;
+  border-radius: 8px;
+}
+.ws-revenue h2 {
+  font-size: 1.15rem;
+}
+.ws-revenue p {
+  margin-block: 0.5rem 0.15rem;
+}
+.ws-revenue .ws-stat {
+  display: block;
+  font-family: var(--display-font);
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  color: white;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.ws-revenue dl {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ws-border);
+}
+.ws-revenue dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+.ws-revenue dt {
+  color: #bebec1;
+}
+.ws-revenue dd {
+  margin: 0;
+}
+.ws-content .doc-shell {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+.ws-content .invoice-paper p,
+.ws-content .invoice-paper strong {
+  color: inherit;
+}
+.ws-content .invoice-paper p {
+  margin: 0;
+}
+.ws-content .invoice-paper header h2 {
+  margin: 0;
+}
+.ws :is(input, textarea, select):focus-visible {
+  border-color: #f5bb48;
+  outline: 2px solid #f5bb48;
+  outline-offset: 1px;
+}
+.ws :is(button, .ws-action):hover {
+  filter: brightness(1.08);
+}
+@media (max-width: 650px) {
+  .ws-shell > header {
+    gap: 0.6rem;
+  }
+  .ws-shell > header > span {
+    padding-inline-start: 0.6rem;
+  }
+  .ws-shell > nav > div {
+    gap: 1.05rem;
+  }
+  .ws-dashboard-heading {
+    gap: 0.6rem;
+  }
+  .ws-shell > header,
+  .ws-shell > nav {
+    padding-inline: 16px;
+  }
+  .ws input,
+  .ws select,
+  .ws textarea {
+    font-size: 16px;
+  }
+}

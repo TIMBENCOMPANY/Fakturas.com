@@ -66,7 +66,7 @@ export function emptyDraft(): Draft {
     date: now.toISOString().slice(0, 10),
     due: new Date(now.getTime() + 30 * 86400000).toISOString().slice(0, 10),
     template: "signature",
-    accent: "#A36B0D",
+    accent: templates[0].accent,
     notes: "",
     items: [emptyItem()],
   };
