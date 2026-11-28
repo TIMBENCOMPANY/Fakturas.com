@@ -4,8 +4,25 @@ import type { Draft } from "@/lib/documents/model";
 export const runtime = "nodejs";
 const maxBytes = 96000;
 const bursts = new Map<string, { count: number; expires: number }>();
+function hasSameOrigin(req: Request) {
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return false;
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    const parsed = new URL(origin);
+    return (
+      ["http:", "https:"].includes(parsed.protocol) &&
+      parsed.origin === origin &&
+      parsed.host === host.toLowerCase()
+    );
+  } catch {
+    return false;
+  }
+}
 export async function POST(req: Request) {
-  if (req.headers.get("origin") !== new URL(req.url).origin)
+  if (!hasSameOrigin(req))
     return new Response("Invalid origin", { status: 403 });
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return new Response("Expected JSON", { status: 415 });
