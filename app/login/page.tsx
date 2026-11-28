@@ -3,89 +3,62 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { authenticationOrigin } from "@/lib/db/origin";
 import { configured } from "@/lib/db/server";
+import { entryLocale, entryText, languageNames } from "@/lib/i18n/entry";
+import { BrandMark } from "@/lib/documents/brand";
 import { sendCode, verifyCode } from "./actions";
 import "../workspace/workspace.css";
-export const metadata = {
-  title: "Sign in | FAKTURAS",
-  robots: { index: false, follow: false },
-};
-export default async function Login({
-  searchParams,
-}: {
-  searchParams: Promise<{ step?: string; error?: string }>;
-}) {
+
+type Search = Promise<{ step?: string; error?: string; lang?: string }>;
+async function language(lang?: string) {
+  return entryLocale(lang ?? (await cookies()).get("fakturas-locale")?.value);
+}
+export async function generateMetadata({ searchParams }: { searchParams: Search }) {
+  const locale = await language((await searchParams).lang);
+  return { title: entryText(locale)("signIn"), robots: { index: false, follow: false } };
+}
+export default async function Login({ searchParams }: { searchParams: Search }) {
+  const { step, error, lang } = await searchParams;
+  const locale = await language(lang);
+  const t = entryText(locale);
+  const home = locale === "en" ? "/" : "/" + locale;
+  const login = locale === "en" ? "/login" : "/login?lang=" + locale;
   const origin = authenticationOrigin();
-  // PKCE requires the initiating and returning browser to share a cookie origin.
-  if (
-    process.env.VERCEL_ENV === "preview" &&
-    origin &&
-    (await headers()).get("host") !== new URL(origin).host
-  ) {
-    redirect(origin + "/login");
-  }
-  const { step, error } = await searchParams;
+  if (process.env.VERCEL_ENV === "preview" && origin && (await headers()).get("host") !== new URL(origin).host)
+    redirect(origin + login);
   const email = (await cookies()).get("fakturas-login-email")?.value;
   const verify = step === "verify" && Boolean(email);
   const messages: Record<string, string> = {
-    email: "Enter a valid email address.",
-    link: "This link expired or was opened in another browser. Request a new sign-in email.",
-    send: "Unable to send a sign-in email. Check the address and try again shortly.",
-    expired: "Request a new code to continue.",
-    code: "That code is invalid or expired. Try again or request a fresh code.",
+    email: t("emailError"), link: t("linkError"), send: t("sendError"),
+    expired: t("codeError"), code: t("codeError"),
   };
   return (
-    <main className="ws ws-entry">
+    <main className="ws ws-entry" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <div className="ws-card">
-        <Link className="ws-brand" href="/">
-          FAKTURAS
-        </Link>
-        <h1>{verify ? "Check your inbox" : "Your workspace"}</h1>
-        <p>
-          {verify
-            ? `Open the sign-in link in the same browser, or enter the code from the email sent to ${email}.`
-            : "Sign in or create an account with your email address."}
-        </p>
-        {!configured() ? (
-          <p role="status">
-            Sign-in will be available once the authentication service is
-            connected.
-          </p>
-        ) : (
+        <Link className="ws-brand" href={home}><BrandMark /> FAKTURAS</Link>
+        <h1>{verify ? t("inbox") : t("workspace")}</h1>
+        <p>{verify ? <>{t("verify")} <bdi>{email}</bdi></> : t("intro")}</p>
+        {!configured() ? <p role="status">{t("offline")}</p> : (
           <>
-            {error && (
-              <p role="alert">{messages[error] ?? "Please try again."}</p>
-            )}
+            {error && <p role="alert">{Object.hasOwn(messages, error) ? messages[error] : t("retry")}</p>}
             <form action={verify ? verifyCode : sendCode}>
-              {verify ? (
-                <label>
-                  One-time code
-                  <input
-                    name="token"
-                    required
-                    autoComplete="one-time-code"
-                    inputMode="numeric"
-                    pattern="[0-9]{6,10}"
-                    maxLength={10}
-                  />
-                </label>
-              ) : (
-                <label>
-                  Email address
-                  <input
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    maxLength={254}
-                  />
-                </label>
-              )}
-              <button>{verify ? "Sign in" : "Send sign-in email"}</button>
+              <input type="hidden" name="lang" value={locale} />
+              {verify ? <label>{t("token")}
+                <input name="token" required dir="ltr" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10} />
+              </label> : <label>{t("address")}
+                <input name="email" type="email" required dir="ltr" autoComplete="email" maxLength={254} />
+              </label>}
+              <button>{verify ? t("signIn") : t("send")}</button>
             </form>
-            {verify && <Link href="/login">Request a new email</Link>}
+            {verify && <Link href={login}>{t("resend")}</Link>}
           </>
         )}
-        <Link href="/">Back to homepage</Link>
+        <Link href={home}>{t("home")}</Link>
+        <nav className="entry-languages" aria-label={t("language")}>
+          {Object.entries(languageNames).map(([code, name]) => (
+            <a key={code} href={"/login?lang=" + code + (verify ? "&step=verify" : "")}
+              hrefLang={code} lang={code} aria-current={locale === code ? "true" : undefined}>{name}</a>
+          ))}
+        </nav>
       </div>
     </main>
   );

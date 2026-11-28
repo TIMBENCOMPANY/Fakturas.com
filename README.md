@@ -24,6 +24,8 @@ For hosted email links, set AUTH_SITE_ORIGIN to the exact HTTPS preview origin a
 
 ### Transactional email preparation
 
+Professional email and Resend are deferred. The future official address is `contact@fakturas.com`. This project reservation does not provision a mailbox. The settings below are for a future operator-approved activation.
+
 | Channel | Configuration to stage | Acceptance check after activation approval |
 | --- | --- | --- |
 | Supabase Auth | In the dedicated preview project, use the verified auth sender address, SMTP host `smtp.resend.com`, port 465 with TLS, username `resend`, and a dedicated sending-only key as the SMTP password. Apply the confirmation and magic-link templates and disable link tracking for auth mail. | Request sign-in with an approved external test inbox. Check the code and then a fresh link in the initiating browser, plus sender authentication in the received headers. |

@@ -2,17 +2,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 export function WorkspaceNav({
+  label,
   routes,
   labels,
   locale,
 }: {
+  label: string;
   routes: string[];
   labels: readonly string[];
   locale: string;
 }) {
   const pathname = usePathname();
   return (
-    <nav lang={locale} aria-label="Workspace">
+    <nav lang={locale} aria-label={label}>
       <div>
         {routes.map((route, index) => {
           const href = "/workspace" + route;

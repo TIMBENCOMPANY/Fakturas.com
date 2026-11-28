@@ -1,8 +1,10 @@
+import { workspaceText, type WorkspaceMessage } from "@/lib/i18n/workspace";
 import { currencies } from "@/lib/documents/model";
-export function CurrencyField({ value }: { value: string }) {
+export function CurrencyField({ value, locale = "en" }: { value: string; locale?: string }) {
+  const t = workspaceText(locale);
   return (
     <label>
-      Currency
+      {t("Currency")}
       <select name="currency" defaultValue={value}>
         {Object.keys(currencies).map((c) => (
           <option key={c}>{c}</option>
@@ -11,10 +13,11 @@ export function CurrencyField({ value }: { value: string }) {
     </label>
   );
 }
-export function TaxField({ value }: { value: number }) {
+export function TaxField({ value, locale = "en" }: { value: number; locale?: string }) {
+  const t = workspaceText(locale);
   return (
     <label>
-      VAT rate (%)
+      {t("VAT rate (%)")}
       <input
         type="number"
         name="vat"
@@ -27,8 +30,9 @@ export function TaxField({ value }: { value: number }) {
     </label>
   );
 }
-export function Notice({ error, saved }: { error?: string; saved?: string }) {
-  const reasons: Record<string, string> = {
+export function Notice({ error, saved, locale = "en" }: { error?: string; saved?: string; locale?: string }) {
+  const t = workspaceText(locale);
+  const reasons: Record<string, WorkspaceMessage> = {
     account:
       "Delete owned workspaces first, sign in again, and confirm your email.",
     permission: "Your role does not allow that action.",
@@ -37,8 +41,8 @@ export function Notice({ error, saved }: { error?: string; saved?: string }) {
     delete: "Unable to delete this record.",
   };
   return error ? (
-    <p role="alert">{reasons[error] ?? "Unable to complete this request."}</p>
+    <p role="alert">{t(Object.hasOwn(reasons, error) ? reasons[error] : "Unable to complete this request.")}</p>
   ) : saved ? (
-    <p role="status">Changes saved.</p>
+    <p role="status">{t("Changes saved.")}</p>
   ) : null;
 }

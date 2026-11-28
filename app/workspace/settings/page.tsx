@@ -1,8 +1,12 @@
+import { workspaceText, recordLabel } from "@/lib/i18n/workspace";
 import { DeleteAccount } from "../../login/delete-account";
 import { requireWorkspace } from "@/lib/db/server";
 import { saveSettings, deleteWorkspace, switchWorkspace } from "../actions";
 import { CurrencyField, TaxField, Notice } from "../fields";
-export const metadata = { title: "Business settings" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Business settings")};
+}
 
 export default async function Settings({
   searchParams,
@@ -15,14 +19,15 @@ export default async function Settings({
     .select("id,name")
     .order("name");
   if (error) throw Error("Could not load business list.");
+  const t = workspaceText(w.locale);
   return (
     <>
-      <h1>Business settings</h1>
-      <Notice {...await searchParams} />
+      <h1>{t("Business settings")}</h1>
+      <Notice locale={w.locale} {...await searchParams} />
       {list.length > 1 && (
         <form className="ws-panel" action={switchWorkspace}>
           <label>
-            Active workspace
+            {t("Active workspace")}
             <select name="workspace_id" defaultValue={w.id}>
               {list.map((s) => (
                 <option value={s.id} key={s.id}>
@@ -31,16 +36,16 @@ export default async function Settings({
               ))}
             </select>
           </label>
-          <button>Switch workspace</button>
+          <button>{t("Switch workspace")}</button>
         </form>
       )}
       <div className="ws-grid">
         <section className="ws-panel">
-          <h2>Business profile</h2>
+          <h2>{t("Business profile")}</h2>
           {role === "owner" ? (
             <form action={saveSettings}>
               <label>
-                Business name
+                {t("Business name")}
                 <input
                   name="name"
                   defaultValue={w.name}
@@ -49,7 +54,7 @@ export default async function Settings({
                 />
               </label>
               <label>
-                Billing email
+                {t("Billing email")}
                 <input
                   name="email"
                   type="email"
@@ -58,7 +63,7 @@ export default async function Settings({
                 />
               </label>
               <label>
-                Registered address
+                {t("Registered address")}
                 <textarea
                   name="address"
                   defaultValue={w.address}
@@ -66,7 +71,7 @@ export default async function Settings({
                 />
               </label>
               <label>
-                Tax country (two-letter code)
+                {t("Tax country (two-letter code)")}
                 <input
                   name="country"
                   pattern="[A-Za-z]{2}"
@@ -74,10 +79,10 @@ export default async function Settings({
                   defaultValue={w.country}
                 />
               </label>
-              <CurrencyField value={w.currency} />
-              <TaxField value={w.tax_bps} />
+              <CurrencyField locale={w.locale} value={w.currency} />
+              <TaxField locale={w.locale} value={w.tax_bps} />
               <label>
-                Formatting language
+                {t("Formatting language")}
                 <select name="locale" defaultValue={w.locale}>
                   {Object.entries({
                     en: "English",
@@ -92,7 +97,7 @@ export default async function Settings({
                   ))}
                 </select>
               </label>
-              <button>Save business profile</button>
+              <button>{t("Save business profile")}</button>
             </form>
           ) : (
             <p>
@@ -105,39 +110,37 @@ export default async function Settings({
           )}
         </section>
         <section className="ws-panel">
-          <h2>Workspace data</h2>
+          <h2>{t("Workspace data")}</h2>
           <p>
-            Current plan · {w.plan}
+            {t("Current plan")} · {w.plan}
             <br />
-            Your role · {role}
+            {t("Your role")} · {recordLabel(role, w.locale)}
           </p>
           {role === "owner" && (
             <>
               <a href="/workspace/export" className="ws-action">
-                Download JSON export
+                {t("Download JSON export")}
               </a>
               <hr />
               <details>
-                <summary>Delete workspace</summary>
+                <summary>{t("Delete workspace")}</summary>
                 <p>
-                  This permanently removes the workspace, documents, contacts,
-                  catalog and audit history for every member. Export your
-                  records and remove all private PDF archives first.
+                  {t("This permanently removes the workspace, documents, contacts, catalog and audit history for every member. Export your records and remove all private PDF archives first.")}
                 </p>
                 <form action={deleteWorkspace}>
                   <label>
-                    Enter “{w.name}” to confirm
+                    {t("Enter “{name}” to confirm", {name: w.name})}
                     <input name="confirm" required maxLength={120} />
                   </label>
                   <button className="ws-danger">
-                    Permanently delete workspace
+                    {t("Permanently delete workspace")}
                   </button>
                 </form>
               </details>
             </>
           )}
           <hr />
-          <DeleteAccount back="settings" />
+          <DeleteAccount back="settings" locale={w.locale} />
         </section>
       </div>
     </>

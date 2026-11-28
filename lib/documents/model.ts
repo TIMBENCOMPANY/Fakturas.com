@@ -1,3 +1,5 @@
+import type { DocumentLanguage } from "./language";
+import { languageNames } from "./language";
 import { templates } from "./templates";
 
 export const currencies = {
@@ -32,6 +34,8 @@ export type Item = {
   vat: string;
 };
 export type Draft = {
+  language?: DocumentLanguage;
+  paper?: "A4" | "Letter";
   kind: "invoice" | "quote";
   seller: string;
   sellerAddress: string;
@@ -133,6 +137,8 @@ export function validateDraft(d: Draft) {
     !d ||
     typeof d !== "object" ||
     !["invoice", "quote"].includes(d.kind) ||
+    (d.language !== undefined && !Object.hasOwn(languageNames, d.language)) ||
+    (d.paper !== undefined && !["A4", "Letter"].includes(d.paper)) ||
     !templates.some((t) => t.id === d.template) ||
     !/^#[0-9A-Fa-f]{6}$/.test(d.accent)
   )

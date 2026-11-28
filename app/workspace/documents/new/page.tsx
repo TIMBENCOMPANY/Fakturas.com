@@ -8,6 +8,7 @@ import {
   type Currency,
   type Draft,
 } from "@/lib/documents/model";
+import { documentLanguage, documentText } from "@/lib/documents/language";
 import { Editor } from "@/lib/documents/Editor";
 import { issueDocument } from "../actions";
 import { storeDraft, issueDraft } from "../draft-actions";
@@ -22,8 +23,10 @@ export default async function NewDocument({
   searchParams: Promise<{ kind?: string; copy?: string; draft?: string }>;
 }) {
   const { db, workspace: w, role } = await requireWorkspace();
+  const lang = documentLanguage(w.locale);
+  const t = documentText(lang);
   if (role === "viewer")
-    return <p>Editing permission is required to issue documents.</p>;
+    return <p>{t("Editing permission is required to issue documents.")}</p>;
   const [clients, products] = await Promise.all([
     db
       .from("clients")
@@ -49,6 +52,7 @@ export default async function NewDocument({
   const aiEnabled = aiPreference?.ai_drafts_enabled === true;
   const query = await searchParams;
   let draft = emptyDraft();
+  draft.language = lang;
   draft.seller = w.name;
   draft.sellerAddress = w.address;
   draft.currency = Object.hasOwn(currencies, w.currency)
@@ -86,21 +90,22 @@ export default async function NewDocument({
     draft = data.payload as Draft;
   }
   return (
-    <div className="doc-shell">
-      <Link href="/workspace/documents">← Documents</Link>
+    <div className="doc-shell" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <Link href="/workspace/documents">{t("Documents")}</Link>
       <h1>
-        {revision ? "Edit" : "New"} {draft.kind}
+        {t(revision ? draft.kind === "quote" ? "Edit quote" : "Edit invoice" : draft.kind === "quote" ? "New quote" : "New invoice")}
       </h1>
-      <p>Issued documents keep a permanent copy of these details.</p>
+      <p>{t("Issued documents keep a permanent copy of these details.")}</p>
       {aiAvailable && role === "owner" && (
         <form action={toggleAiDrafts} className="doc-actions">
           <input type="hidden" name="enabled" value={String(!aiEnabled)} />
           <button>
-            {aiEnabled ? "Disable" : "Enable"} AI drafting for this workspace
+            {t(aiEnabled ? "Disable AI drafting for this workspace" : "Enable AI drafting for this workspace")}
           </button>
         </form>
       )}
       <Editor
+        language={lang}
         initial={draft}
         clients={clients.data}
         products={products.data}

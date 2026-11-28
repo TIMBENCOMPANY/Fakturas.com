@@ -4,9 +4,13 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import type { CSSProperties } from "react";
 import { templates } from "../../lib/documents/templates";
 export { templates };
+import {publicPath, type PublicLanguage} from "@/lib/i18n/public-site";
+import {copy} from "./copy";
 type Template = (typeof templates)[number];
 
-export function Sheet({ template }: { template: Template }) {
+export function Sheet({ template, lang }: { template: Template, lang: PublicLanguage }) {
+  const labels = copy[lang].sheet;
+  const money = new Intl.NumberFormat(lang,{style:"currency",currency:"USD"});
   return (
     <div
       className={`mk-mat mk-mat-${template.id}`}
@@ -18,44 +22,44 @@ export function Sheet({ template }: { template: Template }) {
           <BrandMark size={14} />
           FAKTURAS
         </div>
-        <div className="mk-sheet-title">Invoice</div>
+        <div className="mk-sheet-title">{labels[0]}</div>
         <div className="mk-sheet-id">INV–0024</div>
         <div className="mk-sheet-party">
           <span>
-            ISSUED TO
+            {labels[1]}
             <br />
             <b>North Studio</b>
           </span>
           <span>
-            ISSUED BY
+            {labels[2]}
             <br />
             <b>{template.name} Studio</b>
           </span>
         </div>
         <div className="mk-sheet-line">
-          <b>Description</b>
-          <b>Amount</b>
+          <b>{labels[3]}</b>
+          <b>{labels[4]}</b>
         </div>
         <div className="mk-sheet-line">
-          <span>Design services</span>
-          <span>$1,200.00</span>
+          <span>{labels[5]}</span>
+          <span>{money.format(1200)}</span>
         </div>
         <div className="mk-sheet-line">
-          <span>Brand strategy</span>
-          <span>$1,000.00</span>
+          <span>{labels[6]}</span>
+          <span>{money.format(1000)}</span>
         </div>
         <div className="mk-sheet-line mk-sheet-total">
-          <b>Total</b>
-          <b>$2,200.00</b>
+          <b>{labels[7]}</b>
+          <b>{money.format(2200)}</b>
         </div>
       </div>
     </div>
   );
 }
-export function TemplateCard({ template }: { template: Template }) {
+export function TemplateCard({ template, lang }: { template: Template, lang: PublicLanguage }) {
   return (
-    <Link href={`/templates/${template.id}`} className="mk-card">
-      <Sheet template={template} />
+    <Link href={publicPath(lang,`/templates/${template.id}`)} className="mk-card">
+      <Sheet template={template} lang={lang} />
       <div className="mk-cardlabel">
         <h3>{template.name}</h3>
         <ArrowUpRight size={17} />

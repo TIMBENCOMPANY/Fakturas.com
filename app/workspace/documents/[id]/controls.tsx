@@ -1,4 +1,5 @@
 "use client";
+import { workspaceText, recordLabel } from "@/lib/i18n/workspace";
 import { useState } from "react";
 import { emailDocument, shareDocument, updateStatus } from "../actions";
 export function Controls({
@@ -6,12 +7,15 @@ export function Controls({
   kind,
   status,
   canEmail,
+  locale,
 }: {
   id: string;
   kind: string;
   status: string;
   canEmail: boolean;
+  locale: string;
 }) {
+  const t = workspaceText(locale);
   const [message, setMessage] = useState(""),
     [path, setPath] = useState(""),
     [busy, setBusy] = useState(false);
@@ -24,14 +28,14 @@ export function Controls({
     setMessage("");
     try {
       const r = await fn();
-      if (r.error) setMessage(r.error);
+      if (r.error) setMessage(recordLabel(r.error, locale));
       else {
         setMessage(success);
         if (sharing)
           setPath(r.path ? new URL(r.path, location.origin).href : "");
       }
     } catch {
-      setMessage("Could not complete this action.");
+      setMessage(t("Could not complete this action."));
     } finally {
       setBusy(false);
     }
@@ -43,10 +47,10 @@ export function Controls({
           <button
             disabled={busy}
             onClick={() =>
-              run(() => emailDocument(id), "Email accepted for delivery.")
+              run(() => emailDocument(id), t("Email accepted for delivery."))
             }
           >
-            Send PDF by email
+            {t("Send PDF by email")}
           </button>
         )}
         {["issued", "sent"].includes(status) && (
@@ -56,11 +60,11 @@ export function Controls({
               run(
                 () =>
                   updateStatus(id, kind === "invoice" ? "paid" : "accepted"),
-                "Status updated.",
+                t("Status updated."),
               )
             }
           >
-            Mark {kind === "invoice" ? "paid" : "accepted"}
+            {kind === "invoice" ? t("Mark paid") : t("Mark accepted")}
           </button>
         )}
         <button
@@ -68,26 +72,26 @@ export function Controls({
           onClick={() =>
             run(
               () => shareDocument(id, false),
-              "Link valid for seven days. Creating another link replaces this one.",
+              t("Link valid for seven days. Creating another link replaces this one."),
               true,
             )
           }
         >
-          Create sharing link
+          {t("Create sharing link")}
         </button>
         <button
           disabled={busy}
           onClick={() =>
-            run(() => shareDocument(id, true), "Sharing revoked.", true)
+            run(() => shareDocument(id, true), t("Sharing revoked."), true)
           }
         >
-          Revoke link
+          {t("Revoke link")}
         </button>
       </div>
       <p role="status">{message}</p>
       {path && (
         <label>
-          Share PDF{" "}
+          {t("Share PDF")}{" "}
           <input readOnly value={path} onFocus={(e) => e.target.select()} />
         </label>
       )}

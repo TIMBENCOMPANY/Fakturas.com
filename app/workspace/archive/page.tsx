@@ -1,9 +1,13 @@
+import { workspaceText } from "@/lib/i18n/workspace";
 import Link from "next/link";
 import { ArchiveShare } from "./share";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
 import { archivePdf, removeArchive } from "./actions";
-export const metadata = { title: "Private PDF archive" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Private PDF archive")};
+}
 
 export default async function Archives({
   searchParams,
@@ -41,43 +45,41 @@ export default async function Archives({
         )
     : { data: [], error: null };
   if (docs.error) throw Error("Unable to read document titles.");
+  const t = workspaceText(workspace.locale);
   return (
     <>
-      <h1>Private PDF archive</h1>
+      <h1>{t("Private PDF archive")}</h1>
       <p>
-        Keep a PDF copy of an issued document. To archive a document, open its
-        detail page.
+        {t("Keep a PDF copy of an issued document. To archive a document, open its detail page.")}
       </p>
       {error && (
         <p role="alert">
-          Document storage is unavailable. Check the private bucket
-          configuration.
+          {t("Document storage is unavailable. Check the private bucket configuration.")}
         </p>
       )}
       {q.error && (
         <p role="alert">
-          Could not complete the archive action. Check whether the file already
-          exists.
+          {t("Could not complete the archive action. Check whether the file already exists.")}
         </p>
       )}
-      {q.saved && <p role="status">Archive updated.</p>}
+      {q.saved && <p role="status">{t("Archive updated.")}</p>}
       {q.id && (
         <form className="ws-panel" action={archivePdf}>
           <input name="id" type="hidden" value={q.id} />
-          <button>Save PDF to private archive</button>
+          <button>{t("Save PDF to private archive")}</button>
         </form>
       )}
-      {!names.length && !error && <p>No archived PDFs on this page.</p>}
+      {!names.length && !error && <p>{t("No archived PDFs on this page.")}</p>}
       {names.map((n) => (
         <div key={n} className="ws-panel">
           <a href={"/workspace/archive/" + n}>
-            Download{" "}
+            {t("Download")}{" "}
             {docs.data?.find((d) => d.id === n.slice(0, -4))?.number ??
               "archived PDF"}
           </a>
-          <ArchiveShare name={n} />
+          <ArchiveShare locale={workspace.locale} name={n} />
           <details>
-            <summary>Remove archived copy</summary>
+            <summary>{t("Remove archived copy")}</summary>
             <form action={removeArchive}>
               <input name="name" type="hidden" value={n} />
               <label>
@@ -89,18 +91,18 @@ export default async function Archives({
                     name="confirm"
                     value="yes"
                   />{" "}
-                  Confirm removal of this PDF copy
+                  {t("Confirm removal of this PDF copy")}
                 </span>
               </label>
-              <button className="ws-danger">Remove PDF</button>
+              <button className="ws-danger">{t("Remove PDF")}</button>
             </form>
           </details>
         </div>
       ))}
       <div className="ws-row">
-        {page > 1 && <Link href={`?page=${page - 1}`}>Previous page</Link>}
+        {page > 1 && <Link href={`?page=${page - 1}`}>{t("Previous page")}</Link>}
         {(files?.length ?? 0) > 25 && (
-          <Link href={`?page=${page + 1}`}>Next page</Link>
+          <Link href={`?page=${page + 1}`}>{t("Next page")}</Link>
         )}
       </div>
     </>

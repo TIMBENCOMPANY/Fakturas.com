@@ -1,10 +1,11 @@
+import { workspaceText, type WorkspaceMessage } from "@/lib/i18n/workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
 import { money, type Currency } from "@/lib/documents/model";
 import { scheduleAction } from "../actions";
 
-const messages: Record<string, string> = {
+const messages: Record<string, WorkspaceMessage> = {
   owner: "Only the workspace owner can change a schedule.",
   invalid: "Check the date and reminder delay.",
   date: "Choose a date after the source and every previously issued monthly invoice.",
@@ -15,7 +16,10 @@ const messages: Record<string, string> = {
   saved: "Schedule saved.",
   reviewed: "Payment reminder marked reviewed.",
 };
-export const metadata = { title: "Schedule details" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Schedule details")};
+}
 
 export default async function Settings({
   params,
@@ -54,7 +58,7 @@ export default async function Settings({
     s = settings.data,
     remindOn = queue.data?.remind_on;
   const today = new Date().toISOString().slice(0, 10);
-  const amount = money(BigInt(doc.total_minor), doc.currency as Currency);
+  const amount = money(BigInt(doc.total_minor), doc.currency as Currency, workspace.locale);
   const fields = (
     <>
       <input type="hidden" name="source" value={id} />
@@ -62,64 +66,61 @@ export default async function Settings({
     </>
   );
   const result = (await searchParams).result ?? "";
+  const t = workspaceText(workspace.locale);
   return (
     <section>
-      <Link href="/workspace/schedules">← Invoice schedules</Link>
-      <h1>Schedule for {doc.number}</h1>
+      <Link href="/workspace/schedules">{t("← Invoice schedules")}</Link>
+      <h1>{t("Schedule for {number}", {number: doc.number})}</h1>
       <p>
-        <Link href={"/workspace/documents/" + id}>View source invoice</Link> ·{" "}
+        <Link href={"/workspace/documents/" + id}>{t("View source invoice")}</Link> ·{" "}
         {doc.client} · {amount}
       </p>
-      {messages[result] && (
+      {Object.hasOwn(messages, result) && (
         <p role={["saved", "reviewed"].includes(result) ? "status" : "alert"}>
-          {messages[result]}
+          {t(messages[result])}
         </p>
       )}
       <section className="ws-card">
-        <h2>Monthly invoice</h2>
+        <h2>{t("Monthly invoice")}</h2>
         <p>
           {s?.next_on
-            ? "Next issue date · " + s.next_on + " UTC"
-            : "Monthly schedule is off."}
+            ? t("Next issue date") + " · " + s.next_on + " UTC"
+            : t("Monthly schedule is off.")}
         </p>
         {s?.next_on && s.next_on <= today && role === "owner" && (
           <form action={scheduleAction}>
             {fields}
             <input type="hidden" name="cycle" value={s.next_on} />
             <p>
-              Issue one invoice for {doc.client} dated {s.next_on}, using the
-              source line items and payment terms. Delivery is a separate action
-              on the issued invoice.
+              {t("Issue an invoice for {client} dated {date} using the source items and payment terms.", {client: doc.client, date: s.next_on})}
             </p>
             <button name="action" value="issue">
-              Issue this occurrence
+              {t("Issue this occurrence")}
             </button>
           </form>
         )}
       </section>
       <section className="ws-card">
-        <h2>Payment reminder</h2>
+        <h2>{t("Payment reminder")}</h2>
         <p>
           {doc.status === "paid"
-            ? "Paid · no payment review due."
+            ? t("Paid · no payment review due.")
             : s?.reminder_reviewed_at
-              ? "Reviewed · " + s.reminder_reviewed_at.slice(0, 10)
+              ? t("Reviewed") + " · " + s.reminder_reviewed_at.slice(0, 10)
               : remindOn
-                ? "Review date · " + remindOn + " UTC"
-                : "Payment reminder is off."}
+                ? t("Review date") + " · " + remindOn + " UTC"
+                : t("Payment reminder is off.")}
         </p>
         {remindOn && remindOn <= today && (
           <>
             <p>
-              Follow up with {doc.client} about {doc.number}. The outstanding
-              amount is {amount}, due{" "}
-              {doc.due_on}.
+              {t("Follow up with {client} about {number}. The outstanding amount is {amount}, due {date}.", {client: doc.client, number: doc.number, amount, date: doc.due_on})}
             </p>
             {role === "owner" && (
               <form action={scheduleAction}>
                 {fields}
                 <button name="action" value="review">
-                  Mark reviewed
+                  {t("Mark reviewed")}
                 </button>
               </form>
             )}
@@ -128,11 +129,11 @@ export default async function Settings({
       </section>
       {role === "owner" && (
         <section className="ws-card">
-          <h2>Schedule settings</h2>
+          <h2>{t("Schedule settings")}</h2>
           <form action={scheduleAction}>
             {fields}
             <label>
-              Next monthly issue date
+              {t("Next monthly issue date")}
               <input
                 type="date"
                 name="next_on"
@@ -140,12 +141,10 @@ export default async function Settings({
               />
             </label>
             <p>
-              Clear the date to stop repeats. A month-end start stays at
-              month-end. Other dates use the same day or the last available day
-              in shorter months.
+              {t("Clear the date to stop repeats. A month-end start stays at month-end. Other dates use the same day or the last available day in shorter months.")}
             </p>
             <label>
-              Payment reminder delay in days
+              {t("Payment reminder delay in days")}
               <input
                 type="number"
                 min="0"
@@ -156,12 +155,10 @@ export default async function Settings({
               />
             </label>
             <p>
-              Use 0 for the payment due date, or leave blank to turn reminders
-              off. Future occurrences inherit this delay. Reminders appear in
-              your workspace for manual follow-up.
+              {t("Use 0 for the payment due date, or leave blank to turn reminders off. Future occurrences inherit this delay. Reminders appear in your workspace for manual follow-up.")}
             </p>
             <button name="action" value="save">
-              Save schedule
+              {t("Save schedule")}
             </button>
           </form>
         </section>

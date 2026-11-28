@@ -3,6 +3,27 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 
+test("Arabic builder keeps local decimal input exact and exports a French Letter invoice", async ({ page }) => {
+  await page.goto("/generator?lang=ar&template=editorial");
+  await expect(page.locator("main")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("article")).toHaveAttribute("lang", "ar");
+  await page.getByLabel("اسم الشركة", {exact:true}).fill("Studio");
+  await page.getByLabel("اسم العميل", {exact:true}).fill("Client");
+  await page.getByLabel("الوصف", {exact:true}).fill("Consultation");
+  await page.getByLabel("الكمية", {exact:true}).fill("٢٫٥");
+  await page.getByLabel("سعر الوحدة", {exact:true}).fill("١٠");
+  await page.getByLabel("لغة المستند").selectOption("fr");
+  await page.getByLabel("حجم الورق").selectOption("Letter");
+  await expect(page.locator("article")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("article h2")).toHaveText("Facture");
+  await expect(page.locator(".invoice-totals")).toContainText("25,00");
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "تنزيل PDF" }).click();
+  const pdf = await PDFDocument.load(await readFile((await (await downloaded).path())!));
+  expect(pdf.getSubject()).toBe("Facture");
+  expect(pdf.getPage(0).getSize()).toEqual({ width: 612, height: 792 });
+});
+
 test("an invoice with a discount and VAT downloads as a readable PDF", async ({
   page,
 }) => {

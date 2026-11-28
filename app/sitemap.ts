@@ -1,11 +1,9 @@
 import type { MetadataRoute } from "next";
-import { templates } from "../lib/documents/templates";
+import { publicLanguages, publicPaths, publicPath, publicAlternates } from "@/lib/i18n/public-site";
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    "/",
-    "/pricing", "/privacy",
-    "/generator",
-    "/templates",
-    ...templates.map((t) => `/templates/${t.id}`),
-  ].map((path) => ({ url: new URL(path, "https://fakturas.com").href }));
+  const pages = publicLanguages.flatMap(lang => publicPaths.map(path => ({
+    url: "https://fakturas.com" + publicPath(lang,path),
+    alternates: {languages: publicAlternates(lang,path).languages},
+  })));
+  return [...pages, {url:"https://fakturas.com/generator"}];
 }

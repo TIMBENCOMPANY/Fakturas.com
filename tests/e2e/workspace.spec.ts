@@ -233,11 +233,11 @@ test("complete email-link PKCE in the initiating browser", async ({
   test.setTimeout(60000);
   expect(process.env.NEXT_PUBLIC_SUPABASE_URL).toBe("http://127.0.0.1:54321");
   const email = "link-" + randomUUID() + "@example.test";
-  await page.goto("/login");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await page.goto("/login?lang=fr");
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByRole("button", { name: "Envoyer le lien de connexion" }).click();
   await expect(
-    page.getByRole("heading", { name: "Check your inbox" }),
+    page.getByRole("heading", { name: "Consultez votre boîte de réception" }),
   ).toBeVisible();
   const mail = await capturedSignInMail(request, email);
   const link = mail.HTML.match(/href=["']([^"']+)["']/i)?.[1];
@@ -250,6 +250,12 @@ test("complete email-link PKCE in the initiating browser", async ({
   );
   await page.goto(confirmation.href);
   await expect(
-    page.getByRole("heading", { name: "Create your workspace" }),
+    page.getByRole("heading", { name: "Créez votre espace de travail" }),
   ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByLabel("Langue")).toHaveValue("fr");
+  await page.getByLabel("Nom de l’entreprise").fill("Atelier QA");
+  await page.getByRole("button", { name: "Créer l’espace de travail" }).click();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 });

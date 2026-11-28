@@ -16,7 +16,7 @@ const body = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   metadataBase: new URL("https://fakturas.com"),
   title: {
     default: "FAKTURAS — Invoicing, reimagined.",
@@ -26,13 +26,14 @@ export const metadata: Metadata = {
     "Create invoices and quotes, manage clients and track payments in one workspace.",
 };
 
-export default function RootLayout({
-  children,
+export default function DocumentShell({
+  children, locale = "en",
 }: {
   children: React.ReactNode;
+  locale?: string;
 }) {
   return (
-    <html lang="en" className={heading.variable + " " + body.variable}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={heading.variable + " " + body.variable}>
       <body>{children}</body>
     </html>
   );

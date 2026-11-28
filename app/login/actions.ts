@@ -4,7 +4,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { configured, serverDb } from "@/lib/db/server";
 const pending = "fakturas-login-email";
+async function rememberLanguage(form: FormData) {
+  const value = form.get("lang");
+  if (typeof value === "string" && ["en", "fr", "es", "ar", "de"].includes(value))
+    (await cookies()).set("fakturas-locale", value, {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 31536000,
+    });
+}
 export async function sendCode(form: FormData) {
+  await rememberLanguage(form);
   const email = String(form.get("email") ?? "").trim();
   if (
     !configured() ||
@@ -26,6 +34,7 @@ export async function sendCode(form: FormData) {
   redirect("/login?step=verify");
 }
 export async function verifyCode(form: FormData) {
+  await rememberLanguage(form);
   const email = (await cookies()).get(pending)?.value;
   const token = String(form.get("token") ?? "").trim();
   if (!configured() || !email) redirect("/login?error=expired");

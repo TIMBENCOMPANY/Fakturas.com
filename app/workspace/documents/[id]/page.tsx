@@ -1,10 +1,14 @@
+import { workspaceText, recordLabel } from "@/lib/i18n/workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
 import { Preview } from "@/lib/documents/Preview";
 import { Controls } from "./controls";
 import "@/lib/documents/document.css";
-export const metadata = { title: "Issued document" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Issued document")};
+}
 
 export default async function DocumentPage({
   params,
@@ -26,33 +30,35 @@ export default async function DocumentPage({
       process.env.RESEND_FROM &&
       process.env.RESEND_API_KEY,
   );
+  const t = workspaceText(workspace.locale);
   return (
     <div className="doc-shell">
       <div className="doc-detail">
-        <Link href="/workspace/documents">← Documents</Link>
+        <Link href="/workspace/documents">{t("← Documents")}</Link>
         <h1>{data.number}</h1>
-        <p>Status · {data.status}</p>
+        <p>{t("Status")} · {recordLabel(data.status, workspace.locale)}</p>
         <div className="doc-actions">
-          {data.kind === "invoice" && <Link href={"/workspace/schedules/"+id}>Monthly schedule and reminders</Link>}
+          {data.kind === "invoice" && <Link href={"/workspace/schedules/"+id}>{t("Monthly schedule and reminders")}</Link>}
           {role !== "viewer" && (
             <Link href={"/workspace/documents/new?copy=" + id}>
               {data.kind === "quote"
-                ? "Create invoice from quote"
-                : "Repeat invoice"}
+                ? t("Create invoice from quote")
+                : t("Repeat invoice")}
             </Link>
           )}
           <a
             className="doc-link-btn"
             href={"/workspace/documents/" + id + "/pdf"}
           >
-            Download PDF
+            {t("Download PDF")}
           </a>
           {role === "owner" && (
-            <Link href={"/workspace/archive?id=" + id}>Archive PDF</Link>
+            <Link href={"/workspace/archive?id=" + id}>{t("Archive PDF")}</Link>
           )}
         </div>
         {role !== "viewer" && (
           <Controls
+            locale={workspace.locale}
             id={id}
             kind={data.kind}
             status={data.status}

@@ -1,35 +1,53 @@
+import { workspaceText } from "@/lib/i18n/workspace";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
-export const metadata = { title: "Workspace administration" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Workspace administration")};
+}
 
 export default async function Administration() {
   const { db, workspace, role } = await requireWorkspace();
   if (role !== "owner") notFound();
-  const { data, error } = await db
+  const month = new Date();
+  month.setUTCDate(1);
+  month.setUTCHours(0, 0, 0, 0);
+  const [audit, usage, drafts, overview] = await Promise.all([db
     .from("audit_events")
     .select("id,entity,action,created_at")
     .eq("workspace_id", workspace.id)
     .order("id", { ascending: false })
-    .limit(100);
-  if (error) throw Error("Unable to load audit events.");
-  const overview = await db.rpc("platform_overview");
-  if (overview.error) throw Error("Unable to load platform overview.");
+    .limit(100),
+    db.from("documents").select("id", {count: "exact", head: true}).eq("workspace_id", workspace.id).gte("created_at", month.toISOString()),
+    db.from("document_drafts").select("id", {count: "exact", head: true}).eq("workspace_id", workspace.id),
+    db.rpc("platform_overview"),
+  ]);
+  if (audit.error || usage.error || drafts.error || overview.error) throw Error("Unable to load platform overview.");
   const platform = overview.data as {
     workspaces: number;
     documents: number;
     plans: Record<string, number>;
   } | null;
+  const t = workspaceText(workspace.locale);
   return (
     <>
-      <h1>Workspace administration</h1>
+      <h1>{t("Workspace administration")}</h1>
       <p>
-        {workspace.name} · {workspace.plan} plan
+        {workspace.name}
       </p>
+      <section className="ws-panel">
+        <h2>{t("Monthly usage")}</h2>
+        <dl className="ws-usage">
+          <div><dt>{t("Current plan")}</dt><dd>{workspace.plan}</dd></div>
+          <div><dt>{t("Documents issued this month")}</dt><dd>{usage.count}</dd></div>
+          <div><dt>{t("Saved drafts")}</dt><dd>{drafts.count}</dd></div>
+        </dl>
+      </section>
       {platform && (
         <section className="ws-panel">
-          <h2>Platform overview</h2>
+          <h2>{t("Platform overview")}</h2>
           <p>
-            {platform.workspaces} workspaces · {platform.documents} documents
+            {t("Workspaces")} · {platform.workspaces} / {t("Documents")} · {platform.documents}
           </p>
           {Object.entries(platform.plans).map(([plan, n]) => (
             <p key={plan}>
@@ -39,10 +57,10 @@ export default async function Administration() {
         </section>
       )}
       <section className="ws-panel">
-        <h2>Activity log</h2>
-        <p>Latest 100 changes in this workspace.</p>
+        <h2>{t("Activity log")}</h2>
+        <p>{t("Latest 100 changes in this workspace.")}</p>
         <ul className="ws-list">
-          {data.map((e) => (
+          {audit.data.map((e) => (
             <li key={e.id}>
               <strong>
                 {e.entity} · {e.action}

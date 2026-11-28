@@ -1,20 +1,22 @@
 "use client";
+import { workspaceText, recordLabel } from "@/lib/i18n/workspace";
 import { useActionState } from "react";
 import { makeArchiveLink } from "./actions";
-export function ArchiveShare({ name }: { name: string }) {
+export function ArchiveShare({ name, locale }: { name: string; locale: string }) {
   const [result, action, pending] = useActionState(makeArchiveLink, {
     url: "",
     error: "",
   });
+  const t = workspaceText(locale);
   return (
     <form action={action}>
       <input name="name" value={name} type="hidden" />
       <button disabled={pending} className="ws-secondary">
-        Create 10-minute download link
+        {t("Create 10-minute download link")}
       </button>
       {result.url && (
         <label>
-          Shareable download link
+          {t("Shareable download link")}
           <input
             readOnly
             value={result.url}
@@ -22,7 +24,7 @@ export function ArchiveShare({ name }: { name: string }) {
           />
         </label>
       )}
-      {result.error && <p role="alert">{result.error}</p>}
+      {result.error && <p role="alert">{recordLabel(result.error, locale)}</p>}
     </form>
   );
 }

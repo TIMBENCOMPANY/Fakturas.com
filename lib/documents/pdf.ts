@@ -3,12 +3,20 @@ import path from "node:path";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { money, validateDraft, type Draft } from "./model";
+import { documentDate, documentLanguage, documentText } from "./language";
 import { foregroundOn, templateFor } from "./templates";
 
-export async function renderPdf(d: Draft, number = "Draft") {
+export async function renderPdf(d: Draft, issuedNumber?: string) {
   const totals = validateDraft(d);
+  const lang = documentLanguage(d.language);
+  const rtl = lang === "ar";
+  const t = documentText(lang);
+  const number = issuedNumber ?? t("Draft");
+  const title = t(d.kind === "quote" ? "Quote" : "Invoice");
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
+  pdf.setLanguage(lang);
+  pdf.setSubject(title);
   pdf.setTitle(number + " · " + d.seller);
   pdf.setCreationDate(new Date(d.date));
   pdf.setModificationDate(new Date(d.date));
@@ -32,7 +40,7 @@ export async function renderPdf(d: Draft, number = "Draft") {
     y = 788;
   const width = (s: string, size: number) => font.widthOfTextAtSize(s, size);
   const draw = (s: string, x: number, at: number, size = 10, color = ink) =>
-    page.drawText(s, { x, y: at, size, font, color });
+    page.drawText(s, { x: rtl ? 595 - x - width(s, size) : x, y: at, size, font, color });
   const right = (s: string, x: number, at: number, size = 10) =>
     draw(s, x - width(s, size), at, size);
   function wrap(s: string, max: number, size: number) {
@@ -68,7 +76,7 @@ export async function renderPdf(d: Draft, number = "Draft") {
   function nextPage() {
     page = pdf.addPage([595, 842]);
     draw(number, 40, 794, 12);
-    right(d.kind.toUpperCase(), 555, 794);
+    right(title.toLocaleUpperCase(lang), 555, 794);
     y = 755;
   }
   function ensure(space: number) {
@@ -81,7 +89,6 @@ export async function renderPdf(d: Draft, number = "Draft") {
       y -= size + 6;
     }
   }
-  const title = d.kind === "quote" ? "Quote" : "Invoice";
   const headerSize = layout === "masthead" ? 37 : 34;
   const sellerHeader = wrap(d.seller, 365, 10)[0];
   if (layout === "band") {
@@ -98,7 +105,7 @@ export async function renderPdf(d: Draft, number = "Draft") {
     draw(title, 40, 762, headerSize);
     right(number, 555, 766, 12);
     if (layout === "sidebar")
-      page.drawRectangle({ x: 0, y: 0, width: 12, height: 842, color: accent });
+      page.drawRectangle({ x: rtl ? 583 : 0, y: 0, width: 12, height: 842, color: accent });
   }
   page.drawLine({
     start: { x: 40, y: 740 },
@@ -106,10 +113,10 @@ export async function renderPdf(d: Draft, number = "Draft") {
     thickness: 2,
     color: accent,
   });
-  draw("Issued", 40, 718, 9);
-  draw(d.date, 40, 700, 12);
-  draw(d.kind === "quote" ? "Valid until" : "Due date", 305, 718, 9);
-  draw(d.due, 305, 700, 12);
+  draw(t("Issued"), 40, 718, 9);
+  draw(documentDate(d.date, lang), 40, 700, 12);
+  draw(t(d.kind === "quote" ? "Valid until" : "Due date"), 305, 718, 9);
+  draw(documentDate(d.due, lang), 305, 700, 12);
   y = 664;
   const sellerLines = [
     ...wrap(d.seller, 240, 12),
@@ -120,8 +127,8 @@ export async function renderPdf(d: Draft, number = "Draft") {
     ...wrap(d.clientAddress, 240, 10),
     ...wrap(d.email, 240, 10),
   ];
-  draw("FROM", 40, y, 9);
-  draw("BILL TO", 305, y, 9);
+  draw(t("From").toLocaleUpperCase(lang), 40, y, 9);
+  draw(t("Bill to").toLocaleUpperCase(lang), 305, y, 9);
   y -= 20;
   for (let i = 0; i < Math.max(sellerLines.length, clientLines.length); i++) {
     ensure(15);
@@ -147,12 +154,12 @@ export async function renderPdf(d: Draft, number = "Draft") {
         height: 20,
         color: rgb(0.94, 0.94, 0.94),
       });
-    draw("Description", 45, y, 9);
-    right("Qty", 287, y, 9);
-    right("Unit price", 370, y, 9);
-    right("Disc.", 413, y, 9);
-    right("VAT", 453, y, 9);
-    right("Amount", 550, y, 9);
+    draw(t("Description"), 45, y, 9);
+    right(t("Qty"), 287, y, 9);
+    right(t("Unit price"), 370, y, 9);
+    right(t("Discount"), 413, y, 8);
+    right(t("VAT"), 453, y, 9);
+    right(t("Amount"), 550, y, 9);
     y -= 25;
   }
   tableHead();
@@ -166,7 +173,7 @@ export async function renderPdf(d: Draft, number = "Draft") {
     right(item.price, 370, y, 8);
     right(item.discount + "%", 413, y, 8);
     right(item.vat + "%", 453, y, 8);
-    right(money(totals.lines[i], d.currency), 550, y, 8);
+    right(money(totals.lines[i], d.currency, lang), 550, y, 8);
     for (const line of desc) {
       if (y - 14 < 55) {
         nextPage();
@@ -187,29 +194,29 @@ export async function renderPdf(d: Draft, number = "Draft") {
   ensure(106);
   y -= 7;
   for (const [label, value] of [
-    ["Subtotal", totals.subtotal],
-    ["Discount", -totals.discount],
-    ["VAT", totals.vat],
-    ["Total (" + d.currency + ")", totals.total],
+    [t("Subtotal"), totals.subtotal],
+    [t("Discount"), -totals.discount],
+    [t("VAT"), totals.vat],
+    [t("Total") + " (" + d.currency + ")", totals.total],
   ] as const) {
-    const isTotal = label.startsWith("Total");
+    const isTotal = label.startsWith(t("Total"));
     if (isTotal) {
       page.drawLine({
-        start: { x: 320, y: y + 13 },
-        end: { x: 555, y: y + 13 },
+        start: { x: rtl ? 40 : 320, y: y + 13 },
+        end: { x: rtl ? 275 : 555, y: y + 13 },
         thickness: 1.25,
         color: accent,
       });
       y -= 5;
     }
     draw(label, 325, y, isTotal ? 14 : 10);
-    right(money(value, d.currency), 550, y, isTotal ? 14 : 10);
+    right(money(value, d.currency, lang), 550, y, isTotal ? 14 : 10);
     y -= 20;
   }
   if (d.notes) {
     ensure(50);
     y -= 10;
-    para("NOTES", 9);
+    para(t("Notes").toLocaleUpperCase(lang), 9);
     para(d.notes);
   }
   const pages = pdf.getPages();
@@ -221,27 +228,33 @@ export async function renderPdf(d: Draft, number = "Draft") {
       color: rgb(0.82, 0.82, 0.82),
     });
     p.drawRectangle({
-      x: 40,
+      x: rtl ? 539 : 40,
       y: 21,
       width: 16,
       height: 16,
       color: rgb(0, 0, 0),
     });
-    p.drawImage(mark, { x: 42, y: 23, width: 12, height: 12 });
-    p.drawText("Created with FAKTURAS", {
-      x: 62,
+    p.drawImage(mark, { x: rtl ? 541 : 42, y: 23, width: 12, height: 12 });
+    p.drawText(t("Created with FAKTURAS"), {
+      x: rtl ? 533 - width(t("Created with FAKTURAS"), 8) : 62,
       y: 25,
       font,
       size: 8,
       color: ink,
     });
     p.drawText(String(i + 1) + " / " + pages.length, {
-      x: 520,
+      x: rtl ? 40 : 520,
       y: 25,
       font,
       size: 8,
       color: ink,
     });
+    if (d.paper === "Letter") {
+      const scale = 792 / 842;
+      p.scaleContent(scale, scale);
+      p.translateContent((612 - 595 * scale) / 2, 0);
+      p.setSize(612, 792);
+    }
   });
   return pdf.save();
 }

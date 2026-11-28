@@ -8,11 +8,17 @@ import { GearSix } from "@phosphor-icons/react/dist/ssr/GearSix";
 import { DotsThree } from "@phosphor-icons/react/dist/ssr/DotsThree";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 
-export default function ProductPreview() {
+import type { PublicLanguage } from "@/lib/i18n/public-site";
+import { copy } from "./copy";
+
+export default function ProductPreview({lang}: {lang: PublicLanguage}) {
+  const labels = copy[lang].sheet;
+  const money = new Intl.NumberFormat(lang, {style:"currency",currency:"USD"});
+  const months = new Intl.DateTimeFormat(lang,{month:"short",timeZone:"UTC"});
   return (
     <figure
       className="mk-stage"
-      aria-label="Example workspace with a revenue chart and invoice for 2,640 US dollars"
+      aria-label={labels[8]}
     >
       <div className="mk-orbits" aria-hidden="true">
         <i />
@@ -26,7 +32,7 @@ export default function ProductPreview() {
           <span />
           <span />
           <span />
-          <small>WORKSPACE PREVIEW</small>
+          <small>{labels[8]}</small>
         </div>
         <div className="mk-dashinner">
           <div className="mk-rail">
@@ -43,15 +49,15 @@ export default function ProductPreview() {
             <GearSix />
           </div>
           <div className="mk-panel">
-            <div className="mk-eyebrow">WORKSPACE / OVERVIEW</div>
-            <h3>Revenue overview</h3>
+            <div className="mk-eyebrow">{labels[15]}</div>
+            <h3>{labels[9]}</h3>
             <div className="mk-chart">
               <div className="mk-chartlabel">
-                <span>Total received</span>
+                <span>{labels[10]}</span>
                 <ChartLineUp size={16} />
               </div>
               <strong>
-                $8,420<span>.00</span>
+                {money.format(8420)}
               </strong>
               <svg
                 viewBox="0 0 280 90"
@@ -76,19 +82,19 @@ export default function ProductPreview() {
                 />
               </svg>
               <div className="mk-months">
-                <span>JAN</span>
-                <span>MAR</span>
-                <span>MAY</span>
+                <span>{months.format(Date.UTC(2026,0,1))}</span>
+                <span>{months.format(Date.UTC(2026,2,1))}</span>
+                <span>{months.format(Date.UTC(2026,4,1))}</span>
               </div>
             </div>
             <div className="mk-recent">
-              <span>Recent invoices</span>
+              <span>{labels[11]}</span>
               <DotsThree size={18} />
             </div>
             <div className="mk-dashrow">
               <i>N</i>
               <span>North Studio</span>
-              <b>Paid</b>
+              <b>{labels[12]}</b>
             </div>
           </div>
         </div>
@@ -99,37 +105,37 @@ export default function ProductPreview() {
           <span>FAKTURAS</span>
         </div>
         <div className="mk-invoicetitle">
-          Invoice<span>.</span>
+          {labels[0]}<span>.</span>
         </div>
         <div className="mk-invoiceno">INV–0024</div>
         <div className="mk-recipient">
-          <small>BILL TO</small>
+          <small>{labels[1]}</small>
           <strong>North Studio</strong>
-          <span>Design services</span>
+          <span>{labels[5]}</span>
         </div>
         <div className="mk-itemhead">
-          <span>DESCRIPTION</span>
-          <span>AMOUNT</span>
+          <span>{labels[3]}</span>
+          <span>{labels[4]}</span>
         </div>
         <div className="mk-item">
-          <span>Brand strategy</span>
-          <b>$1,200.00</b>
+          <span>{labels[6]}</span>
+          <b>{money.format(1200)}</b>
         </div>
         <div className="mk-item">
-          <span>Design system</span>
-          <b>$1,000.00</b>
+          <span>{labels[13]}</span>
+          <b>{money.format(1000)}</b>
         </div>
         <div className="mk-item">
-          <span>VAT (20%)</span>
-          <b>$440.00</b>
+          <span>{labels[14]} (20%)</span>
+          <b>{money.format(440)}</b>
         </div>
         <div className="mk-total">
-          <span>Total due</span>
-          <strong>$2,640.00</strong>
+          <span>{labels[7]}</span>
+          <strong>{money.format(2640)}</strong>
         </div>
       </div>
       <figcaption>
-        <CheckCircle size={13} /> Example workspace
+        <CheckCircle size={13} /> {labels[8]}
       </figcaption>
     </figure>
   );

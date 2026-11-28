@@ -1,7 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  function forward() {
+    const headers = new Headers(request.headers);
+    headers.delete("x-fakturas-lang");
+    const locale = request.nextUrl.searchParams.get("lang");
+    if (locale && ["en", "fr", "es", "ar", "de"].includes(locale)) headers.set("x-fakturas-lang", locale);
+    return NextResponse.next({ request: { headers } });
+  }
+  let response = forward();
+  if (request.nextUrl.pathname === "/generator") return response;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (url && key) {
@@ -15,7 +23,7 @@ export async function proxy(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll(values) {
           for (const c of values) request.cookies.set(c.name, c.value);
-          response = NextResponse.next({ request });
+          response = forward();
           for (const c of values)
             response.cookies.set(c.name, c.value, c.options);
         },
@@ -29,6 +37,7 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
+    "/generator",
     "/workspace/:path*",
     "/login/:path*",
     "/onboarding/:path*",

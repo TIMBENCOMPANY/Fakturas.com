@@ -1,3 +1,5 @@
+import { workspaceText } from "@/lib/i18n/workspace";
+import DocumentShell, { siteMetadata } from "../document-shell";
 import Link from "next/link";
 import { BrandMark } from "@/lib/documents/brand";
 import { WorkspaceNav } from "./workspace-nav";
@@ -7,6 +9,7 @@ import { signOut } from "../login/actions";
 import "./workspace.css";
 
 export const metadata = {
+  ...siteMetadata,
   title: "Workspace",
   robots: { index: false, follow: false },
 };
@@ -22,11 +25,12 @@ export default async function WorkspaceLayout({
   const labels = navigation[locale];
   const routes = ["", "/documents", "/clients", "/products", "/settings"];
   if (role === "owner") routes.push("/admin", "/archive");
+  const t = workspaceText(locale);
   return (
-    <div className="ws ws-shell" dir={locale === "ar" ? "rtl" : "ltr"}>
-      <a className="ws-skip" href="#workspace-content">Skip to workspace content</a>
+    <DocumentShell locale={locale}><div lang={locale} className="ws ws-shell" dir={locale === "ar" ? "rtl" : "ltr"}>
+      <a className="ws-skip" href="#workspace-content">{t("Skip to workspace content")}</a>
       <header lang={locale}>
-        <Link href="/" className="ws-brand">
+        <Link href={locale === "en" ? "/" : "/" + locale} className="ws-brand">
           <BrandMark /> FAKTURAS
         </Link>
         <span>{workspace.name}</span>
@@ -34,8 +38,8 @@ export default async function WorkspaceLayout({
           <button className="ws-secondary">{labels[7]}</button>
         </form>
       </header>
-      <WorkspaceNav routes={routes} labels={labels} locale={locale} />
+      <WorkspaceNav label={t("Workspace")} routes={routes} labels={labels} locale={locale} />
       <main className="ws-content" id="workspace-content" tabIndex={-1}>{children}</main>
-    </div>
+    </div></DocumentShell>
   );
 }

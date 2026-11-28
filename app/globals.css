@@ -30,6 +30,15 @@ select {
 html {
   scroll-padding-top: 1rem;
 }
+.entry-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .875rem;
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--edge);
+}
+.entry-languages a { display: inline-flex; align-items: center; min-height: 44px; }
+.entry-languages [aria-current] { font-weight: 700; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

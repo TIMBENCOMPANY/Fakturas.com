@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { entryLocale, entryText } from "@/lib/i18n/entry";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/db/server";
 async function erase(form: FormData) {
@@ -25,19 +26,18 @@ async function erase(form: FormData) {
       jar.delete(cookie.name);
   redirect("/login");
 }
-export function DeleteAccount({ back }: { back: "onboarding" | "settings" }) {
+export function DeleteAccount({ back, locale }: { back: "onboarding" | "settings"; locale?: string }) {
+  const t = entryText(entryLocale(locale));
   return (
     <details>
-      <summary>Delete my account</summary>
+      <summary>{t("erase")}</summary>
       <p>
-        Delete any workspaces you own first. Sign in again if your last sign-in
-        was more than 15 minutes ago. This removes your identity and
-        memberships.
+        {t("eraseIntro")}
       </p>
       <form action={erase}>
         <input type="hidden" name="back" value={back} />
         <label>
-          Confirm your account email
+          {t("confirmEmail")}
           <input type="email" required name="confirmation" maxLength={254} />
         </label>
         <label>
@@ -49,10 +49,10 @@ export function DeleteAccount({ back }: { back: "onboarding" | "settings" }) {
               name="ack"
               value="yes"
             />{" "}
-            Permanently erase my account
+            {t("confirmErase")}
           </span>
         </label>
-        <button className="ws-danger">Delete my account</button>
+        <button className="ws-danger">{t("erase")}</button>
       </form>
     </details>
   );

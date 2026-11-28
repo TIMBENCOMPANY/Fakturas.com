@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { BrandMark } from "@/lib/documents/brand";
+import { entryLocale, entryText, languageNames } from "@/lib/i18n/entry";
 import { requireUser } from "@/lib/db/server";
 import { signOut } from "../login/actions";
 import "../workspace/workspace.css";
@@ -14,7 +17,7 @@ async function create(form: FormData) {
   if (!name || name.length > 120) redirect("/onboarding?error=name");
   const { error } = await db
     .from("workspaces")
-    .insert({ owner_id: user.id, name, email: user.email ?? "" });
+    .insert({ owner_id: user.id, name, email: user.email ?? "", locale: entryLocale(form.get("locale")) });
   if (error && error.code !== "23505") redirect("/onboarding?error=create");
   redirect("/workspace");
 }
@@ -31,21 +34,22 @@ export default async function Onboarding({
     .limit(1);
   if (memberships.error) throw Error("Unable to load workspaces.");
   if (memberships.data.length) redirect("/workspace");
+  const locale = entryLocale((await cookies()).get("fakturas-locale")?.value);
+  const t = entryText(locale);
   return (
-    <main className="ws ws-entry">
+    <main className="ws ws-entry" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <div className="ws-card">
-        <span className="ws-brand">FAKTURAS</span>
-        <h1>Create your workspace</h1>
-        <p>Enter the business name you want to appear on invoices.</p>
+        <span className="ws-brand"><BrandMark /> FAKTURAS</span>
+        <h1>{t("createTitle")}</h1>
+        <p>{t("createIntro")}</p>
         {(await searchParams).error && (
           <p role="alert">
-            Could not complete the request. Check your entries and sign in again
-            before deleting an account.
+            {t("retry")}
           </p>
         )}
         <form action={create}>
           <label>
-            Business name
+            {t("business")}
             <input
               name="name"
               required
@@ -53,12 +57,17 @@ export default async function Onboarding({
               autoComplete="organization"
             />
           </label>
-          <button>Create workspace</button>
+          <label>{t("language")}
+            <select name="locale" defaultValue={locale}>
+              {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
+            </select>
+          </label>
+          <button>{t("create")}</button>
         </form>
         <form action={signOut}>
-          <button className="ws-secondary">Sign out</button>
+          <button className="ws-secondary">{t("signOut")}</button>
         </form>
-        <DeleteAccount back="onboarding" />
+        <DeleteAccount back="onboarding" locale={locale} />
       </div>
     </main>
   );

@@ -1,14 +1,17 @@
 import type { CSSProperties } from "react";
 import { calculate, money, type Draft } from "./model";
 import { foregroundOn, templateFor } from "./templates";
+import { documentDate, documentText, documentLanguage } from "./language";
 import { BrandMark } from "./brand";
 export function Preview({
   draft: d,
-  number = "Draft",
+  number,
 }: {
   draft: Draft;
   number?: string;
 }) {
+  const lang = documentLanguage(d.language);
+  const t = documentText(lang);
   const style = templateFor(d.template);
   let totals;
   try {
@@ -25,31 +28,34 @@ export function Preview({
           "--accent-ink": foregroundOn(d.accent),
         } as CSSProperties
       }
-      aria-label="Document preview"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      data-paper={d.paper || "A4"}
+      aria-label={t("Document preview")}
     >
       <header>
-        <small>{d.seller || "Your business"}</small>
-        <h2>{d.kind === "quote" ? "Quote" : "Invoice"}</h2>
-        <b>{number}</b>
+        <small>{d.seller || t("Your business")}</small>
+        <h2>{t(d.kind === "quote" ? "Quote" : "Invoice")}</h2>
+        <b>{number || t("Draft")}</b>
       </header>
       <div className="invoice-dates">
         <span>
-          Issued <strong>{d.date}</strong>
+          {t("Issued")} <strong>{documentDate(d.date, lang)}</strong>
         </span>
         <span>
-          {d.kind === "quote" ? "Valid until" : "Due date"}{" "}
-          <strong>{d.due}</strong>
+          {t(d.kind === "quote" ? "Valid until" : "Due date")}{" "}
+          <strong>{documentDate(d.due, lang)}</strong>
         </span>
       </div>
       <div className="invoice-parties">
         <section>
-          <small>From</small>
-          <strong>{d.seller || "Your business"}</strong>
+          <small>{t("From")}</small>
+          <strong>{d.seller || t("Your business")}</strong>
           <p>{d.sellerAddress}</p>
         </section>
         <section>
-          <small>Bill to</small>
-          <strong>{d.client || "Client name"}</strong>
+          <small>{t("Bill to")}</small>
+          <strong>{d.client || t("Client name")}</strong>
           <p>{d.clientAddress}</p>
           <p>{d.email}</p>
         </section>
@@ -57,25 +63,25 @@ export function Preview({
       <table>
         <thead>
           <tr>
-            <th>Item</th>
-            <th>Qty</th>
-            <th>Unit price</th>
-            <th>Amount</th>
+            <th>{t("Item")}</th>
+            <th>{t("Qty")}</th>
+            <th>{t("Unit price")}</th>
+            <th>{t("Amount")}</th>
           </tr>
         </thead>
         <tbody>
           {d.items.map((i, n) => (
             <tr key={n}>
               <td>
-                {i.description || "Line item"}
+                {i.description || t("Line item")}
                 <small>
-                  {i.discount !== "0" && i.discount + "% discount · "}
-                  {i.vat}% VAT
+                  {i.discount !== "0" && i.discount + "% " + t("Discount") + " · "}
+                  {i.vat}% {t("VAT")}
                 </small>
               </td>
               <td>{i.quantity}</td>
               <td>{i.price}</td>
-              <td>{totals ? money(totals.lines[n], d.currency) : "—"}</td>
+              <td>{totals ? money(totals.lines[n], d.currency, lang) : "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -83,10 +89,10 @@ export function Preview({
       <dl className="invoice-totals">
         {(["subtotal", "discount", "vat", "total"] as const).map((k) => (
           <div key={k}>
-            <dt>{k === "vat" ? "VAT" : k}</dt>
+            <dt>{t(({ subtotal: "Subtotal", discount: "Discount", vat: "VAT", total: "Total" } as const)[k])}</dt>
             <dd>
               {totals
-                ? money(k === "discount" ? -totals[k] : totals[k], d.currency)
+                ? money(k === "discount" ? -totals[k] : totals[k], d.currency, lang)
                 : "—"}
             </dd>
           </div>
@@ -94,13 +100,13 @@ export function Preview({
       </dl>
       {d.notes && (
         <section className="paper-notes">
-          <small>Notes</small>
+          <small>{t("Notes")}</small>
           <p>{d.notes}</p>
         </section>
       )}
       <footer className="paper-imprint">
         <BrandMark size={16} />
-        <span>Created with FAKTURAS</span>
+        <span>{t("Created with FAKTURAS")}</span>
       </footer>
     </article>
   );

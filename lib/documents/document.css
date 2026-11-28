@@ -491,6 +491,31 @@
 .paper-band header > small {
   color: inherit;
 }
+.doc-shell .doc-languages {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  border-block-end: 1px solid #373739;
+  padding-block: 0.5rem;
+}
+.doc-languages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+.doc-languages a[aria-current="page"] {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+.invoice-paper[data-paper="Letter"] {
+  aspect-ratio: 612 / 792;
+  min-height: auto;
+}
+.doc-shell [dir="rtl"] :is(h1, h2, small) {
+  letter-spacing: normal;
+}
 .doc-public nav .doc-brand {
   display: inline-flex;
   align-items: center;

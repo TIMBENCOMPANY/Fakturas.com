@@ -1,7 +1,11 @@
+import { workspaceText } from "@/lib/i18n/workspace";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/db/server";
 
-export const metadata = { title: "Invoice schedules" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Invoice schedules")};
+}
 
 export default async function ScheduleQueue({
   searchParams,
@@ -23,18 +27,17 @@ export default async function ScheduleQueue({
     .range((page - 1) * 30, page * 30 - 1);
   if (error) throw Error("Could not load invoice schedules.");
   const today = new Date().toISOString().slice(0, 10);
+  const t = workspaceText(workspace.locale);
   return (
     <section>
-      <Link href="/workspace/documents">← Documents</Link>
-      <h1>Invoice schedules</h1>
+      <Link href="/workspace/documents">{t("← Documents")}</Link>
+      <h1>{t("Invoice schedules")}</h1>
       <p>
-        Owners review each monthly invoice before issuing it. Payment reminders
-        appear here on their review date in UTC.
+        {t("Owners review each monthly invoice before issuing it. Payment reminders appear here on their review date in UTC.")}
       </p>
       {!data?.length ? (
         <p>
-          No scheduled reviews on this page. Open an issued invoice to set one
-          up.
+          {t("No scheduled reviews on this page. Open an issued invoice to set one up.")}
         </p>
       ) : (
         <ul className="doc-links">
@@ -45,15 +48,15 @@ export default async function ScheduleQueue({
               </Link>
               {s.next_on && (
                 <p>
-                  Monthly invoice ·{" "}
-                  {s.next_on <= today ? "Ready for review" : "Scheduled"} ·{" "}
+                  {t("Monthly invoice")} ·{" "}
+                  {s.next_on <= today ? t("Ready for review") : t("Scheduled")} ·{" "}
                   {s.next_on}
                 </p>
               )}
               {s.remind_on && (
                 <p>
-                  Payment reminder ·{" "}
-                  {s.remind_on <= today ? "Review due" : "Scheduled"} ·{" "}
+                  {t("Payment reminder")} ·{" "}
+                  {s.remind_on <= today ? t("Review due") : t("Scheduled")} ·{" "}
                   {s.remind_on}
                 </p>
               )}
@@ -61,10 +64,10 @@ export default async function ScheduleQueue({
           ))}
         </ul>
       )}
-      <nav aria-label="Schedule pages">
-        {page > 1 && <Link href={"?page=" + (page - 1)}>Previous</Link>}{" "}
+      <nav aria-label={t("Schedule pages")}>
+        {page > 1 && <Link href={"?page=" + (page - 1)}>{t("Previous")}</Link>}{" "}
         {page * 30 < (count ?? 0) && (
-          <Link href={"?page=" + (page + 1)}>Next</Link>
+          <Link href={"?page=" + (page + 1)}>{t("Next")}</Link>
         )}
       </nav>
     </section>

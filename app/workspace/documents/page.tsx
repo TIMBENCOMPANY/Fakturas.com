@@ -1,9 +1,13 @@
+import { workspaceText, recordLabel } from "@/lib/i18n/workspace";
 import Link from "next/link";
 import { SavedDrafts } from "./saved-drafts";
 import { requireWorkspace } from "@/lib/db/server";
 import { money, type Currency } from "@/lib/documents/model";
 import "@/lib/documents/document.css";
-export const metadata = { title: "Documents" };
+export async function generateMetadata() {
+  const {workspace} = await requireWorkspace();
+  return {title: workspaceText(workspace.locale)("Documents")};
+}
 
 export default async function Documents({
   searchParams,
@@ -27,28 +31,29 @@ export default async function Documents({
     .range((page - 1) * 30, page * 30 - 1);
   if (error) throw Error("Unable to load documents.");
   const today = new Date().toISOString().slice(0, 10);
+  const t = workspaceText(workspace.locale);
   return (
     <div className="doc-shell">
-      <Link href="/workspace">← Dashboard</Link>
-      <h1>Documents</h1>
-      <Link href="/workspace/schedules">Invoice schedules and reminders</Link>
+      <Link href="/workspace">{t("← Dashboard")}</Link>
+      <h1>{t("Documents")}</h1>
+      <Link href="/workspace/schedules">{t("Invoice schedules and reminders")}</Link>
       {(await searchParams).error === "draft" && (
         <p role="alert">
-          The draft changed. Check the current version before discarding it.
+          {t("The draft changed. Check the current version before discarding it.")}
         </p>
       )}
-      {(await searchParams).saved === "1" && <p role="status">Draft saved.</p>}
+      {(await searchParams).saved === "1" && <p role="status">{t("Draft saved.")}</p>}
       {role !== "viewer" && (
         <div className="doc-actions">
           <Link className="doc-link-btn" href="/workspace/documents/new">
-            Create invoice
+            {t("Create invoice")}
           </Link>
-          <Link href="/workspace/documents/new?kind=quote">Create quote</Link>
+          <Link href="/workspace/documents/new?kind=quote">{t("Create quote")}</Link>
         </div>
       )}
       <SavedDrafts />
       {!data.length ? (
-        <p>No documents on this page.</p>
+        <p>{t("No documents on this page.")}</p>
       ) : (
         <ul className="doc-links">
           {data.map((d) => (
@@ -63,11 +68,11 @@ export default async function Documents({
                   d.currency as Currency,
                   workspace.locale,
                 )}{" "}
-                · {d.status}
+                · {recordLabel(d.status, workspace.locale)}
                 {d.kind === "invoice" && d.status !== "paid" && (
                   <>
                     {" "}
-                    · {d.due_on < today ? "Overdue since" : "Due"} {d.due_on}
+                    · {d.due_on < today ? t("Overdue since") : t("Due")} {d.due_on}
                   </>
                 )}
               </p>
@@ -76,9 +81,9 @@ export default async function Documents({
         </ul>
       )}
       <nav>
-        {page > 1 && <Link href={"?page=" + (page - 1)}>Previous</Link>}
+        {page > 1 && <Link href={"?page=" + (page - 1)}>{t("Previous")}</Link>}
         {page * 30 < (count || 0) && (
-          <Link href={"?page=" + (page + 1)}>Next</Link>
+          <Link href={"?page=" + (page + 1)}>{t("Next")}</Link>
         )}
       </nav>
     </div>

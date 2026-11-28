@@ -9,6 +9,7 @@ import {
   type Item,
 } from "./model";
 import { templateFor, templates } from "./templates";
+import { documentDecimal, documentLanguage, documentText, languageNames, type DocumentLanguage } from "./language";
 import { Preview } from "./Preview";
 import { AiPanel, type Suggest } from "./ai-panel";
 type Client = {
@@ -26,6 +27,7 @@ type Product = {
 };
 type Props = {
   initial: Draft;
+  language?: DocumentLanguage;
   clients?: Client[];
   products?: Product[];
   suggest?: Suggest;
@@ -37,6 +39,7 @@ type Props = {
 };
 export function Editor({
   initial,
+  language = "en",
   clients = [],
   products = [],
   save,
@@ -47,6 +50,7 @@ export function Editor({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [requestId, setRequestId] = useState("");
+  const t = documentText(language);
   const router = useRouter();
   const replaceEmptyLine =
     draft.items.length === 1 &&
@@ -92,7 +96,7 @@ export function Editor({
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Please try again.");
+      setError(language === "en" && err instanceof Error ? err.message : t("Check the document details and try again."));
     } finally {
       setBusy(false);
     }
@@ -128,24 +132,24 @@ export function Editor({
     </label>
   );
   return (
-    <div className="doc-grid">
+    <div className="doc-grid" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <form className="doc-form" id="document-fields" onSubmit={submit}>
-        <a href="#document-preview" className="doc-mobile-jump">View live preview ↓</a>
+        <a href="#document-preview" className="doc-mobile-jump">{t("View live preview ↓")}</a>
         <fieldset disabled={busy}>
-          <legend>Document settings</legend>
+          <legend>{t("Document settings")}</legend>
           <div className="doc-fields">
             <label>
-              Document type
+              {t("Document type")}
               <select
                 value={draft.kind}
                 onChange={(e) => field("kind", e.target.value as Draft["kind"])}
               >
-                <option value="invoice">Invoice</option>
-                <option value="quote">Quote</option>
+                <option value="invoice">{t("Invoice")}</option>
+                <option value="quote">{t("Quote")}</option>
               </select>
             </label>
             <label>
-              Currency
+              {t("Currency")}
               <select
                 value={draft.currency}
                 onChange={(e) =>
@@ -158,7 +162,7 @@ export function Editor({
               </select>
             </label>
             <label>
-              Issue date
+              {t("Issue date")}
               <input
                 required
                 type="date"
@@ -167,7 +171,7 @@ export function Editor({
               />
             </label>
             <label>
-              {draft.kind === "quote" ? "Valid until" : "Due date"}
+              {t(draft.kind === "quote" ? "Valid until" : "Due date")}
               <input
                 required
                 type="date"
@@ -177,9 +181,9 @@ export function Editor({
               />
             </label>
             <label>
-              Template
+              {t("Template")}
               <select
-                aria-label="Template"
+                aria-label={t("Template")}
                 value={draft.template}
                 onChange={(e) => {
                   const t = templateFor(e.target.value);
@@ -195,20 +199,28 @@ export function Editor({
               </select>
             </label>
             <label>
-              Accent color
+              {t("Accent color")}
               <input
                 type="color"
                 value={draft.accent}
                 onChange={(e) => field("accent", e.target.value)}
               />
             </label>
+            <label>{t("Document language")}
+              <select value={documentLanguage(draft.language)} onChange={(e) => field("language", documentLanguage(e.target.value))}>
+                {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
+              </select>
+            </label>
+            <label>{t("Paper size")}
+              <select value={draft.paper || "A4"} onChange={(e) => field("paper", e.target.value === "Letter" ? "Letter" : "A4")}><option>A4</option><option>Letter</option></select>
+            </label>
           </div>
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>Business and client</legend>
+          <legend>{t("Business and client")}</legend>
           {clients.length > 0 && (
             <label>
-              Use a saved client
+              {t("Use a saved client")}
               <select
                 value=""
                 onChange={(e) => {
@@ -224,7 +236,7 @@ export function Editor({
                   }
                 }}
               >
-                <option value="">Select client</option>
+                <option value="">{t("Select client")}</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -234,11 +246,11 @@ export function Editor({
             </label>
           )}
           <div className="doc-fields">
-            {txt("seller", "Business name")}
-            {txt("client", "Client name")}
-            {txt("sellerAddress", "Business address and tax ID", true)}
-            {txt("clientAddress", "Client address and tax ID", true)}
-            {txt("email", "Client email")}
+            {txt("seller", t("Business name"))}
+            {txt("client", t("Client name"))}
+            {txt("sellerAddress", t("Business address and tax ID"), true)}
+            {txt("clientAddress", t("Client address and tax ID"), true)}
+            {txt("email", t("Client email"))}
           </div>
         </fieldset>
         {suggest && !busy && (
@@ -256,11 +268,11 @@ export function Editor({
           />
         )}
         <fieldset disabled={busy}>
-          <legend>Line items</legend>
+          <legend>{t("Line items")}</legend>
           {draft.items.map((line, n) => (
             <div className="line-item" key={n}>
               <label>
-                Description
+                {t("Description")}
                 <input
                   required
                   maxLength={200}
@@ -272,12 +284,12 @@ export function Editor({
                 {(["quantity", "price", "discount", "vat"] as const).map(
                   (k, j) => (
                     <label key={k}>
-                      {["Quantity", "Unit price", "Discount %", "VAT %"][j]}
+                      {t((["Quantity", "Unit price", "Discount %", "VAT %"] as const)[j])}
                       <input
                         inputMode="decimal"
                         required
                         value={line[k]}
-                        onChange={(e) => item(n, k, e.target.value)}
+                        onChange={(e) => item(n, k, documentDecimal(e.target.value, language))}
                       />
                     </label>
                   ),
@@ -293,7 +305,7 @@ export function Editor({
                     )
                   }
                 >
-                  Remove item {n + 1}
+                  {t("Remove item")} {n + 1}
                 </button>
               )}
             </div>
@@ -303,11 +315,11 @@ export function Editor({
             disabled={draft.items.length >= 100}
             onClick={() => field("items", [...draft.items, emptyItem()])}
           >
-            + Add item
+            {t("+ Add item")}
           </button>
           {products.some((p) => p.currency === draft.currency) && (
             <label>
-              Add product or service
+              {t("Add product or service")}
               <select
                 value=""
                 disabled={draft.items.length >= 100}
@@ -329,7 +341,7 @@ export function Editor({
                   }
                 }}
               >
-                <option value="">Select from catalog</option>
+                <option value="">{t("Select from catalog")}</option>
                 {products
                   .filter((p) => p.currency === draft.currency)
                   .map((p) => (
@@ -342,8 +354,8 @@ export function Editor({
           )}
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>Notes</legend>
-          {txt("notes", "Payment instructions or terms", true)}
+          <legend>{t("Notes")}</legend>
+          {txt("notes", t("Payment instructions or terms"), true)}
         </fieldset>
         {error && <p role="alert">{error}</p>}
         {saveDraft && <button type="button" disabled={busy} onClick={async () => {
@@ -354,17 +366,17 @@ export function Editor({
             if (result.error) throw Error(result.error);
             router.push("/workspace/documents?saved=1");
           } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not save the draft.");
+            setError(language === "en" && err instanceof Error ? err.message : t("Could not save the draft."));
           } finally { setBusy(false); }
-        }}>Save draft</button>}
+        }}>{t("Save draft")}</button>}
         <button type="submit" className="doc-primary" disabled={busy}>
-          {busy ? "Preparing…" : save ? "Issue " + draft.kind : "Download PDF"}
+          {t(busy ? "Preparing…" : save ? draft.kind === "quote" ? "Issue quote" : "Issue invoice" : "Download PDF")}
         </button>
       </form>
       <aside className="doc-preview" id="document-preview">
-        <div className="doc-preview-bar"><h2>Live preview</h2><span>{templateFor(draft.template).name}</span></div>
+        <div className="doc-preview-bar"><h2>{t("Live preview")}</h2><span>{templateFor(draft.template).name}</span></div>
         <Preview draft={draft} />
-        <a href="#document-fields" className="doc-mobile-jump">Back to editor ↑</a>
+        <a href="#document-fields" className="doc-mobile-jump">{t("Back to editor ↑")}</a>
       </aside>
     </div>
   );

@@ -67,6 +67,17 @@ describe("invoice arithmetic", () => {
   });
 });
 describe("server PDF export", () => {
+  it("renders every recipient language with the selected page dimensions", async () => {
+    for (const [language, title] of [["en","Invoice"], ["fr","Facture"], ["es","Factura"], ["ar","فاتورة"], ["de","Rechnung"]] as const) {
+      const bytes = await renderPdf({ ...draft, language, paper: "Letter" });
+      const pdf = await PDFDocument.load(bytes);
+      expect(pdf.getSubject()).toBe(title);
+      expect(pdf.getPage(0).getSize()).toEqual({ width: 612, height: 792 });
+    }
+    const legacy = await PDFDocument.load(await renderPdf(draft));
+    expect(legacy.getSubject()).toBe("Invoice");
+    expect(legacy.getPage(0).getSize()).toEqual({ width: 595, height: 842 });
+  });
   it("embeds a font and paginates long Unicode invoices", async () => {
     const bytes = await renderPdf(
       {
