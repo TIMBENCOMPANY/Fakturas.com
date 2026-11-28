@@ -22,6 +22,15 @@ See [the architecture](ARCHITECTURE.md) for financial rules, security boundaries
 
 For hosted email links, set AUTH_SITE_ORIGIN to the exact HTTPS preview origin and allow its /auth/confirm callback in Supabase Auth Redirect URLs. Code-based sign-in uses the supplied supabase/templates/otp.html template. Supabase Auth email and the separate invoice delivery provider each need a configured sender for general availability. Set RESEND_ENABLED=true only when transactional delivery has been approved and RESEND_API_KEY and RESEND_FROM are configured server-side.
 
+### Transactional email preparation
+
+| Channel | Configuration to stage | Acceptance check after activation approval |
+| --- | --- | --- |
+| Supabase Auth | In the dedicated preview project, use the verified auth sender address, SMTP host `smtp.resend.com`, port 465 with TLS, username `resend`, and a dedicated sending-only key as the SMTP password. Apply the confirmation and magic-link templates and disable link tracking for auth mail. | Request sign-in with an approved external test inbox. Check the code and then a fresh link in the initiating browser, plus sender authentication in the received headers. |
+| Invoice delivery | Keep `RESEND_ENABLED=false`. Stage a distinct sending-only key for the approved invoice sender in Vercel Preview and set `RESEND_FROM` to that verified mailbox. Store both channel credentials in their provider settings. | With approval, issue a synthetic invoice, send it to the controlled inbox, check the PDF and compare the provider receipt and app status. A retry must produce one accepted message. |
+
+The domain owner must publish the SPF and DKIM records issued for the chosen sender domain and verify them in Resend. Review DMARC alignment and suppression handling before customer delivery. Roll back invoice delivery by setting the feature flag to false and redeploying the preview. Reverting custom Auth SMTP restores the default sender's recipient restrictions. [Resend SMTP settings](https://resend.com/docs/send-with-smtp) · [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
 The GitHub disposable workspace workflow starts Supabase locally, captures an OTP in Mailpit and exercises onboarding, issuing, payment tracking, private archive retrieval and export with a synthetic account. This workflow requires a Docker-capable runner.
 
 Optional AI drafting requires operator configuration plus workspace-owner consent. The integration and billing webhook are disabled by default. The [subscription integration guide](lib/billing/README.md) covers sandbox activation, trusted mappings and reconciliation.
