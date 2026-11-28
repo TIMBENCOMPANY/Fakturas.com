@@ -1,64 +1,21 @@
-# Fakturas
+# FAKTURAS
 
-### Modern AI-Powered Invoicing Platform
+Create. Send. Track. Get paid.
 
-[Fakturas](https://fakturas.com) is an enterprise-grade, high-end automated billing and ledger platform designed for modern startups, digital agencies, and sovereign creative professionals. By combining fluid visual interfaces with offline-resilient natural language schema parsers, Fakturas streamlines invoice draft creation, international tax calculations, and secure ledger tracking into a single, cohesive workspace.
+A Next.js and Supabase invoicing application for freelancers, agencies and small businesses. The public invoice generator calculates VAT and discounts, previews a template and downloads a PDF. Private workspaces add numbered documents, clients, a service catalog and payment tracking.
 
-Visit the live platform at: **[fakturas.com](https://fakturas.com)**
+## Run locally
 
----
+Use Node 24 and pnpm 11.1.3. Install with `pnpm install --frozen-lockfile` and start with `pnpm dev`. Visit http://localhost:3000. Public routes work with no provider credentials.
 
-## Technical Highlights & Features
+For authenticated use, create a disposable Supabase project. Apply the SQL files under supabase/migrations in filename order, followed by supabase/storage.sql. Configure Email OTP by placing `{{ .Token }}` in the Confirm signup and Magic Link email templates. Configure the Auth site URL, delivery and rate limits in that project. Copy .env.example to .env.local and enter the preview project's URL and publishable key. Restart Next after changing configuration.
 
-- **Conversational Invoicing Core**: Instantly compile fully compliant, structured billing schemas from natural language inputs with intelligent fallback protection.
-- **Dynamic Ledger Workspace**: A real-time sandboxed control ledger offering fluid tracking of accounts receivable, liquid assets, pending settlements, and live activities.
-- **Multilingual & Multi-Style Templates**: Switch between premium design presets (Modern, Corporate, Freelancer, Agency) optimized for visual precision and typographic harmony.
-- **Automated VAT & Tax Reports**: Ready-to-file logs covering EU One-Stop-Shop (MOSS) jurisdictions and US state sales tax nexuses.
-- **Audit-Ready Cryptographic Trails**: Every invoice state transition registers an immutable, chronologically logged SHA-256 validation checksum.
-- **First-Class Mobile Experience**: Fully responsive interface structured with high-contrast luxury gold elements and eye-safe twilight color palettes.
+## Verify
 
----
+Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Install Chromium using `pnpm exec playwright install chromium`, then run `pnpm e2e`. For an existing Chromium installation, set PLAYWRIGHT_CHROMIUM_EXECUTABLE to its executable path. Use a disposable database and controlled email address for hosted lifecycle verification.
 
-## Technology Stack
+## Deploy
 
-The platform is designed for peak speed, reliability, and security:
+Use the development branch on Vercel with the Next.js framework, Node 24 and preview-scoped settings. Never point a preview at a production database. Configure the Resend sender and server secret only after approval to enable delivery. The public site has canonical URLs on fakturas.com and previews send a noindex header. Production promotion is a separate release decision.
 
-- **Frontend**: React 18+ with TypeScript, Vite, and [motion](https://github.com/motiondivision/motion) animations.
-- **Styles**: Custom Utility-First Tailwind CSS with unified color system tokens.
-- **Analytics**: Production-grade Vercel Web Analytics integration.
-- **Packaging**: Standardized Node.js container with standalone production server capabilities.
-
----
-
-## Development & Build Workflow
-
-### Prerequisites
-- Node.js LTS (v18+ recommended)
-- npm or yarn
-
-### Installation
-Clone the repository and install all required modules:
-```bash
-npm install
-```
-
-### Dev Mode
-Spin up the local development environment on port 3000:
-```bash
-npm run dev
-```
-
-### Standalone Production Build
-Compile client-side bundles and package the custom Node server:
-```bash
-npm run build
-npm start
-```
-
----
-
-## License & Compliance
-
-&copy; 2026 Fakturas. All rights reserved. Bank-grade 256-bit SSL encrypted. 
-
-*Fakturas Ledger Suite and related materials are proprietary trademarks of the Fakturas Corporation.*
+See [the architecture](ARCHITECTURE.md) for financial rules, security boundaries and recovery, and [the roadmap](ROADMAP.md) for release status.

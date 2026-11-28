@@ -1,0 +1,21 @@
+import type { NextConfig } from "next";
+
+const privatePaths = ["/onboarding", "/login", "/auth/:path*", "/api/:path*", "/workspace/:path*", "/share/:path*"];
+const config: NextConfig = {
+  poweredByHeader: false,
+  outputFileTracingIncludes: { "/*": ["./assets/pdf/**/*"] },
+  async headers() {
+    const protectedPaths = process.env.VERCEL_ENV === "preview" ? ["/:path*"] : privatePaths;
+    return [
+      { source: "/:path*", headers: [
+        {key: "X-Content-Type-Options", value: "nosniff"},
+        {key: "Referrer-Policy", value: "strict-origin-when-cross-origin"},
+        {key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()"},
+        {key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"}
+      ]},
+      ...protectedPaths.map(source => ({source, headers: [{key:"X-Robots-Tag",value:"noindex, nofollow, noarchive"}]}))
+    ];
+  }
+};
+export default config;
+
