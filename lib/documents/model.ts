@@ -123,8 +123,9 @@ export function money(minor: bigint, currency: Currency, locale = "en") {
     minimumIntegerDigits: digits,
   }).format(magnitude % unit);
   const whole = minor < 0n && magnitude < unit ? -0 : minor / unit;
-  return format.formatToParts(whole)
-    .map(part => part.type === "fraction" ? fraction : part.value)
+  return format
+    .formatToParts(whole)
+    .map((part) => (part.type === "fraction" ? fraction : part.value))
     .join("");
 }
 export function validateDraft(d: Draft) {

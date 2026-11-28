@@ -76,6 +76,15 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Mark paid" }).click();
   await expect(page.getByText("Status · paid")).toBeVisible();
+  const issuedUrl = page.url();
+  await page.getByRole("link", { name: "Repeat invoice" }).click();
+  await expect(page.getByLabel("Client name", { exact: true })).toHaveValue(
+    "QA Buyer",
+  );
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue(
+    "Design session",
+  );
+  await page.goto(issuedUrl);
   await page.getByRole("link", { name: "Archive PDF" }).click();
   await page
     .getByRole("button", { name: "Save PDF to private archive" })
@@ -105,4 +114,3 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await page.goto("/workspace");
   await expect(page.getByText("$150.00", { exact: true })).toBeVisible();
 });
-

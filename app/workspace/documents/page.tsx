@@ -15,7 +15,7 @@ export default async function Documents({
   const { data, error, count } = await db
     .from("documents")
     .select(
-      "id,number,kind,status,total_minor,currency,payload->>client,issued_on",
+      "id,number,kind,status,total_minor,currency,payload->>client,issued_on,due_on",
       { count: "exact" },
     )
     .eq("workspace_id", workspace.id)
@@ -23,6 +23,7 @@ export default async function Documents({
     .order("id")
     .range((page - 1) * 30, page * 30 - 1);
   if (error) throw Error("Unable to load documents.");
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <div className="doc-shell">
       <Link href="/workspace">← Dashboard</Link>
@@ -46,8 +47,18 @@ export default async function Documents({
               </Link>
               <p>
                 {d.issued_on} ·{" "}
-                {money(BigInt(d.total_minor), d.currency as Currency)} ·{" "}
-                {d.status}
+                {money(
+                  BigInt(d.total_minor),
+                  d.currency as Currency,
+                  workspace.locale,
+                )}{" "}
+                · {d.status}
+                {d.kind === "invoice" && d.status !== "paid" && (
+                  <>
+                    {" "}
+                    · {d.due_on < today ? "Overdue since" : "Due"} {d.due_on}
+                  </>
+                )}
               </p>
             </li>
           ))}

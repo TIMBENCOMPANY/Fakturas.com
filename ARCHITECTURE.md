@@ -25,3 +25,11 @@ Use the provider's database backup or a consistent encrypted pg_dump and separat
 ## Privacy operations
 
 Restrict customer data in logs. Use audit identifiers and action names for operations, and redact invoice contents, authentication codes, provider keys and share links. Workspace export and deletion are owner operations. Review accounting retention, controller details, processor agreements, regional hosting and backup expiry before enabling deletion for live customers. No certification or jurisdiction-specific legal opinion is asserted.
+
+## Scheduling and payment handoff
+
+The document detail view supports repeating an issued invoice and turning a quote into a fresh invoice. It loads the source through the caller's workspace, copies the commercial terms and starts a new issue date, due date and request UUID. A future recurrence worker should use one stable request UUID per (schedule, due occurrence), run the same issue transaction, and advance its cursor only after the document ID is durable. The monthly entitlement applies to each occurrence.
+
+The document list derives overdue status from the UTC calendar date and the stored due date. A future reminder job should re-read the current payment status and the tenant's delivery preference immediately before sending. Persist a unique (document, reminder stage, due date) key and provider acceptance ID to handle retries. Automatic dispatch is disabled.
+
+Online invoice collection is separate from SaaS subscriptions. When connecting a payment provider, bind a payment intent to an immutable document, amount in minor units, currency and workspace. Confirm settlement on a verified webhook and record a unique provider transaction before changing invoice status. A browser redirect can display progress but cannot authorize settlement.

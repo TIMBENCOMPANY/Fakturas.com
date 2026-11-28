@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: [
         "/$",
-        "/pricing$",
+        "/pricing$", "/privacy$",
         "/generator$",
         "/templates",
         "/_next/static/",

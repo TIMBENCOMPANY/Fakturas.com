@@ -25,7 +25,9 @@ const draft = {
 };
 describe("invoice arithmetic", () => {
   it("preserves every minor unit of a large discounted subtotal", () => {
-    expect(money(100000000000000001n, "USD", "en-US")).toBe("$1,000,000,000,000,000.01");
+    expect(money(100000000000000001n, "USD", "en-US")).toBe(
+      "$1,000,000,000,000,000.01",
+    );
     expect(money(-1n, "USD", "en-US")).toBe("-$0.01");
   });
   it("rounds line gross, discount and tax independently to minor units", () => {

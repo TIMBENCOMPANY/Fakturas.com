@@ -3,7 +3,7 @@ import { templates } from "../lib/documents/templates";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
-    "/pricing",
+    "/pricing", "/privacy",
     "/generator",
     "/templates",
     ...templates.map((t) => `/templates/${t.id}`),

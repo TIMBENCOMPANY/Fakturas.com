@@ -31,6 +31,13 @@ export default async function DocumentPage({
         <h1>{data.number}</h1>
         <p>Status · {data.status}</p>
         <div className="doc-actions">
+          {role !== "viewer" && (
+            <Link href={"/workspace/documents/new?copy=" + id}>
+              {data.kind === "quote"
+                ? "Create invoice from quote"
+                : "Repeat invoice"}
+            </Link>
+          )}
           <a
             className="doc-link-btn"
             href={"/workspace/documents/" + id + "/pdf"}

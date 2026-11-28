@@ -1,6 +1,13 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
-import { currencies, emptyDraft, type Currency } from "@/lib/documents/model";
+import {
+  currencies,
+  emptyDraft,
+  validateDraft,
+  type Currency,
+  type Draft,
+} from "@/lib/documents/model";
 import { Editor } from "@/lib/documents/Editor";
 import { issueDocument } from "../actions";
 import { aiConfigured } from "@/lib/documents/ai";
@@ -9,7 +16,7 @@ import "@/lib/documents/document.css";
 export default async function NewDocument({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string }>;
+  searchParams: Promise<{ kind?: string; copy?: string }>;
 }) {
   const { db, workspace: w, role } = await requireWorkspace();
   if (role === "viewer")
@@ -37,14 +44,29 @@ export default async function NewDocument({
         .single()
     : { data: null };
   const aiEnabled = aiPreference?.ai_drafts_enabled === true;
-  const draft = emptyDraft();
+  const query = await searchParams;
+  let draft = emptyDraft();
   draft.seller = w.name;
   draft.sellerAddress = w.address;
   draft.currency = Object.hasOwn(currencies, w.currency)
     ? (w.currency as Currency)
     : "USD";
   draft.items[0].vat = String(w.tax_bps / 100);
-  draft.kind = (await searchParams).kind === "quote" ? "quote" : "invoice";
+  if (query.copy) {
+    if (!/^[0-9a-f-]{36}$/i.test(query.copy)) notFound();
+    const source = await db
+      .from("documents")
+      .select("payload")
+      .eq("workspace_id", w.id)
+      .eq("id", query.copy)
+      .maybeSingle();
+    if (source.error) throw Error("Unable to load the source document.");
+    if (!source.data) notFound();
+    const snapshot = source.data.payload as Draft;
+    validateDraft(snapshot);
+    draft = { ...snapshot, date: draft.date, due: draft.due };
+  }
+  draft.kind = query.kind === "quote" ? "quote" : "invoice";
   return (
     <div className="doc-shell">
       <Link href="/workspace/documents">← Documents</Link>

@@ -18,7 +18,7 @@ for (const width of [360, 768, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/pricing", "/templates", "/templates/ledger"]) {
+    for (const path of ["/", "/pricing", "/privacy", "/templates", "/templates/ledger"]) {
       await page.goto(path);
       await expect(page.locator("main h1")).toBeVisible();
       expect(
@@ -40,12 +40,12 @@ test("sitemap contains only public routes and unknown templates return 404", asy
   const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => new URL(match[1]).pathname,
   );
-  expect(urls).toHaveLength(16);
+  expect(urls).toHaveLength(17);
   expect(urls).toContain("/generator");
   expect(
     urls.every(
       (path) =>
-        ["/", "/pricing", "/templates", "/generator"].includes(path) ||
+        ["/", "/pricing", "/privacy", "/templates", "/generator"].includes(path) ||
         path.startsWith("/templates/"),
     ),
   ).toBe(true);

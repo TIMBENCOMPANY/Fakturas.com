@@ -55,6 +55,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           <span>Create. Send. Track. Get paid.</span>
           <nav aria-label="Footer navigation">
             <Link href="/generator">Invoice generator</Link>
+            <Link href="/privacy">Privacy</Link>
             <Link href="/templates">Templates</Link>
             <Link href="/pricing">Pricing</Link>
           </nav>
