@@ -6,14 +6,14 @@ const heading = localFont({
   src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   variable: "--manrope",
   weight: "200 800",
-  display: "swap",
+  display: "optional",
 });
 
 const body = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--inter",
   weight: "100 900",
-  display: "swap",
+  display: "optional",
 });
 
 export const siteMetadata: Metadata = {

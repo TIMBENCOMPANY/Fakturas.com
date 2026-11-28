@@ -13,6 +13,11 @@
 * {
   box-sizing: border-box;
 }
+/* The bundled Latin font subsets do not contain Arabic glyphs. */
+html:lang(ar) {
+  --body-font: system-ui, Tahoma, Arial, sans-serif;
+  --display-font: var(--body-font);
+}
 body {
   margin: 0;
   font-family: var(--body-font);
