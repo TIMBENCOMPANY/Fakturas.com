@@ -16,7 +16,11 @@ export default async function Login({
 }) {
   const origin = authenticationOrigin();
   // PKCE requires the initiating and returning browser to share a cookie origin.
-  if (process.env.VERCEL_ENV === "preview" && origin && (await headers()).get("host") !== new URL(origin).host) {
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    origin &&
+    (await headers()).get("host") !== new URL(origin).host
+  ) {
     redirect(origin + "/login");
   }
   const { step, error } = await searchParams;
@@ -86,5 +90,3 @@ export default async function Login({
     </main>
   );
 }
-
-

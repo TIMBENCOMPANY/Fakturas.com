@@ -5,17 +5,26 @@ import type { APIRequestContext } from "@playwright/test";
 async function capturedSignInMail(request: APIRequestContext, email: string) {
   const mailbox = "http://127.0.0.1:54324/api/v1";
   let message: { Text: string; HTML: string } | undefined;
-  await expect.poll(async () => {
-    const inbox = await request.get(mailbox + "/search", { params: { query: "to:" + email } });
-    if (!inbox.ok()) return false;
-    const messages = await inbox.json() as { messages?: { ID: string }[] };
-    const id = messages.messages?.[0]?.ID;
-    if (!id) return false;
-    const response = await request.get(mailbox + "/message/" + id);
-    if (!response.ok()) return false;
-    message = await response.json();
-    return Boolean(message?.Text);
-  }, { timeout: 30000 }).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const inbox = await request.get(mailbox + "/search", {
+          params: { query: "to:" + email },
+        });
+        if (!inbox.ok()) return false;
+        const messages = (await inbox.json()) as {
+          messages?: { ID: string }[];
+        };
+        const id = messages.messages?.[0]?.ID;
+        if (!id) return false;
+        const response = await request.get(mailbox + "/message/" + id);
+        if (!response.ok()) return false;
+        message = await response.json();
+        return Boolean(message?.Text);
+      },
+      { timeout: 30000 },
+    )
+    .toBe(true);
   return message!;
 }
 
@@ -46,11 +55,13 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await expect(
     page.getByRole("heading", { name: "Revenue dashboard" }),
   ).toBeVisible();
-  const sessionCookies = (await page.context().cookies()).filter(
-    c => /^sb-.+-auth-token(?:\.\d+)?$/.test(c.name),
+  const sessionCookies = (await page.context().cookies()).filter((c) =>
+    /^sb-.+-auth-token(?:\.\d+)?$/.test(c.name),
   );
   expect(sessionCookies.length).toBeGreaterThan(0);
-  expect(sessionCookies.every(c => c.httpOnly && c.secure && c.sameSite === "Lax")).toBe(true);
+  expect(
+    sessionCookies.every((c) => c.httpOnly && c.secure && c.sameSite === "Lax"),
+  ).toBe(true);
 
   await page.goto("/workspace/clients");
   await page.getByLabel("Client or company name").fill("QA Buyer");
@@ -71,11 +82,13 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await page
     .getByLabel("Use a saved client")
     .selectOption({ label: "QA Buyer" });
-  await page.getByRole("button", {name:"Save draft"}).click();
-  await expect(page.getByText("Draft saved.",{exact:true})).toBeVisible();
-  await page.getByRole("link",{name:"QA Buyer · invoice draft"}).click();
-  await expect(page.getByLabel("Client name",{exact:true})).toHaveValue("QA Buyer");
-  await expect(page.getByLabel("Description",{exact:true})).toHaveValue("");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Draft saved.", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "QA Buyer · invoice draft" }).click();
+  await expect(page.getByLabel("Client name", { exact: true })).toHaveValue(
+    "QA Buyer",
+  );
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue("");
   await page
     .getByLabel("Add product or service")
     .selectOption({ label: "Design session" });
@@ -86,21 +99,25 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await page.getByRole("button", { name: "Mark paid" }).click();
   await expect(page.getByText("Status · paid")).toBeVisible();
   const issuedUrl = page.url();
-  await page.getByRole("link", {name:"Monthly schedule and reminders"}).click();
+  await page
+    .getByRole("link", { name: "Monthly schedule and reminders" })
+    .click();
   await page.getByLabel("Next monthly issue date").fill("2099-01-31");
   await page.getByLabel("Payment reminder delay in days").fill("2");
-  await page.getByRole("button", {name:"Save schedule"}).click();
+  await page.getByRole("button", { name: "Save schedule" }).click();
   await expect(page.getByRole("status")).toHaveText("Schedule saved.");
-  await page.getByRole("link", {name:"← Invoice schedules"}).click();
-  await expect(page.getByText("Monthly invoice · Scheduled · 2099-01-31")).toBeVisible();
-  await page.getByRole("link", {name:"INV-00001 · QA Buyer"}).click();
-  await page.getByRole("link", {name:"View source invoice"}).click();
-  await page.getByRole("button",{name:"Create sharing link"}).click();
+  await page.getByRole("link", { name: "← Invoice schedules" }).click();
+  await expect(
+    page.getByText("Monthly invoice · Scheduled · 2099-01-31"),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "INV-00001 · QA Buyer" }).click();
+  await page.getByRole("link", { name: "View source invoice" }).click();
+  await page.getByRole("button", { name: "Create sharing link" }).click();
   const shareField = page.getByLabel("Share PDF");
   await expect(shareField).toBeVisible();
   const shareUrl = await shareField.inputValue();
   expect((await request.get(shareUrl)).ok()).toBe(true);
-  await page.getByRole("button",{name:"Revoke link"}).click();
+  await page.getByRole("button", { name: "Revoke link" }).click();
   await expect(page.getByText("Sharing revoked.")).toBeVisible();
   expect((await request.get(shareUrl)).status()).toBe(404);
   await page.getByRole("link", { name: "Repeat invoice" }).click();
@@ -141,57 +158,90 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await expect(page.getByText("$150.00", { exact: true })).toBeVisible();
 
   await page.goto("/workspace/documents/new?kind=quote");
-  await page.getByLabel("Use a saved client").selectOption({label:"QA Buyer"});
-  await page.getByLabel("Add product or service").selectOption({label:"Design session"});
-  await page.getByRole("button",{name:"Issue quote"}).click();
-  await page.getByRole("button",{name:"Mark accepted"}).click();
+  await page
+    .getByLabel("Use a saved client")
+    .selectOption({ label: "QA Buyer" });
+  await page
+    .getByLabel("Add product or service")
+    .selectOption({ label: "Design session" });
+  await page.getByRole("button", { name: "Issue quote" }).click();
+  await page.getByRole("button", { name: "Mark accepted" }).click();
   await expect(page.getByText("Status · accepted")).toBeVisible();
-  await page.getByRole("link",{name:"Create invoice from quote"}).click();
-  await expect(page.getByLabel("Client name",{exact:true})).toHaveValue("QA Buyer");
-  await page.getByRole("button",{name:"Issue invoice"}).click();
-  await expect(page.getByRole("heading",{name:"INV-00002",exact:true})).toBeVisible();
+  await page.getByRole("link", { name: "Create invoice from quote" }).click();
+  await expect(page.getByLabel("Client name", { exact: true })).toHaveValue(
+    "QA Buyer",
+  );
+  await page.getByRole("button", { name: "Issue invoice" }).click();
+  await expect(
+    page.getByRole("heading", { name: "INV-00002", exact: true }),
+  ).toBeVisible();
 
   await page.goto("/workspace/settings");
   await page.getByLabel("Registered address").fill("Suite 30, QA Studio");
-  await page.getByRole("button",{name:"Save business profile"}).click();
-  await expect(page.getByText("Changes saved.",{exact:true})).toBeVisible();
+  await page.getByRole("button", { name: "Save business profile" }).click();
+  await expect(page.getByText("Changes saved.", { exact: true })).toBeVisible();
   await page.goto("/workspace/admin");
-  await expect(page.getByRole("heading",{name:"Activity log"})).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Activity log" }),
+  ).toBeVisible();
   await expect(page.getByText("documents · INSERT").first()).toBeVisible();
 
   await page.goto("/workspace/archive");
-  await page.getByText("Remove archived copy",{exact:true}).click();
-  await page.getByRole("checkbox",{name:"Confirm removal of this PDF copy"}).check();
-  await page.getByRole("button",{name:"Remove PDF"}).click();
+  await page.getByText("Remove archived copy", { exact: true }).click();
+  await page
+    .getByRole("checkbox", { name: "Confirm removal of this PDF copy" })
+    .check();
+  await page.getByRole("button", { name: "Remove PDF" }).click();
   await expect(page.getByText("No archived PDFs on this page.")).toBeVisible();
   expect((await request.get(url.toString())).ok()).toBe(false);
   await page.goto("/workspace/settings");
-  await page.getByText("Delete workspace",{exact:true}).click();
+  await page.getByText("Delete workspace", { exact: true }).click();
   await page.getByLabel("Enter “QA Studio” to confirm").fill("QA Studio");
-  await page.getByRole("button",{name:"Permanently delete workspace"}).click();
-  await expect(page.getByRole("heading",{name:"Create your workspace"})).toBeVisible();
-  await page.getByText("Delete my account",{exact:true}).click();
+  await page
+    .getByRole("button", { name: "Permanently delete workspace" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Create your workspace" }),
+  ).toBeVisible();
+  await page.getByText("Delete my account", { exact: true }).click();
   await page.getByLabel("Confirm your account email").fill(email);
-  await page.getByRole("checkbox",{name:"Permanently erase my account"}).check();
-  await page.getByRole("button",{name:"Delete my account"}).click();
-  await expect(page.getByRole("heading",{name:"Your workspace"})).toBeVisible();
+  await page
+    .getByRole("checkbox", { name: "Permanently erase my account" })
+    .check();
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your workspace" }),
+  ).toBeVisible();
 });
 
-test("complete email-link PKCE in the initiating browser",async({page,request})=>{
-  test.skip(process.env.FAKTURAS_LOCAL_STACK!=="1","Requires local mail capture.");
+test("complete email-link PKCE in the initiating browser", async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    process.env.FAKTURAS_LOCAL_STACK !== "1",
+    "Requires local mail capture.",
+  );
   test.setTimeout(60000);
   expect(process.env.NEXT_PUBLIC_SUPABASE_URL).toBe("http://127.0.0.1:54321");
-  const email="link-"+randomUUID()+"@example.test";
+  const email = "link-" + randomUUID() + "@example.test";
   await page.goto("/login");
   await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button",{name:"Send sign-in email"}).click();
-  await expect(page.getByRole("heading",{name:"Check your inbox"})).toBeVisible();
-  const mail=await capturedSignInMail(request,email);
-  const link=mail.HTML.match(/href=["']([^"']+)["']/i)?.[1];
-  if(!link)throw Error("The captured email did not contain a verification link.");
-  const confirmation=new URL(link.replaceAll("&amp;","&"));
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check your inbox" }),
+  ).toBeVisible();
+  const mail = await capturedSignInMail(request, email);
+  const link = mail.HTML.match(/href=["']([^"']+)["']/i)?.[1];
+  if (!link)
+    throw Error("The captured email did not contain a verification link.");
+  const confirmation = new URL(link.replaceAll("&amp;", "&"));
   expect(confirmation.origin).toBe("http://127.0.0.1:54321");
-  expect(confirmation.searchParams.get("redirect_to")).toBe("http://127.0.0.1:4187/auth/confirm");
+  expect(confirmation.searchParams.get("redirect_to")).toBe(
+    "http://127.0.0.1:4187/auth/confirm",
+  );
   await page.goto(confirmation.href);
-  await expect(page.getByRole("heading",{name:"Create your workspace"})).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Create your workspace" }),
+  ).toBeVisible();
 });

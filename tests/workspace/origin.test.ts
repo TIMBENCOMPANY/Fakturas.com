@@ -19,4 +19,3 @@ it("limits configured callback origins to HTTPS or local development", () => {
   vi.stubEnv("AUTH_SITE_ORIGIN", "http://127.0.0.1:4187");
   expect(authenticationOrigin()).toBe("http://127.0.0.1:4187");
 });
-
