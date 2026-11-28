@@ -1,7 +1,14 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { PGlite } from "@electric-sql/pglite";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { createHmac } from "node:crypto";
+import {
+  paddleConfig,
+  processPaddleWebhook,
+  sandboxSubscription,
+} from "@/lib/billing/paddle";
+import { POST as paddlePost } from "@/app/api/billing/paddle/route";
 import {
   billingConfig,
   processWebhook,
@@ -57,11 +64,12 @@ beforeAll(async () => {
   await db.exec(
     "create role service_role bypassrls;create role authenticated;create role anon;create schema private;create table public.workspaces(id uuid primary key,plan text not null);",
   );
+  const migrations = await readdir("supabase/migrations");
+  const stripeMigration = migrations.find((name) =>
+    name.endsWith("_billing_entitlements.sql"),
+  );
   await db.exec(
-    await readFile(
-      "supabase/migrations/20261128214429_billing_entitlements.sql",
-      "utf8",
-    ),
+    await readFile("supabase/migrations/" + stripeMigration, "utf8"),
   );
   await db.query(
     "insert into public.workspaces values($1,'free'),($2,'free')",
@@ -71,6 +79,10 @@ beforeAll(async () => {
     "insert into private.stripe_bindings(workspace_id,livemode,customer_id,subscription_id) values($1,false,'cus_1','sub_1')",
     [workspace],
   );
+  const migration = migrations.find((name) =>
+    name.endsWith("_paddle_billing.sql"),
+  );
+  await db.exec(await readFile("supabase/migrations/" + migration, "utf8"));
   await db.exec("set role service_role");
   services = {
     subscription: fetchSubscription,
@@ -105,6 +117,155 @@ beforeAll(async () => {
   };
 });
 afterAll(() => db.close());
+const paddleId = (prefix: string, tail: string) =>
+  prefix + "_" + tail.padStart(26, "0");
+const paddleEnv = {
+  PADDLE_BILLING_ENABLED: "true",
+  PADDLE_BILLING_MODE: "sandbox",
+  PADDLE_READ_KEY: "pdl_sdbx_apikey_test",
+  PADDLE_WEBHOOK_SECRET: "synthetic-test-secret",
+  PADDLE_PRICE_STARTER: paddleId("pri", "1"),
+  PADDLE_PRICE_PRO: paddleId("pri", "2"),
+  PADDLE_PRICE_BUSINESS: paddleId("pri", "3"),
+};
+const paddle = paddleConfig(paddleEnv)!;
+const paddleSub = {
+  id: paddleId("sub", "1"),
+  customer_id: paddleId("ctm", "1"),
+  status: "active",
+  items: [{ price: { id: paddleEnv.PADDLE_PRICE_STARTER } }],
+};
+function paddleEvent(
+  tail: string,
+  ts = Math.floor(Date.now() / 1000),
+  data: Record<string, unknown> = paddleSub,
+) {
+  const raw = Buffer.from(
+    JSON.stringify({
+      event_id: paddleId("evt", tail),
+      event_type: "subscription.updated",
+      data,
+    }),
+  );
+  const h1 = createHmac("sha256", paddle.secret)
+    .update(ts + ":")
+    .update(raw)
+    .digest("hex");
+  return [raw, "ts=" + ts + ";h1=" + h1] as const;
+}
+it("keeps Paddle disabled by default, rejects live configuration and verifies bounded, fresh signatures", async () => {
+  expect(paddleConfig({})).toBeNull();
+  expect(() =>
+    paddleConfig({ ...paddleEnv, PADDLE_BILLING_MODE: "live" }),
+  ).toThrow();
+  expect(() =>
+    paddleConfig({ ...paddleEnv, VERCEL_ENV: "production" }),
+  ).toThrow();
+  vi.stubEnv("PADDLE_BILLING_ENABLED", "false");
+  try {
+    expect(
+      (
+        await paddlePost(
+          new Request("https://example.test", { method: "POST" }),
+        )
+      ).status,
+    ).toBe(404);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  const provider = {
+    ...services,
+    subscription: vi.fn().mockResolvedValue(paddleSub),
+  };
+  const [payload, signature] = paddleEvent("1");
+  expect(
+    await processPaddleWebhook(
+      Buffer.concat([payload, Buffer.from(" ")]),
+      signature,
+      paddle,
+      provider,
+    ),
+  ).toBe(400);
+  expect(
+    await processPaddleWebhook(
+      ...paddleEvent("1", Math.floor(Date.now() / 1000) - 15),
+      paddle,
+      provider,
+    ),
+  ).toBe(400);
+  expect(
+    await processPaddleWebhook(
+      ...paddleEvent("2", undefined, { ...paddleSub, customer_id: "cus_1" }),
+      paddle,
+      provider,
+    ),
+  ).toBe(400);
+  expect(provider.subscription).not.toHaveBeenCalled();
+});
+it("binds only one provider per workspace and reconciles duplicates, delayed events and failed reads", async () => {
+  await db.exec("reset role");
+  const provision =
+    "insert into private.billing_bindings(workspace_id,provider,livemode,customer_id,subscription_id) values($1,'paddle',false,$2,$3)";
+  await expect(
+    db.query(provision, [workspace, paddleSub.customer_id, paddleSub.id]),
+  ).rejects.toThrow();
+  await db.query(provision, [other, paddleSub.customer_id, paddleSub.id]);
+  await expect(
+    db.query(
+      "insert into private.stripe_bindings(workspace_id,livemode,customer_id,subscription_id) values($1,false,'cus_2','sub_2')",
+      [other],
+    ),
+  ).rejects.toThrow();
+  await db.exec("set role service_role");
+  const subscription = vi.fn().mockResolvedValue(paddleSub);
+  const provider = { ...services, subscription };
+  subscription.mockRejectedValueOnce(Error("temporarily unavailable"));
+  await expect(
+    processPaddleWebhook(...paddleEvent("2"), paddle, provider),
+  ).rejects.toThrow();
+  expect(
+    await processPaddleWebhook(...paddleEvent("2"), paddle, provider),
+  ).toBe(200);
+  expect(
+    await processPaddleWebhook(...paddleEvent("2"), paddle, provider),
+  ).toBe(200);
+  expect(subscription).toHaveBeenCalledTimes(2);
+  const plan = async () =>
+    (
+      await db.query<{ plan: string }>(
+        "select plan from public.workspaces where id=$1",
+        [other],
+      )
+    ).rows[0].plan;
+  expect(await plan()).toBe("starter");
+  subscription.mockResolvedValue({ ...paddleSub, status: "canceled" });
+  expect(
+    await processPaddleWebhook(...paddleEvent("3"), paddle, provider),
+  ).toBe(200);
+  expect(await plan()).toBe("free");
+});
+it("retrieves current state only from the Paddle sandbox and retries invalid provider responses", async () => {
+  const lookup = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ data: paddleSub }))
+    .mockResolvedValueOnce(
+      Response.json({ data: { ...paddleSub, items: null } }),
+    );
+  vi.stubGlobal("fetch", lookup);
+  try {
+    expect(await sandboxSubscription(paddleSub.id, paddle.key)).toEqual(
+      paddleSub,
+    );
+    expect(lookup.mock.calls[0][0]).toBe(
+      "https://sandbox-api.paddle.com/subscriptions/" + paddleSub.id,
+    );
+    await expect(
+      sandboxSubscription(paddleSub.id, paddle.key),
+    ).rejects.toThrow();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 it("defaults off and rejects live preview deployment or ambiguous prices", async () => {
   expect(billingConfig({})).toBeNull();
   expect(() =>
