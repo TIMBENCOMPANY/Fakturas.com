@@ -34,6 +34,7 @@ export async function suggestItems(prompt: string, currency: Currency): Promise<
   if (!aiConfigured()) throw Error("AI drafting unavailable.");
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
+    redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(25000),
     headers: {

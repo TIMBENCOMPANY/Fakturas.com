@@ -12,20 +12,25 @@ export async function generateMetadata() {
 export default async function Documents({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; error?: string; saved?: string }>;
+  searchParams: Promise<{ page?: string; error?: string; saved?: string; status?: string }>;
 }) {
   const { db, workspace, role } = await requireWorkspace();
   const page = Math.max(
     1,
     Math.min(99999, Number.parseInt((await searchParams).page || "1", 10) || 1),
   );
-  const { data, error, count } = await db
+  const statuses = ["issued", "sent", "paid", "accepted"];
+  const requested = (await searchParams).status ?? "";
+  const status = statuses.includes(requested) ? requested : "";
+  let query = db
     .from("documents")
     .select(
       "id,number,kind,status,total_minor,currency,payload->>client,issued_on,due_on",
       { count: "exact" },
     )
-    .eq("workspace_id", workspace.id)
+    .eq("workspace_id", workspace.id);
+  if (status) query = query.eq("status", status);
+  const { data, error, count } = await query
     .order("created_at", { ascending: false })
     .order("id")
     .range((page - 1) * 30, page * 30 - 1);
@@ -51,7 +56,16 @@ export default async function Documents({
           <Link href="/workspace/documents/new?kind=quote">{t("Create quote")}</Link>
         </div>
       )}
-      <SavedDrafts />
+      {!status && <SavedDrafts />}
+      <form className="ws-filter" method="get">
+        <label>{t("Status")}
+          <select name="status" defaultValue={status}>
+            <option value="">{t("All statuses")}</option>
+            {statuses.map((s) => <option key={s} value={s}>{recordLabel(s, workspace.locale)}</option>)}
+          </select>
+        </label>
+        <button className="ws-secondary">{t("Apply filter")}</button>
+      </form>
       {!data.length ? (
         <p>{t("No documents on this page.")}</p>
       ) : (
@@ -81,9 +95,9 @@ export default async function Documents({
         </ul>
       )}
       <nav>
-        {page > 1 && <Link href={"?page=" + (page - 1)}>{t("Previous")}</Link>}
+        {page > 1 && <Link href={"?page=" + (page - 1) + "&status=" + status}>{t("Previous")}</Link>}
         {page * 30 < (count || 0) && (
-          <Link href={"?page=" + (page + 1)}>{t("Next")}</Link>
+          <Link href={"?page=" + (page + 1) + "&status=" + status}>{t("Next")}</Link>
         )}
       </nav>
     </div>

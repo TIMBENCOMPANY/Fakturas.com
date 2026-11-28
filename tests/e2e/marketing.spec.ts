@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import {publicLanguages, publicPath, publicPaths} from "../../lib/i18n/public-site";
+import {publicLanguages, publicPath, publicPaths, productPath} from "../../lib/i18n/public-site";
 
 test("a visitor can find a template and open it in the invoice builder", async ({
   page,
@@ -37,12 +37,24 @@ test("sitemap contains only public routes and unknown templates return 404", asy
   request,
 }) => {
   const sitemap = await request.get("/sitemap.xml");
-  expect(await (await request.get("/robots.txt")).text()).toContain("Allow: /sitemap.xml$");
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /sitemap.xml$");
+  expect(robots).toMatch(/^Disallow: \/$/m);
+  expect(robots).not.toMatch(/^Allow: \/(?:workspace|login|onboarding|api|share|auth)/m);
+  for (const lang of publicLanguages) {
+    expect(robots).toContain("Allow: " + productPath(lang, "/generator") + "$");
+  }
   expect(sitemap.status()).toBe(200);
   const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-    (match) => new URL(match[1]).pathname,
+    (match) => {
+      const url = new URL(match[1]);
+      return url.pathname + url.search;
+    },
   );
-  const expected = ["/generator", ...publicLanguages.flatMap(lang => publicPaths.map(path => publicPath(lang,path)))];
+  const expected = publicLanguages.flatMap(lang => [
+    productPath(lang,"/generator"),
+    ...publicPaths.map(path => publicPath(lang,path)),
+  ]);
   expect(urls.sort()).toEqual(expected.sort());
   expect((await request.get("/templates/unknown-template")).status()).toBe(404);
 });

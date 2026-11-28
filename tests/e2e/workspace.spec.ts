@@ -163,7 +163,7 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
     documents: [{ number: "INV-00001", total_minor: 15000, status: "paid" }],
   });
   await page.goto("/workspace");
-  await expect(page.getByText("$150.00", { exact: true })).toBeVisible();
+  await expect(page.locator(".ws-stat")).toHaveText("$150.00");
 
   await page.goto("/workspace/documents/new?kind=quote");
   await page
@@ -188,6 +188,19 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   await page.getByLabel("Registered address").fill("Suite 30, QA Studio");
   await page.getByRole("button", { name: "Save business profile" }).click();
   await expect(page.getByText("Changes saved.", { exact: true })).toBeVisible();
+  await page.getByLabel("Formatting language").selectOption("ar");
+  await page.getByRole("button", {name: "Save business profile"}).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", {name: "إعدادات النشاط التجاري"})).toBeVisible();
+  await page.goto("/workspace/documents");
+  await page.getByLabel("الحالة", {exact: true}).selectOption("paid");
+  await page.getByRole("button", {name: "تطبيق المرشح"}).click();
+  await expect(page.getByRole("link", {name: "INV-00001 · QA Buyer"})).toBeVisible();
+  await expect(page.getByRole("link", {name: "INV-00002 · QA Buyer"})).toHaveCount(0);
+  await page.goto("/workspace/settings");
+  await page.getByLabel("لغة مساحة العمل").selectOption("en");
+  await page.getByRole("button", {name: "حفظ الملف التجاري"}).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await page.goto("/workspace/admin");
   await expect(
     page.getByRole("heading", { name: "Activity log" }),

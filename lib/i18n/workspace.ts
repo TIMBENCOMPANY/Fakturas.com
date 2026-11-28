@@ -4,6 +4,8 @@ type Translations = readonly [fr: string, es: string, ar: string, de: string];
 
 // English message IDs also serve as the default copy.
 const messages = {
+  "All statuses": ["Tous les statuts", "Todos los estados", "كل الحالات", "Alle Status"],
+  "Apply filter": ["Filtrer", "Aplicar filtro", "تطبيق المرشح", "Filter anwenden"],
   "Workspace": ["Espace de travail","Espacio de trabajo","مساحة العمل","Arbeitsbereich"],
   "Skip to workspace content": ["Accéder au contenu","Ir al contenido","انتقل إلى المحتوى","Zum Inhalt springen"],
   "Revenue dashboard": ["Tableau de bord des revenus","Panel de ingresos","لوحة الإيرادات","Umsatzübersicht"],

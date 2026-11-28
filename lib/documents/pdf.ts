@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PDFDocument, rgb } from "pdf-lib";
+import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { money, validateDraft, type Draft } from "./model";
 import { documentDate, documentLanguage, documentText } from "./language";
 import { foregroundOn, templateFor } from "./templates";
+import { pdfTextRuns } from "./pdf-text";
 
 export async function renderPdf(d: Draft, issuedNumber?: string) {
   const totals = validateDraft(d);
@@ -38,9 +39,15 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   const { layout, tableStyle } = templateFor(d.template);
   let page = pdf.addPage([595, 842]),
     y = 788;
-  const width = (s: string, size: number) => font.widthOfTextAtSize(s, size);
+  const width = (s: string, size: number) => pdfTextRuns(s, rtl).reduce((sum, run) => sum + font.widthOfTextAtSize(run, size), 0);
+  function drawRuns(target: PDFPage, s: string, x: number, y: number, size: number, color = ink) {
+    for (const run of pdfTextRuns(s, rtl)) {
+      target.drawText(run, { x, y, size, font, color });
+      x += font.widthOfTextAtSize(run, size);
+    }
+  }
   const draw = (s: string, x: number, at: number, size = 10, color = ink) =>
-    page.drawText(s, { x: rtl ? 595 - x - width(s, size) : x, y: at, size, font, color });
+    drawRuns(page, s, rtl ? 595 - x - width(s, size) : x, at, size, color);
   const right = (s: string, x: number, at: number, size = 10) =>
     draw(s, x - width(s, size), at, size);
   function wrap(s: string, max: number, size: number) {
@@ -235,13 +242,8 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       color: rgb(0, 0, 0),
     });
     p.drawImage(mark, { x: rtl ? 541 : 42, y: 23, width: 12, height: 12 });
-    p.drawText(t("Created with FAKTURAS"), {
-      x: rtl ? 533 - width(t("Created with FAKTURAS"), 8) : 62,
-      y: 25,
-      font,
-      size: 8,
-      color: ink,
-    });
+    const imprint = t("Created with FAKTURAS");
+    drawRuns(p, imprint, rtl ? 533 - width(imprint, 8) : 62, 25, 8);
     p.drawText(String(i + 1) + " / " + pages.length, {
       x: rtl ? 40 : 520,
       y: 25,

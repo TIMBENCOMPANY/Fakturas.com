@@ -63,6 +63,7 @@ it("sends only the entered text, requests structured results and returns editabl
   );
   expect(result.items).toEqual([{ ...example, discount: "0", vat: "0" }]);
   const [url, init] = fetcher.mock.calls[0];
+  expect(init.redirect).toBe("error");
   expect(url).toBe("https://api.openai.com/v1/responses");
   const sent = JSON.parse(init.body);
   expect(sent.input).toBe("Editing for two hours at 12.50");

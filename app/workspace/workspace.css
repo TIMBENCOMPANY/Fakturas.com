@@ -405,6 +405,12 @@
   padding-inline-start: 1rem;
 }
 .ws-usage dt { color: #c5c5c6; }
+.ws form.ws-filter {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
 .ws-usage dd { font-size: 1.65rem; font-weight: 650; margin: .25rem 0 0; }
 @media (max-width: 440px) {
   .ws-ledger li { grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: .4rem; }
