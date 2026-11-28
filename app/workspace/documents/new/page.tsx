@@ -14,6 +14,8 @@ import { storeDraft, issueDraft } from "../draft-actions";
 import { aiConfigured } from "@/lib/documents/ai";
 import { generateSuggestions, toggleAiDrafts } from "./ai-actions";
 import "@/lib/documents/document.css";
+export const metadata = { title: "Document builder" };
+
 export default async function NewDocument({
   searchParams,
 }: {

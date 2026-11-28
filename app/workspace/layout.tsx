@@ -24,6 +24,7 @@ export default async function WorkspaceLayout({
   if (role === "owner") routes.push("/admin", "/archive");
   return (
     <div className="ws ws-shell" dir={locale === "ar" ? "rtl" : "ltr"}>
+      <a className="ws-skip" href="#workspace-content">Skip to workspace content</a>
       <header lang={locale}>
         <Link href="/" className="ws-brand">
           <BrandMark /> FAKTURAS
@@ -34,7 +35,7 @@ export default async function WorkspaceLayout({
         </form>
       </header>
       <WorkspaceNav routes={routes} labels={labels} locale={locale} />
-      <main className="ws-content">{children}</main>
+      <main className="ws-content" id="workspace-content" tabIndex={-1}>{children}</main>
     </div>
   );
 }

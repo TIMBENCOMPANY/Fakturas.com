@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/db/server";
 
+export const metadata = { title: "Invoice schedules" };
+
 export default async function ScheduleQueue({
   searchParams,
 }: {

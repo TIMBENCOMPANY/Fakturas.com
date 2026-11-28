@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
+export const metadata = { title: "Workspace administration" };
+
 export default async function Administration() {
   const { db, workspace, role } = await requireWorkspace();
   if (role !== "owner") notFound();

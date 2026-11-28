@@ -2,6 +2,8 @@ import { DeleteAccount } from "../../login/delete-account";
 import { requireWorkspace } from "@/lib/db/server";
 import { saveSettings, deleteWorkspace, switchWorkspace } from "../actions";
 import { CurrencyField, TaxField, Notice } from "../fields";
+export const metadata = { title: "Business settings" };
+
 export default async function Settings({
   searchParams,
 }: {

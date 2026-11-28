@@ -1,4 +1,6 @@
 import Records, { type Query } from "../records";
+export const metadata = { title: "Products and services" };
+
 export default async function Products({
   searchParams,
 }: {

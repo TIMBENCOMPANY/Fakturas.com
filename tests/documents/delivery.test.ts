@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.stubEnv("RESEND_FROM", "billing@example.test");
   vi.stubEnv("RESEND_API_KEY", "test-only");
   vi.stubGlobal("fetch", sent);
-  sent.mockResolvedValue(new Response("{}"));
+  sent.mockImplementation(async () => Response.json({ id: "provider-email-id" }));
   rpc.mockResolvedValue({ error: null });
   const select = {
     select: vi.fn().mockReturnThis(),
@@ -49,6 +49,7 @@ it("uses the issued snapshot and sends identical requests on repeat attempts", a
   expect(await emailDocument(id)).toEqual({});
   expect(await emailDocument(id)).toEqual({});
   const [, request] = sent.mock.calls[0];
+  expect(request.redirect).toBe("error");
   expect(request.headers["Idempotency-Key"]).toBe("fakturas-" + id);
   const body = JSON.parse(request.body);
   expect(body.to).toEqual(["client@example.org"]);
@@ -71,4 +72,15 @@ it("keeps the issued status on provider rejection", async () => {
   expect(rpc.mock.calls.map((call) => call[0])).toEqual([
     "begin_document_delivery",
   ]);
+});
+it("keeps the issued status when a successful response has no receipt", async () => {
+  sent.mockResolvedValueOnce(Response.json({}));
+  expect(await emailDocument(id)).toHaveProperty("error");
+  expect(rpc.mock.calls.map((call) => call[0])).toEqual(["begin_document_delivery"]);
+});
+it("denies a viewer before contacting the provider or reserving delivery", async () => {
+  context.workspace.mockResolvedValueOnce({ workspace: { id: "ws" }, role: "viewer" });
+  expect(await emailDocument(id)).toHaveProperty("error");
+  expect(rpc).not.toHaveBeenCalled();
+  expect(sent).not.toHaveBeenCalled();
 });

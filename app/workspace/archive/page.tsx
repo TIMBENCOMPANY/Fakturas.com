@@ -3,6 +3,8 @@ import { ArchiveShare } from "./share";
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/db/server";
 import { archivePdf, removeArchive } from "./actions";
+export const metadata = { title: "Private PDF archive" };
+
 export default async function Archives({
   searchParams,
 }: {

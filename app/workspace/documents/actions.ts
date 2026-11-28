@@ -79,6 +79,7 @@ export async function emailDocument(id: string) {
     const pdf = await renderPdf(d.payload, d.number);
     const result = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
       headers: {
         Authorization: "Bearer " + process.env.RESEND_API_KEY,
         "Content-Type": "application/json",
@@ -100,6 +101,9 @@ export async function emailDocument(id: string) {
     });
     if (!result.ok)
       return { error: "The email provider could not accept this delivery." };
+    const receipt = await result.json();
+    if (typeof receipt?.id !== "string" || !receipt.id.trim())
+      return { error: "No email receipt was returned. Retry the same delivery." };
   } catch {
     return {
       error:

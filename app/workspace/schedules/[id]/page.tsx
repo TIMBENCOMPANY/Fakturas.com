@@ -15,6 +15,8 @@ const messages: Record<string, string> = {
   saved: "Schedule saved.",
   reviewed: "Payment reminder marked reviewed.",
 };
+export const metadata = { title: "Schedule details" };
+
 export default async function Settings({
   params,
   searchParams,

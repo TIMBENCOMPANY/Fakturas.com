@@ -66,6 +66,11 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   ).toBe(true);
 
   await page.goto("/workspace/clients");
+  await expect(page).toHaveTitle(/Clients/);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to workspace content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
   await page.getByLabel("Client or company name").fill("QA Buyer");
   await page.getByLabel("Email", { exact: true }).fill("buyer@example.test");
   await page.getByRole("button", { name: "Add client" }).click();

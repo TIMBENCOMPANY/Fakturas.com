@@ -36,6 +36,7 @@ test("sitemap contains only public routes and unknown templates return 404", asy
   request,
 }) => {
   const sitemap = await request.get("/sitemap.xml");
+  expect(await (await request.get("/robots.txt")).text()).toContain("Allow: /sitemap.xml$");
   expect(sitemap.status()).toBe(200);
   const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => new URL(match[1]).pathname,

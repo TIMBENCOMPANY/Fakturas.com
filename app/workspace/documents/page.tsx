@@ -3,6 +3,8 @@ import { SavedDrafts } from "./saved-drafts";
 import { requireWorkspace } from "@/lib/db/server";
 import { money, type Currency } from "@/lib/documents/model";
 import "@/lib/documents/document.css";
+export const metadata = { title: "Documents" };
+
 export default async function Documents({
   searchParams,
 }: {

@@ -5,13 +5,25 @@
   --ws-border: #454647;
   color: #fafaf9;
   background: var(--ws-bg);
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--body-font);
   color-scheme: dark;
   min-height: 100svh;
 }
 .ws a {
   color: inherit;
   text-underline-offset: 4px;
+}
+.ws-skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: 0;
+  transform: translateY(-150%);
+  z-index: 10;
+  background: var(--ws-bg);
+  padding: 0.75rem 1rem;
+}
+.ws-skip:focus {
+  transform: translateY(0.25rem);
 }
 .ws .ws-brand {
   font-weight: 800;

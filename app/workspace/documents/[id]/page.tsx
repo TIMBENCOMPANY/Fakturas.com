@@ -4,6 +4,8 @@ import { requireWorkspace } from "@/lib/db/server";
 import { Preview } from "@/lib/documents/Preview";
 import { Controls } from "./controls";
 import "@/lib/documents/document.css";
+export const metadata = { title: "Issued document" };
+
 export default async function DocumentPage({
   params,
 }: {

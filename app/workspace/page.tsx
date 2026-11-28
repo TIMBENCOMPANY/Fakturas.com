@@ -7,6 +7,8 @@ type Summary = {
   received: string;
   outstanding: string;
 };
+export const metadata = { title: "Revenue dashboard" };
+
 export default async function Dashboard() {
   const { db, workspace, role } = await requireWorkspace();
   const [summary, recent] = await Promise.all([
