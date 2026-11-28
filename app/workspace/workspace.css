@@ -22,7 +22,7 @@
 .ws h1,
 .ws h2,
 .ws h3 {
-  font-family: Manrope, Inter, sans-serif;
+  font-family: var(--display-font);
   letter-spacing: -0.035em;
   font-weight: 700;
 }

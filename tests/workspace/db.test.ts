@@ -15,7 +15,7 @@ describe("PostgreSQL tenant integration", () => {
   beforeAll(async () => {
     await db.exec(`
  create schema auth;
- create role anon;create role authenticated;
+ create role anon;create role authenticated;create role service_role bypassrls;
  create table auth.users (id uuid primary key,email text,last_sign_in_at timestamptz);
  create table auth.sessions (id uuid primary key,user_id uuid not null references auth.users on delete cascade,created_at timestamptz not null);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user',true),'')::uuid $$;

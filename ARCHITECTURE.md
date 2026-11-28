@@ -8,7 +8,7 @@ The source snapshot at 1e9a780 contains a Vite SPA, Express AI endpoint, React a
 
 ## Lifecycle and trust boundaries
 
-Public visitors can explore templates and render a draft without signing in. Authenticated requests resolve workspace membership from the verified Supabase identity. Browser selections are identifiers. Database policies and role checks grant access. Tenant writes use the caller's session. Keep service-role keys out of application environments.
+Public visitors can explore templates and render a draft without signing in. Authenticated requests resolve workspace membership from the verified Supabase identity. Browser selections are identifiers. Database policies and role checks grant access. Tenant writes use the caller's session. Ordinary workspace requests use the publishable key and user session. If the isolated subscription webhook is activated, provision its server-only billing credential as described in the [billing guide](lib/billing/README.md).
 
 Issued documents contain seller and client snapshots. A database transaction locks the workspace, checks its plan quota, allocates an invoice or quote number and persists the snapshot. A request UUID makes retries safe. The database recomputes the amount. The editor calculates line values with scaled integers and the PDF renders the same domain model. Report amounts per currency, without estimating exchange rates.
 

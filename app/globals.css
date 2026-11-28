@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/manrope";
-@import "@fontsource-variable/inter";
 
 :root {
   --ink: #000000;
@@ -9,8 +7,8 @@
   --surface: #161619;
   --edge: #353537;
   --muted: #b1b1b4;
-  --body-font: "Inter Variable", Inter, Arial, sans-serif;
-  --display-font: "Manrope Variable", Manrope, var(--body-font);
+  --body-font: var(--inter), Arial, sans-serif;
+  --display-font: var(--manrope), var(--body-font);
 }
 * {
   box-sizing: border-box;

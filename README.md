@@ -23,3 +23,5 @@ See [the architecture](ARCHITECTURE.md) for financial rules, security boundaries
 For hosted email links, set AUTH_SITE_ORIGIN to the exact HTTPS preview origin and allow its /auth/confirm callback in Supabase Auth Redirect URLs. Code-based sign-in uses the supplied supabase/templates/otp.html template. Supabase Auth email and the separate invoice delivery provider each need a configured sender for general availability. Set RESEND_ENABLED=true only when transactional delivery has been approved and RESEND_API_KEY and RESEND_FROM are configured server-side.
 
 The GitHub disposable workspace workflow starts Supabase locally, captures an OTP in Mailpit and exercises onboarding, issuing, payment tracking, private archive retrieval and export with a synthetic account. This workflow requires a Docker-capable runner.
+
+Optional AI drafting requires operator configuration plus workspace-owner consent. The integration and billing webhook are disabled by default. The [subscription integration guide](lib/billing/README.md) covers sandbox activation, trusted mappings and reconciliation.
