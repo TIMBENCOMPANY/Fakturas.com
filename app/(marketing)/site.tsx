@@ -39,7 +39,7 @@ function Shell({lang,path,children}: Props & {children: ReactNode}) {
     <a className="mk-skip" href="#content">{c.a11y[0]}</a>
     <header className="mk-header"><div className="mk-wrap mk-nav"><Brand lang={lang}/>
       <nav aria-label={c.a11y[1]}><Link href={publicPath(lang,"/")+"#product"}>{c.nav[0]}</Link><Link href={publicPath(lang,"/templates")}>{c.nav[1]}</Link><Link href={publicPath(lang,"/pricing")}>{c.nav[2]}</Link></nav>
-      <div className="mk-account"><details className="mk-languages"><summary aria-label={c.nav[7]}><GlobeHemisphereWest size={17}/><span>{lang.toUpperCase()}</span></summary><div>{publicLanguages.map(l => <Link key={l} href={publicPath(l,path)} hrefLang={l} lang={l} dir={l === "ar" ? "rtl":"ltr"} aria-current={l === lang ? "page":undefined}>{languages[l]}</Link>)}</div></details>
+      <div className="mk-account"><details className="mk-languages"><summary aria-label={lang.toUpperCase() + " · " + c.nav[7]}><GlobeHemisphereWest size={17}/><span>{lang.toUpperCase()}</span></summary><div>{publicLanguages.map(l => <Link key={l} href={publicPath(l,path)} hrefLang={l} lang={l} dir={l === "ar" ? "rtl":"ltr"} aria-current={l === lang ? "page":undefined}>{languages[l]}</Link>)}</div></details>
       <Link className="mk-login" href={productPath(lang,"/login")}>{c.nav[3]}</Link><Link className="mk-btn mk-nav-btn" href={productPath(lang,"/login")}>{c.nav[4]}</Link></div>
     </div></header>
     <main id="content" tabIndex={-1}>{children}</main>
