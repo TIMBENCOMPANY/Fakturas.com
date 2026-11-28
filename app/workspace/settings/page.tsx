@@ -118,7 +118,7 @@ export default async function Settings({
           </p>
           {role === "owner" && (
             <>
-              <a href="/workspace/export" className="ws-action">
+              <a href="/workspace/export" download className="ws-action">
                 {t("Download JSON export")}
               </a>
               <hr />

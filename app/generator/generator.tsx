@@ -13,9 +13,8 @@ export function Generator({ initial }: { initial: Draft }) {
   const dir = lang === "ar" ? "rtl" : "ltr";
   const t = documentText(lang);
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-    document.title = documentText(lang)("Invoice generator") + " | FAKTURAS";
+    document.documentElement.setAttribute("lang", lang);
+    document.documentElement.setAttribute("dir", dir);
   }, [lang, dir]);
   function languageUrl(code: string) {
     const params = new URLSearchParams(query);
@@ -33,12 +32,8 @@ export function Generator({ initial }: { initial: Draft }) {
       <p>{t("Customize your invoice, check the preview and download a PDF.")}</p>
       <nav className="doc-languages" aria-label={t("Language")}>
         {Object.entries(languageNames).map(([code, name]) => (
-          <a key={code} lang={code} href={languageUrl(code)} aria-current={code === lang ? "page" : undefined}
-            onClick={event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              if (code !== lang) window.history.pushState(null, "", languageUrl(code));
-            }}>{name}</a>
+          <Link key={code} lang={code} href={languageUrl(code)} scroll={false}
+            aria-current={code === lang ? "page" : undefined}>{name}</Link>
         ))}
       </nav>
       <Editor language={lang} initial={initial} />

@@ -58,12 +58,11 @@ export default async function Documents({
       )}
       {!status && <SavedDrafts />}
       <form className="ws-filter" method="get">
-        <label>{t("Status")}
-          <select name="status" defaultValue={status}>
+        <label htmlFor="document-status">{t("Status")}</label>
+          <select id="document-status" name="status" defaultValue={status}>
             <option value="">{t("All statuses")}</option>
             {statuses.map((s) => <option key={s} value={s}>{recordLabel(s, workspace.locale)}</option>)}
           </select>
-        </label>
         <button className="ws-secondary">{t("Apply filter")}</button>
       </form>
       {!data.length ? (
