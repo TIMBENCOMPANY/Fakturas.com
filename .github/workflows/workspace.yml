@@ -36,3 +36,19 @@ jobs:
       - if: always()
         run: supabase stop
 
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - run: pnpm install --frozen-lockfile
+      - run: supabase start >/dev/null
+      - name: Restore database and private archive into an empty project
+        run: node scripts/restore-drill.mjs
