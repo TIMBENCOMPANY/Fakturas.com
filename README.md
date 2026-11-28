@@ -8,7 +8,7 @@ A Next.js and Supabase invoicing application for freelancers, agencies and small
 
 Use Node 24 and pnpm 11.1.3. Install with `pnpm install --frozen-lockfile` and start with `pnpm dev`. Visit http://localhost:3000. Public routes work with no provider credentials.
 
-For authenticated use, create a disposable Supabase project. Apply the SQL files under supabase/migrations in filename order, followed by supabase/storage.sql. Configure Email OTP by placing `{{ .Token }}` in the Confirm signup and Magic Link email templates. Configure the Auth site URL, delivery and rate limits in that project. Copy .env.example to .env.local and enter the preview project's URL and publishable key. Restart Next after changing configuration.
+For authenticated use, create a disposable Supabase project. Apply the SQL files under supabase/migrations in filename order. Configure Email OTP by placing `{{ .Token }}` in the Confirm signup and Magic Link email templates. Configure the Auth site URL, delivery and rate limits in that project. Copy .env.example to .env.local and enter the preview project's URL and publishable key. Restart Next after changing configuration.
 
 ## Verify
 

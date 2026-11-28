@@ -17,7 +17,9 @@ describe("PostgreSQL tenant integration", () => {
  create schema auth;
  create role anon;create role authenticated;
  create table auth.users (id uuid primary key,email text,last_sign_in_at timestamptz);
+ create table auth.sessions (id uuid primary key,user_id uuid not null references auth.users on delete cascade,created_at timestamptz not null);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user',true),'')::uuid $$;
+ create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('session_id',current_setting('test.session',true)) $$;
  grant usage on schema auth to anon,authenticated;
  create schema storage;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
@@ -28,7 +30,6 @@ describe("PostgreSQL tenant integration", () => {
  `);
     for (const f of readdirSync("supabase/migrations").sort())
       await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
-    await db.exec(readFileSync("supabase/storage.sql", "utf8"));
     await db.query("insert into auth.users(id) values($1),($2),($3)", [
       one,
       two,
@@ -51,6 +52,10 @@ describe("PostgreSQL tenant integration", () => {
     expect((await db.query("select name from public.workspaces")).rows).toEqual(
       [{ name: "Acme" }],
     );
+    await expect(db.query(
+      "insert into public.products(workspace_id,name,unit_price,currency,tax_bps) values($1,'Fractional yen',1.5,'JPY',0)",
+      [ws],
+    )).rejects.toThrow();
     await db.query(
       "insert into public.clients(workspace_id,name) values($1,'Alice')",
       [ws],
@@ -164,12 +169,18 @@ describe("PostgreSQL tenant integration", () => {
   });
   it("requires fresh authentication and explicit email confirmation for erasure", async () => {
     await db.exec("reset role");
-    await db.query("update auth.users set email='owner@example.test',last_sign_in_at=now()-interval '1 hour' where id=$1",[one]);
+    const stale="40000000-0000-4000-8000-000000000001";
+    const fresh="40000000-0000-4000-8000-000000000002";
+    const foreign="40000000-0000-4000-8000-000000000003";
+    const revoked="40000000-0000-4000-8000-000000000004";
+    await db.query("update auth.users set email='owner@example.test',last_sign_in_at=now() where id=$1",[one]);
+    await db.query("insert into auth.sessions values($1,$2,now()-interval '1 hour'),($3,$2,now()),($4,$5,now())",[stale,one,fresh,foreign,two]);
     await asUser(one);
-    await expect(db.query("select public.erase_account('owner@example.test')")).rejects.toThrow();
-    await db.exec("reset role");
-    await db.query("update auth.users set last_sign_in_at=now() where id=$1",[one]);
-    await asUser(one);
+    for(const session of ["",stale,foreign,revoked]){
+      await db.query("select set_config('test.session',$1,false)",[session]);
+      await expect(db.query("select public.erase_account('owner@example.test')")).rejects.toThrow('Fresh sign-in required');
+    }
+    await db.query("select set_config('test.session',$1,false)",[fresh]);
     await expect(db.query("select public.erase_account('another@example.test')")).rejects.toThrow();
     await db.query("select public.erase_account('owner@example.test')");
     await db.exec("reset role");

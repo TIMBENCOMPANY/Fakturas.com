@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
@@ -27,3 +28,19 @@ test("private workspace requires sign-in and excludes indexing", async ({page,re
   expect(sitemap).toContain("/generator");
   expect(sitemap).not.toMatch(/workspace|onboarding|login/);
 });
+
+
+for (const width of [360, 768, 1440]) {
+  test(`invoice form and sign-in are usable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ["/generator", "/login"]) {
+      await page.goto(route);
+      await expect(page.locator("main h1")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(results.violations.map(({id,nodes}) => [id,nodes.map(node => node.target)]),route).toEqual([]);
+    }
+  });
+}

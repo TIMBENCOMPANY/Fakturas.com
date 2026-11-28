@@ -16,7 +16,7 @@ Issued documents contain seller and client snapshots. A database transaction loc
 
 Resend is an operator-enabled server-side delivery provider. Provision and verify a sending domain before enabling delivery. Future payment webhooks must validate the provider signature against the raw body and deduplicate by external event ID. Reconcile paid amounts, currency and workspace invoice ID before recording settlement. A billing webhook can change plan entitlements only after resolving a trusted provider-customer mapping.
 
-Recurring invoices and reminders require a durable job table with a unique occurrence key, a tenant-scoped recipient and a retry policy. Future OpenAI-assisted entry should produce a draft reviewed by the user before issue. Limit input to the fields needed for that request and require explicit opt-in before sending invoice data to another processor. These integrations are release backlog items.
+Recurring invoices and reminders require a durable job table with a unique occurrence key, a tenant-scoped recipient and a retry policy. The optional OpenAI Responses adapter accepts an explicitly submitted work description. Model output is validated as draft line items for review. Operators must enable the integration and select a model, and each workspace owner must opt in. Database counters cap calls at ten per user and twenty-five per workspace per UTC day. Paid provider calls remain disabled in the preview.
 
 ## Backup and recovery
 

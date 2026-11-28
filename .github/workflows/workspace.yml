@@ -27,7 +27,6 @@ jobs:
       - name: Start disposable services
         run: |
           supabase start >/dev/null
-          docker exec -i supabase_db_fakturas-local psql -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/storage.sql
           key="$(supabase status -o json | jq -er '.PUBLISHABLE_KEY // .ANON_KEY')"
           echo "::add-mask::$key"
           echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"

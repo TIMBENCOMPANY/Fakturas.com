@@ -39,7 +39,8 @@ beforeAll(async () => {
       (f) =>
         f.endsWith("_workspace.sql") ||
         f.endsWith("_documents.sql") ||
-        f.endsWith("_document_delivery.sql"),
+        f.endsWith("_document_delivery.sql") ||
+        f.endsWith("_ai_drafts.sql"),
     ))
     await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
   await db.query("insert into auth.users values ($1),($2)", [a, b]);
@@ -51,6 +52,37 @@ beforeAll(async () => {
   await identity(a);
 });
 afterAll(() => db.close());
+it("requires owner opt-in and enforces per-user and shared workspace AI quotas", async () => {
+  const ws = crypto.randomUUID();
+  const users = Array.from({ length: 3 }, () => crypto.randomUUID());
+  await db.exec("reset role");
+  await db.query("insert into auth.users values($1),($2),($3)", users);
+  await db.query(
+    "insert into public.workspaces(id,owner_id,name) values($1,$2,'AI test')",
+    [ws, users[0]],
+  );
+  await db.query(
+    "insert into public.workspace_members values($1,$2,'editor'),($1,$3,'editor')",
+    [ws, users[1], users[2]],
+  );
+  await db.exec("set role authenticated");
+  const reserve = () =>
+    db.query("select public.reserve_ai_suggestion($1)", [ws]);
+  await identity(users[0]);
+  await expect(reserve()).rejects.toThrow("unavailable");
+  await db.query(
+    "update public.workspaces set ai_drafts_enabled=true where id=$1",
+    [ws],
+  );
+  await identity(b);
+  await expect(reserve()).rejects.toThrow("unavailable");
+  for (const [i, u] of users.entries()) {
+    await identity(u);
+    for (let n = 0; n < (i === 2 ? 5 : 10); n++) await reserve();
+    await expect(reserve()).rejects.toThrow("allowance");
+  }
+  await identity(a);
+});
 it("preserves numbering, quotas, totals, status and tenant isolation across document operations", async () => {
   const request = crypto.randomUUID();
   const id = (await issue(request)).rows[0].id;

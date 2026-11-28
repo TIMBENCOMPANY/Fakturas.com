@@ -10,6 +10,7 @@ import {
 } from "./model";
 import { templateFor, templates } from "./templates";
 import { Preview } from "./Preview";
+import { AiPanel, type Suggest } from "./ai-panel";
 type Client = {
   id: string;
   name: string;
@@ -27,17 +28,28 @@ type Props = {
   initial: Draft;
   clients?: Client[];
   products?: Product[];
+  suggest?: Suggest;
   save?: (
     d: Draft,
     request: string,
   ) => Promise<{ id?: string; error?: string }>;
 };
-export function Editor({ initial, clients = [], products = [], save }: Props) {
+export function Editor({
+  initial,
+  clients = [],
+  products = [],
+  save,
+  suggest,
+}: Props) {
   const [draft, set] = useState(initial),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [requestId, setRequestId] = useState("");
   const router = useRouter();
+  const replaceEmptyLine =
+    draft.items.length === 1 &&
+    !draft.items[0].description &&
+    draft.items[0].price === "0";
   function field<K extends keyof Draft>(key: K, v: Draft[K]) {
     set((d) => ({ ...d, [key]: v }));
     setError("");
@@ -225,6 +237,20 @@ export function Editor({ initial, clients = [], products = [], save }: Props) {
             {txt("email", "Client email")}
           </div>
         </fieldset>
+        {suggest && !busy && (
+          <AiPanel
+            key={draft.currency}
+            generate={suggest}
+            currency={draft.currency}
+            capacity={replaceEmptyLine ? 100 : 100 - draft.items.length}
+            add={(lines) =>
+              field(
+                "items",
+                replaceEmptyLine ? lines : [...draft.items, ...lines],
+              )
+            }
+          />
+        )}
         <fieldset disabled={busy}>
           <legend>Line items</legend>
           {draft.items.map((line, n) => (

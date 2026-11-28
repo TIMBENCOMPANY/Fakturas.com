@@ -17,4 +17,3 @@
 - GitHub Actions ran the additional browser lifecycle on disposable Supabase with captured mail, including OTP sign-in, onboarding, issue, payment, signed archive download and export. The first public PDF browser run caught a reverse-proxy origin mismatch. Fixed it, added regression tests and verified the download locally.
 - Vercel built a preview of the branch. Its public homepage responds successfully. Connecting the private workspace to the new database requires preview environment write access. The connector returned 403. CLI sign-in was requested.
 - Release work in progress: optional provider adapters, final CI and preview smoke checks. Production rollout requires operational restore validation, chosen retention and tax settings, verified mail sender and explicit promotion approval. Recurring jobs, reminders and online payment processing are future integrations.
-

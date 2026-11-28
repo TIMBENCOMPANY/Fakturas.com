@@ -3,6 +3,8 @@ import { requireWorkspace } from "@/lib/db/server";
 import { currencies, emptyDraft, type Currency } from "@/lib/documents/model";
 import { Editor } from "@/lib/documents/Editor";
 import { issueDocument } from "../actions";
+import { aiConfigured } from "@/lib/documents/ai";
+import { generateSuggestions, toggleAiDrafts } from "./ai-actions";
 import "@/lib/documents/document.css";
 export default async function NewDocument({
   searchParams,
@@ -26,6 +28,15 @@ export default async function NewDocument({
   ]);
   if (clients.error || products.error)
     throw Error("Could not load the workspace catalog.");
+  const aiAvailable = aiConfigured();
+  const { data: aiPreference } = aiAvailable
+    ? await db
+        .from("workspaces")
+        .select("ai_drafts_enabled")
+        .eq("id", w.id)
+        .single()
+    : { data: null };
+  const aiEnabled = aiPreference?.ai_drafts_enabled === true;
   const draft = emptyDraft();
   draft.seller = w.name;
   draft.sellerAddress = w.address;
@@ -39,11 +50,20 @@ export default async function NewDocument({
       <Link href="/workspace/documents">← Documents</Link>
       <h1>New {draft.kind}</h1>
       <p>Issued documents keep a permanent copy of these details.</p>
+      {aiAvailable && role === "owner" && (
+        <form action={toggleAiDrafts} className="doc-actions">
+          <input type="hidden" name="enabled" value={String(!aiEnabled)} />
+          <button>
+            {aiEnabled ? "Disable" : "Enable"} AI drafting for this workspace
+          </button>
+        </form>
+      )}
       <Editor
         initial={draft}
         clients={clients.data}
         products={products.data}
         save={issueDocument}
+        suggest={aiEnabled ? generateSuggestions : undefined}
       />
     </div>
   );

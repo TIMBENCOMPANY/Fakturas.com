@@ -1,25 +1,12 @@
+import { money, type Currency } from "@/lib/documents/model";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/db/server";
 type Summary = {
-  currency: string;
+  currency: Currency;
   invoice_count: number;
   received: string;
   outstanding: string;
 };
-function money(value: string, currency: string, locale: string) {
-  const format = new Intl.NumberFormat(locale, { style: "currency", currency });
-  const digits = format.resolvedOptions().maximumFractionDigits ?? 2,
-    unit = 10n ** BigInt(digits);
-  const minor = BigInt(value);
-  const cents = new Intl.NumberFormat(locale, {
-    useGrouping: false,
-    minimumIntegerDigits: Math.max(1, digits),
-  }).format(minor % unit);
-  return format
-    .formatToParts(minor / unit)
-    .map((p) => (p.type === "fraction" ? cents : p.value))
-    .join("");
-}
 export default async function Dashboard() {
   const { db, workspace, role } = await requireWorkspace();
   const [summary, recent] = await Promise.all([
@@ -52,11 +39,11 @@ export default async function Dashboard() {
               <h2>{s.currency} revenue</h2>
               <p>Paid invoices</p>
               <strong className="ws-stat">
-                {money(s.received, s.currency, workspace.locale)}
+                {money(BigInt(s.received), s.currency, workspace.locale)}
               </strong>
               <p>
                 Outstanding ·{" "}
-                {money(s.outstanding, s.currency, workspace.locale)}
+                {money(BigInt(s.outstanding), s.currency, workspace.locale)}
                 <br />
                 {s.invoice_count} invoices
               </p>
@@ -80,7 +67,7 @@ export default async function Dashboard() {
               <li key={d.id}>
                 <Link href={"/workspace/documents/" + d.id}>{d.number}</Link> ·{" "}
                 {d.status} ·{" "}
-                {money(String(d.total_minor), d.currency, workspace.locale)}
+                {money(BigInt(d.total_minor), d.currency, workspace.locale)}
               </li>
             ))}
           </ul>

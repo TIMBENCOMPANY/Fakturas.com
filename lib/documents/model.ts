@@ -113,9 +113,19 @@ export function calculate(items: Item[], currency: Currency) {
   return { subtotal, discount, vat, total, lines };
 }
 export function money(minor: bigint, currency: Currency, locale = "en") {
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-    Number(minor) / 10 ** currencies[currency],
-  );
+  const digits = currencies[currency];
+  const format = new Intl.NumberFormat(locale, { style: "currency", currency });
+  if (!digits) return format.format(minor);
+  const unit = 10n ** BigInt(digits);
+  const magnitude = minor < 0n ? -minor : minor;
+  const fraction = new Intl.NumberFormat(locale, {
+    useGrouping: false,
+    minimumIntegerDigits: digits,
+  }).format(magnitude % unit);
+  const whole = minor < 0n && magnitude < unit ? -0 : minor / unit;
+  return format.formatToParts(whole)
+    .map(part => part.type === "fraction" ? fraction : part.value)
+    .join("");
 }
 export function validateDraft(d: Draft) {
   if (
