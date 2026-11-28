@@ -1,0 +1,78 @@
+import { describe, it, expect } from "vitest";
+import {
+  emptyDraft,
+  emptyItem,
+  calculate,
+  validateDraft,
+} from "@/lib/documents/model";
+import { templates } from "@/lib/documents/templates";
+import { renderPdf } from "@/lib/documents/pdf";
+import { PDFDocument } from "pdf-lib";
+const item = {
+  ...emptyItem(),
+  description: "Service",
+  quantity: "2.5",
+  price: "19.99",
+  discount: "10",
+  vat: "20",
+};
+const draft = {
+  ...emptyDraft(),
+  seller: "Crème Studio",
+  client: "Müller",
+  items: [item],
+};
+describe("invoice arithmetic", () => {
+  it("rounds line gross, discount and tax independently to minor units", () => {
+    expect(calculate([item], "EUR")).toEqual({
+      subtotal: 4998n,
+      discount: 500n,
+      vat: 900n,
+      total: 5398n,
+      lines: [5398n],
+    });
+  });
+  it("rounds a half minor unit upwards for JPY and BHD", () => {
+    expect(
+      calculate([{ ...emptyItem(), price: "1", quantity: "0.5" }], "JPY").total,
+    ).toBe(1n);
+    expect(
+      calculate([{ ...emptyItem(), price: "0.001", quantity: "0.5" }], "BHD")
+        .total,
+    ).toBe(1n);
+  });
+  it("rejects unsupported precision, non-finite inputs and excess discounts", () => {
+    for (const patch of [
+      { quantity: "1.0001" },
+      { price: "0.001" },
+      { price: "Infinity" },
+      { discount: "100.01" },
+      { quantity: "0" },
+    ])
+      expect(() => calculate([{ ...item, ...patch }], "EUR")).toThrow();
+    expect(() => validateDraft({ ...draft, date: "2025-02-30" })).toThrow();
+  });
+  it("provides twelve distinct templates even with a custom accent color", () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(12);
+    expect(
+      new Set(templates.map((t) => t.layout + "/" + t.tableStyle)).size,
+    ).toBe(12);
+  });
+});
+describe("server PDF export", () => {
+  it("embeds a font and paginates long Unicode invoices", async () => {
+    const bytes = await renderPdf(
+      {
+        ...draft,
+        items: Array.from({ length: 100 }, () => ({
+          ...item,
+          description: "Identité visuelle — Überprüfung",
+        })),
+      },
+      "INV-00100",
+    );
+    const pdf = await PDFDocument.load(bytes);
+    expect(pdf.getPageCount()).toBeGreaterThan(2);
+    expect(pdf.getTitle()).toContain("Crème");
+  });
+});

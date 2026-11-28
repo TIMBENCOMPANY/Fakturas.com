@@ -1,0 +1,39 @@
+name: Disposable workspace integration
+on:
+  pull_request:
+  push:
+    branches-ignore: ["backup/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FAKTURAS_LOCAL_STACK: "1"
+      AUTH_SITE_ORIGIN: http://127.0.0.1:4187
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - run: pnpm install --frozen-lockfile
+      - name: Start disposable services
+        run: |
+          supabase start >/dev/null
+          docker exec -i supabase_db_fakturas-local psql -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/storage.sql
+          key="$(supabase status -o json | jq -er '.PUBLISHABLE_KEY // .ANON_KEY')"
+          echo "::add-mask::$key"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test tests/e2e/workspace.spec.ts
+      - if: always()
+        run: supabase stop
+

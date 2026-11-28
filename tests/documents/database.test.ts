@@ -1,0 +1,109 @@
+import { beforeAll, afterAll, it, expect } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { readFile, readdir } from "node:fs/promises";
+import { emptyDraft, emptyItem } from "@/lib/documents/model";
+const db = new PGlite();
+const a = crypto.randomUUID(),
+  b = crypto.randomUUID(),
+  w = crypto.randomUUID();
+const draft = {
+  ...emptyDraft(),
+  seller: "Atelier",
+  client: "Marie",
+  items: [
+    {
+      ...emptyItem(),
+      description: "Service",
+      price: "19.99",
+      quantity: "2.5",
+      discount: "10",
+      vat: "20",
+    },
+  ],
+};
+const issue = (request = crypto.randomUUID(), doc = draft) =>
+  db.query<{ id: string }>("select public.issue_document($1,$2,$3) as id", [
+    w,
+    request,
+    JSON.stringify(doc),
+  ]);
+const identity = (id: string) =>
+  db.query("select set_config('app.actor',$1,false)", [id]);
+beforeAll(async () => {
+  await db.exec(
+    "create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$select nullif(current_setting('app.actor',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;",
+  );
+  for (const f of (await readdir("supabase/migrations"))
+    .sort()
+    .filter(
+      (f) =>
+        f.endsWith("_workspace.sql") ||
+        f.endsWith("_documents.sql") ||
+        f.endsWith("_document_delivery.sql"),
+    ))
+    await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
+  await db.query("insert into auth.users values ($1),($2)", [a, b]);
+  await db.query(
+    "insert into public.workspaces(id,owner_id,name) values($1,$2,'Studio')",
+    [w, a],
+  );
+  await db.exec("set role authenticated");
+  await identity(a);
+});
+afterAll(() => db.close());
+it("preserves numbering, quotas, totals, status and tenant isolation across document operations", async () => {
+  const request = crypto.randomUUID();
+  const id = (await issue(request)).rows[0].id;
+  expect((await issue(request)).rows[0].id).toBe(id);
+  await expect(issue(request, { ...draft, client: "Changed" })).rejects.toThrow(
+    "Request already used",
+  );
+  expect(
+    (await db.query("select number,total_minor from public.documents")).rows,
+  ).toEqual([{ number: "INV-00001", total_minor: 5398 }]);
+  await expect(
+    db.query("update public.documents set currency='JPY'"),
+  ).rejects.toThrow();
+  await identity(b);
+  expect((await db.query("select id from public.documents")).rows).toEqual([]);
+  await expect(issue()).rejects.toThrow("Permission denied");
+  await expect(
+    db.query("select public.change_document_share($1,$2,false)", [w, id]),
+  ).rejects.toThrow("Permission denied");
+  await identity(a);
+  const token = (
+    await db.query<{ v: string }>(
+      "select public.change_document_share($1,$2,false) as v",
+      [w, id],
+    )
+  ).rows[0].v;
+  await db.exec("set role anon");
+  expect(
+    (
+      await db.query("select number from public.read_shared_document($1)", [
+        token,
+      ])
+    ).rows,
+  ).toEqual([{ number: "INV-00001" }]);
+  await db.exec("set role authenticated");
+  await db.query("select public.change_document_share($1,$2,true)", [w, id]);
+  expect(
+    (
+      await db.query("select number from public.read_shared_document($1)", [
+        token,
+      ])
+    ).rows,
+  ).toEqual([]);
+  await db.query("select public.set_document_status($1,$2,'paid')", [w, id]);
+  await expect(
+    db.query("select public.set_document_status($1,$2,'sent')", [w, id]),
+  ).rejects.toThrow("Invalid document state");
+  await expect(
+    issue(crypto.randomUUID(), {
+      ...draft,
+      items: [{ ...draft.items[0], price: "-1" }],
+    }),
+  ).rejects.toThrow();
+  for (let n = 0; n < 4; n++) await issue();
+  await expect(issue()).rejects.toThrow("Monthly document limit reached");
+});

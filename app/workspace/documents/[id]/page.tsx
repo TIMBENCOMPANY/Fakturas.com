@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireWorkspace } from "@/lib/db/server";
+import { Preview } from "@/lib/documents/Preview";
+import { Controls } from "./controls";
+import "@/lib/documents/document.css";
+export default async function DocumentPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { db, workspace, role } = await requireWorkspace(),
+    { id } = await params;
+  const { data } = await db
+    .from("documents")
+    .select("number,payload,status,kind")
+    .eq("workspace_id", workspace.id)
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) notFound();
+  const canEmail = Boolean(
+    data.payload.email &&
+      process.env.RESEND_ENABLED === "true" &&
+      process.env.RESEND_FROM &&
+      process.env.RESEND_API_KEY,
+  );
+  return (
+    <div className="doc-shell">
+      <div className="doc-detail">
+        <Link href="/workspace/documents">← Documents</Link>
+        <h1>{data.number}</h1>
+        <p>Status · {data.status}</p>
+        <div className="doc-actions">
+          <a
+            className="doc-link-btn"
+            href={"/workspace/documents/" + id + "/pdf"}
+          >
+            Download PDF
+          </a>
+          {role === "owner" && (
+            <Link href={"/workspace/archive?id=" + id}>Archive PDF</Link>
+          )}
+        </div>
+        {role !== "viewer" && (
+          <Controls
+            id={id}
+            kind={data.kind}
+            status={data.status}
+            canEmail={canEmail}
+          />
+        )}
+        <Preview draft={data.payload} number={data.number} />
+      </div>
+    </div>
+  );
+}

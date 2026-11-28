@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { requireWorkspace } from "@/lib/db/server";
+import { currencies, emptyDraft, type Currency } from "@/lib/documents/model";
+import { Editor } from "@/lib/documents/Editor";
+import { issueDocument } from "../actions";
+import "@/lib/documents/document.css";
+export default async function NewDocument({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string }>;
+}) {
+  const { db, workspace: w, role } = await requireWorkspace();
+  if (role === "viewer")
+    return <p>Editing permission is required to issue documents.</p>;
+  const [clients, products] = await Promise.all([
+    db
+      .from("clients")
+      .select("id,name,email,address")
+      .eq("workspace_id", w.id)
+      .order("name"),
+    db
+      .from("products")
+      .select("id,name,unit_price,currency,tax_bps")
+      .eq("workspace_id", w.id)
+      .order("name"),
+  ]);
+  if (clients.error || products.error)
+    throw Error("Could not load the workspace catalog.");
+  const draft = emptyDraft();
+  draft.seller = w.name;
+  draft.sellerAddress = w.address;
+  draft.currency = Object.hasOwn(currencies, w.currency)
+    ? (w.currency as Currency)
+    : "USD";
+  draft.items[0].vat = String(w.tax_bps / 100);
+  draft.kind = (await searchParams).kind === "quote" ? "quote" : "invoice";
+  return (
+    <div className="doc-shell">
+      <Link href="/workspace/documents">← Documents</Link>
+      <h1>New {draft.kind}</h1>
+      <p>Issued documents keep a permanent copy of these details.</p>
+      <Editor
+        initial={draft}
+        clients={clients.data}
+        products={products.data}
+        save={issueDocument}
+      />
+    </div>
+  );
+}
