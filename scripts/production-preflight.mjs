@@ -13,6 +13,11 @@ export function productionPreflight(env, approvedProject) {
     issues.push("The configured database endpoint must match the approved production project.");
   if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""))
     issues.push("Configure the production project's publishable key for the public client.");
+  return issues.concat(freeLaunchIssues(env));
+}
+
+function freeLaunchIssues(env) {
+  const issues = [];
   for (const name of optionalProviders) {
     if (env[name] !== undefined && env[name] !== "false")
       issues.push(name + " must be absent or false for this launch configuration.");
@@ -27,9 +32,14 @@ export function productionPreflight(env, approvedProject) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const buildCheck = process.argv[2] === "--vercel-build";
-  if (buildCheck && process.env.VERCEL_ENV !== "production") process.exit(0);
-  const issues = productionPreflight(process.env, buildCheck ? process.env.FAKTURAS_PRODUCTION_PROJECT_REF : process.argv[2]);
+  const preview = buildCheck && process.env.VERCEL_ENV === "preview";
+  if (buildCheck && !preview && process.env.VERCEL_ENV !== "production") process.exit(0);
+  const issues = preview ? freeLaunchIssues(process.env)
+    : productionPreflight(process.env, buildCheck ? process.env.FAKTURAS_PRODUCTION_PROJECT_REF : process.argv[2]);
+  if (preview && (process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://" + betaRef + ".supabase.co" ||
+      !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY))
+    issues.push("Preview requires the dedicated beta database and its public key.");
   for (const issue of issues) console.error(issue);
   process.exitCode = issues.length ? 1 : 0;
-  if (!issues.length) console.log("Offline production configuration checks passed.");
+  if (!issues.length) console.log("Free-launch environment checks passed.");
 }

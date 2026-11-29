@@ -19,7 +19,10 @@ describe("offline production preflight", () => {
     const production = { ...config, VERCEL_ENV: "production", FAKTURAS_PRODUCTION_PROJECT_REF: ref };
     expect(check(production, "--vercel-build").status).toBe(0);
     expect(check({ ...production, FAKTURAS_PRODUCTION_PROJECT_REF: "" }, "--vercel-build").status).toBe(1);
-    expect(check({ VERCEL_ENV: "preview" }, "--vercel-build").status).toBe(0);
+    const preview = { ...config, VERCEL_ENV: "preview", NEXT_PUBLIC_SUPABASE_URL: "https://kpakzksduzbqkykhcwyu.supabase.co" };
+    expect(check(preview, "--vercel-build").status).toBe(0);
+    expect(check({ ...config, VERCEL_ENV: "preview" }, "--vercel-build").status).toBe(1);
+    expect(check({ ...preview, RESEND_ENABLED: "true" }, "--vercel-build").status).toBe(1);
   });
   it("accepts the expected database and disabled providers", () => {
     expect(check({ ...config, RESEND_ENABLED: "false" }, ref).status).toBe(0);
