@@ -54,7 +54,7 @@ test("a viewer reads workspace records and an editor can maintain the directory"
   expect((await fixtures.from("workspace_members").update({role: "editor"})
     .eq("workspace_id", id).eq("user_id", member.data.user!.id)).error).toBeNull();
   await page.goto("/workspace/clients");
-  await page.getByLabel("Client or company name").fill("Editor-added client");
+  await page.getByRole("textbox", {name: "Client or company name", exact: true}).fill("Editor-added client");
   await page.getByRole("button", {name: "Add client"}).click();
   await expect(page.getByRole("heading", {name: "Editor-added client"})).toBeVisible();
   await page.goto("/workspace/settings");
