@@ -1,9 +1,66 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { createClient } from "@supabase/supabase-js";
 import type { APIRequestContext } from "@playwright/test";
-import { auditPrivatePages } from "./private-pages";
+import { auditOnboarding, auditPrivatePages } from "./private-pages";
 
 test.use({ actionTimeout: 15_000 });
+
+test("a viewer reads workspace records and an editor can maintain the directory", async ({ page, request }) => {
+  test.skip(process.env.FAKTURAS_LOCAL_STACK !== "1", "Requires disposable Supabase and mail capture.");
+  test.setTimeout(90000);
+  const api = "http://127.0.0.1:54321";
+  expect(process.env.NEXT_PUBLIC_SUPABASE_URL).toBe(api);
+  const config = JSON.parse(execFileSync("supabase", ["status", "-o", "json"], {
+    encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+  }));
+  expect(config.API_URL).toBe(api);
+  const fixtures = createClient(api, config.SERVICE_ROLE_KEY || config.SECRET_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const email = "member-" + randomUUID() + "@example.test";
+  const [owner, member] = await Promise.all([
+    fixtures.auth.admin.createUser({email: "owner-" + randomUUID() + "@example.test", email_confirm: true}),
+    fixtures.auth.admin.createUser({email, email_confirm: true}),
+  ]);
+  expect(owner.error).toBeNull();
+  expect(member.error).toBeNull();
+  const id = randomUUID();
+  expect((await fixtures.from("workspaces").insert({id, owner_id: owner.data.user!.id, name: "Member studio"})).error).toBeNull();
+  expect((await fixtures.from("workspace_members").insert({
+    workspace_id: id, user_id: member.data.user!.id, role: "viewer",
+  })).error).toBeNull();
+  expect((await fixtures.from("clients").insert({workspace_id: id, name: "Member client"})).error).toBeNull();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", {name: "Send sign-in email"}).click();
+  const message = await capturedSignInMail(request, email);
+  const token = message.Text.match(/\b\d{6}\b/)?.[0];
+  if (!token) throw Error("No sign-in code in disposable mailbox.");
+  await page.getByLabel("One-time code").fill(token);
+  await page.getByRole("button", {name: "Sign in", exact: true}).click();
+  await expect(page.getByRole("heading", {name: "Revenue dashboard"})).toBeVisible();
+  await expect(page.getByRole("link", {name: "Create invoice"})).toHaveCount(0);
+  await expect(page.getByRole("link", {name: "Administration"})).toHaveCount(0);
+  await page.goto("/workspace/clients");
+  await expect(page.getByRole("heading", {name: "Member client"})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Add client"})).toHaveCount(0);
+  await page.goto("/workspace/documents/new");
+  await expect(page.getByText("Editing permission is required to issue documents.")).toBeVisible();
+  expect((await page.request.get("/workspace/export")).status()).toBe(403);
+  await page.goto("/workspace/admin");
+  await expect(page.getByRole("heading", {name: "Activity log"})).toHaveCount(0);
+  expect((await fixtures.from("workspace_members").update({role: "editor"})
+    .eq("workspace_id", id).eq("user_id", member.data.user!.id)).error).toBeNull();
+  await page.goto("/workspace/clients");
+  await page.getByLabel("Client or company name").fill("Editor-added client");
+  await page.getByRole("button", {name: "Add client"}).click();
+  await expect(page.getByRole("heading", {name: "Editor-added client"})).toBeVisible();
+  await page.goto("/workspace/settings");
+  await expect(page.getByRole("button", {name: "Save business profile"})).toHaveCount(0);
+  expect((await page.request.get("/workspace/export")).status()).toBe(403);
+});
 
 async function capturedSignInMail(request: APIRequestContext, email: string) {
   const mailbox = "http://127.0.0.1:54324/api/v1";
@@ -53,6 +110,7 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
   if (!otp) throw new Error("The sign-in email did not contain a code.");
   await page.getByLabel("One-time code").fill(otp);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await auditOnboarding(page, test.info());
   await page.getByLabel("Business name").fill("QA Studio");
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(

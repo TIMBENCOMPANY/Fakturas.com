@@ -6,10 +6,10 @@ import { requireUser } from "@/lib/db/server";
 import { signOut } from "../login/actions";
 import "../workspace/workspace.css";
 import { DeleteAccount } from "../login/delete-account";
-export const metadata = {
-  title: "Create a workspace | FAKTURAS",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const locale = entryLocale((await cookies()).get("fakturas-locale")?.value);
+  return { title: entryText(locale)("createTitle"), robots: { index: false, follow: false } };
+}
 async function create(form: FormData) {
   "use server";
   const { db, user } = await requireUser();
