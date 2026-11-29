@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { productionPreflight } from "../../scripts/production-preflight.mjs";
+import { spawnSync } from "node:child_process";
+
+function check(env: Record<string, string>, approvedProject: string) {
+  return spawnSync(process.execPath, ["scripts/production-preflight.mjs", approvedProject], { env, encoding: "utf8" });
+}
 
 const ref = "abcdefghijklmnopqrst";
 const config = {
@@ -9,14 +13,15 @@ const config = {
 };
 describe("offline production preflight", () => {
   it("accepts the expected database and disabled providers", () => {
-    expect(productionPreflight({ ...config, RESEND_ENABLED: "false" }, ref)).toEqual([]);
+    expect(check({ ...config, RESEND_ENABLED: "false" }, ref).status).toBe(0);
   });
   it("rejects the beta, a mismatched endpoint, provider activation and public secrets", () => {
-    expect(productionPreflight(config, "kpakzksduzbqkykhcwyu")).not.toEqual([]);
-    const issues = productionPreflight({ ...config, AUTH_SITE_ORIGIN: "http://localhost",
+    expect(check(config, "kpakzksduzbqkykhcwyu").status).toBe(1);
+    const result = check({ ...config, AUTH_SITE_ORIGIN: "http://localhost",
       NEXT_PUBLIC_SUPABASE_URL: "https://other.example", OPENAI_DRAFTS_ENABLED: "true",
       NEXT_PUBLIC_BAD_KEY: "sb_secret_private_value" }, ref);
-    expect(issues).toHaveLength(4);
-    expect(issues.join(" ")).not.toContain("private_value");
+    expect(result.status).toBe(1);
+    expect(result.stderr.trim().split(/\r?\n/)).toHaveLength(4);
+    expect(result.stderr).not.toContain("private_value");
   });
 });

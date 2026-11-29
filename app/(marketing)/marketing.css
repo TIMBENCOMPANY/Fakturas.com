@@ -1,9 +1,13 @@
 .mk {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   background: #101012;
   color: #fafafa;
   font-family: var(--body-font);
   line-height: 1.5;
 }
+.mk > main { flex: 1; }
 .mk h1,
 .mk h2,
 .mk h3,
