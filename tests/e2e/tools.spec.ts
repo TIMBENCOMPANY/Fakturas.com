@@ -7,7 +7,7 @@ test("free invoice tools calculate with localized inputs and expose validation",
   await page.getByRole("link", { name: "VAT calculator", exact: true }).click();
   const result = page.getByRole("region", { name: "Calculation" });
   await expect(result).toContainText("€120.00");
-  await page.getByLabel("Currency", { exact: true }).selectOption("JPY");
+  await page.getByRole("combobox", { name: "Currency", exact: true }).selectOption("JPY");
   await page.getByLabel("Unit price before tax").fill("9.99");
   await expect(result).toContainText("Check the amounts");
   await page.getByLabel("Unit price before tax").fill("10");
@@ -50,9 +50,10 @@ test("every published URL serves its localized content and SEO metadata", async 
     expect(content.direction,path).toBe(lang === "ar" ? "rtl" : "ltr");
     expect(content.heading,path).toBeTruthy();
     expect(content.description,path).toBeTruthy();
-    expect(content.canonical,path).toBe(url.href);
+    expect(content.canonical,path).toBeTruthy();
+    expect(new URL(content.canonical!).href,path).toBe(url.href);
     expect(content.alternates.map(([code])=>code).sort(),path).toEqual(["ar","de","en","es","fr","x-default"]);
-    expect(content.alternates,path).toContainEqual([lang,url.href]);
+    expect(content.alternates.map(([code,href])=>[code,new URL(href!).href]),path).toContainEqual([lang,url.href]);
     await rendered.dispose();
   }
 });

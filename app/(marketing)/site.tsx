@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { plans } from "@/lib/billing/plans";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +21,6 @@ import "./marketing.css";
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";
 const icons = [FileText, Stack, GlobeHemisphereWest, TrendUp];
-const plans = [{name:"Free",limit:5},{name:"Starter",limit:50},{name:"Pro",limit:500},{name:"Business",limit:5000}];
 
 export function siteMetadata({lang,path}: Props): Metadata {
   const c = copy[lang];

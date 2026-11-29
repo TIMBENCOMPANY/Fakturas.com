@@ -1,5 +1,6 @@
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
+import { plans } from "@/lib/billing/plans";
 import { readFile, readdir } from "node:fs/promises";
 import {
   calculate,
@@ -58,6 +59,25 @@ beforeAll(async () => {
   await identity(a);
 });
 afterAll(() => db.close());
+it.each(plans)("enforces the published $name quota at $limit documents", async ({ name, limit }) => {
+  await db.exec("begin");
+  try {
+    await db.exec("reset role");
+    await db.query("update public.workspaces set plan=$1 where id=$2", [name.toLowerCase(), w]);
+    await db.query(`insert into public.documents
+      (workspace_id,request_id,kind,number,issued_on,due_on,currency,total_minor,payload)
+      select $1,gen_random_uuid(),'quote','SEED-'||n,current_date,current_date,'USD',0,'{}'
+      from generate_series(1,$2::integer-1) as n`, [w, limit]);
+    await db.exec("set role authenticated");
+    await identity(a);
+    const request = crypto.randomUUID();
+    const last = await issue(request);
+    expect((await issue(request)).rows).toEqual(last.rows);
+    await expect(issue()).rejects.toThrow("Monthly document limit reached");
+  } finally {
+    await db.exec("rollback");
+  }
+});
 it("matches preview and PostgreSQL rounding across every supported currency", async () => {
   for (const currency of Object.keys(currencies) as Currency[]) {
     const digits = currencies[currency];
