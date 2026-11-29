@@ -29,7 +29,7 @@ mkdir -m 700 -- "$STAGE"
 mkdir -m 700 -- "$STAGE/storage"
 pg_dump --dbname="service=$PGSERVICE" --format=custom --data-only \
   --table=auth.users --table=auth.identities --table='public.*' --table='private.*' \
-  --file="$STAGE/database.dump"
+  --exclude-table-data=private.pdf_render_budget --file="$STAGE/database.dump"
 pg_restore --list "$STAGE/database.dump" >/dev/null
 rclone copy "$SOURCE_REMOTE:fakturas-documents" "$STAGE/storage"
 rclone check --download "$SOURCE_REMOTE:fakturas-documents" "$STAGE/storage"
@@ -40,6 +40,8 @@ bash scripts/seal-backup.sh "$STAGE" "$RECIPIENT" "$SEALED"
 The snapshot covers current email-sign-in identities, tenant records, numbering, audit history and private archive bytes. Record the source Auth configuration, template revision, redirect allowlist and deployed application SHA separately. Keep signing secrets in the designated secrets vault. Revalidate capture scope before enabling new identity factors, buckets or providers. [age encryption](https://github.com/FiloSottile/age) · [Supabase Storage S3 compatibility](https://supabase.com/docs/guides/storage/s3/compatibility)
 
 ## Transfer and verify
+
+The PDF quota's short-lived client tags and environment binding are excluded from the dump. Initialize the destination's binding independently, then verify a synthetic PDF render in its approved environment before accepting traffic.
 
 Choose an approved `OFFSITE_OBJECT` remote path with the UTC timestamp and a unique backup ID. Use the vault-backed writer role for upload. Use the independently scoped retrieval role and its remote path `READBACK_OBJECT` for verification. Require the same destination account, bucket and object version on read-back. Record the encrypted file's SHA-256, object version, retention expiry, project, migration commit and capture time in a protected operations ledger.
 

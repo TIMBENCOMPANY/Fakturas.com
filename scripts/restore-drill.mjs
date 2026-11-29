@@ -61,7 +61,7 @@ try {
   const config = await readFile("supabase/config.toml", "utf8");
   assert.match(config, /^project_id = "fakturas-local"$/m);
   await mkdir(path.join(target, "supabase"), { recursive: true });
-  for (const dir of ["migrations", "templates"]) {
+  for (const dir of ["migrations", "templates", "functions"]) {
     await cp(path.join("supabase", dir), path.join(target, "supabase", dir), { recursive: true });
   }
   await writeFile(path.join(target, "supabase/config.toml"), config.replace('project_id = "' + sourceId + '"', 'project_id = "' + targetId + '"'));
@@ -91,7 +91,8 @@ try {
   const archiveDigest = digest(pdfBytes);
   const archive = execFileSync("docker", ["exec", "supabase_db_" + sourceId,
     "pg_dump", "-U", "supabase_admin", "-d", "postgres", "--format=custom", "--data-only",
-    "--table=auth.users", "--table=auth.identities", "--table=public.*", "--table=private.*"]);
+    "--table=auth.users", "--table=auth.identities", "--table=public.*", "--table=private.*",
+    "--exclude-table-data=private.pdf_render_budget"]);
   await writeFile(path.join(stage, "database.dump"), archive, { mode: 0o600 });
   const inventory = execFileSync("python3", ["scripts/backup-manifest.py", stage, sourceId, process.env.GITHUB_SHA]);
   const snapshot = JSON.parse(inventory);
