@@ -49,3 +49,8 @@ enabled = false
 
 [edge_runtime]
 enabled = false
+
+[functions.pdf-admission]
+entrypoint = "./functions/pdf-admission/index.js"
+# The function validates the Vercel team issuer, signature, project and environment.
+verify_jwt = false

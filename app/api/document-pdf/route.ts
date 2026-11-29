@@ -1,9 +1,10 @@
 import { renderPdf } from "@/lib/documents/pdf";
+import { hostedPdfAdmission } from "@/lib/documents/pdf-admission";
 import type { Draft } from "@/lib/documents/model";
 
 export const runtime = "nodejs";
 const maxBytes = 96000;
-const bursts = new Map<string, { count: number; expires: number }>();
+let localWindow = { count: 0, expires: 0 };
 function hasSameOrigin(req: Request) {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return false;
@@ -26,19 +27,22 @@ export async function POST(req: Request) {
     return new Response("Invalid origin", { status: 403 });
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return new Response("Expected JSON", { status: 415 });
-  const key =
-    req.headers.get("x-vercel-forwarded-for")?.split(",")[0] || "local";
+  const hosted = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV) ||
+    process.env.AUTH_SITE_ORIGIN?.startsWith("https://");
+  const denied = hosted ? await hostedPdfAdmission(req) : localAdmission();
+  if (denied) return denied;
+  return renderResponse(req);
+}
+
+function localAdmission() {
   const now = Date.now();
-  if (bursts.size >= 1000)
-    for (const [ip, b] of bursts) if (b.expires <= now) bursts.delete(ip);
-  if (!bursts.has(key) && bursts.size >= 10000)
-    return new Response("Try again later", { status: 429 });
-  const b = bursts.get(key);
-  if (b && b.expires > now) {
-    if (b.count >= 15)
-      return new Response("Try again in a minute", { status: 429 });
-    b.count++;
-  } else bursts.set(key, { count: 1, expires: now + 60000 });
+  if (localWindow.expires <= now) localWindow = { count: 0, expires: now + 60000 };
+  if (localWindow.count >= 15) return new Response("Try again in a minute", { status: 429 });
+  localWindow.count++;
+  return null;
+}
+
+async function renderResponse(req: Request) {
   const reader = req.body?.getReader();
   if (!reader) return new Response("Missing draft", { status: 400 });
   let bytes = 0;
