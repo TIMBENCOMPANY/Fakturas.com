@@ -320,6 +320,20 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1rem;
 }
+.ws .ws-reviews {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block: 0 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--ws-border);
+  border-inline-start: 3px solid var(--ws-gold);
+  border-radius: 7px;
+  text-decoration: none;
+}
+.ws-reviews strong { color: var(--ws-gold); }
 .ws-revenue {
   padding: clamp(20px, 3vw, 36px);
   background: #191a1b;
@@ -448,7 +462,18 @@
     padding-inline-start: 0.6rem;
   }
   .ws-shell > nav > div {
-    gap: 1.05rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.2rem), 1fr));
+    gap: 0 .4rem;
+    white-space: normal;
+    overflow: visible;
+  }
+  .ws-shell > nav a {
+    justify-content: center;
+    text-align: center;
+    padding: .4rem .15rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
   .ws-dashboard-heading {
     gap: 0.6rem;

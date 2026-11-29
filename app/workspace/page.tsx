@@ -15,7 +15,8 @@ export async function generateMetadata() {
 
 export default async function Dashboard() {
   const { db, workspace, role } = await requireWorkspace();
-  const [summary, recent] = await Promise.all([
+  const today = new Date().toISOString().slice(0, 10);
+  const [summary, recent, reviews] = await Promise.all([
     db.rpc("workspace_revenue", { w: workspace.id }),
     db
       .from("documents")
@@ -23,8 +24,12 @@ export default async function Dashboard() {
       .eq("workspace_id", workspace.id)
       .order("created_at", { ascending: false })
       .limit(8),
+    db.from("invoice_review_queue")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspace.id)
+      .lte("review_on", today),
   ]);
-  if (summary.error || recent.error)
+  if (summary.error || recent.error || reviews.error)
     throw Error("Unable to load invoice activity.");
   const rows = (summary.data ?? []) as Summary[];
   const t = workspaceText(workspace.locale);
@@ -41,6 +46,12 @@ export default async function Dashboard() {
           </div>
         )}
       </div>
+      {(reviews.count ?? 0) > 0 && (
+        <Link href="/workspace/schedules" className="ws-reviews">
+          <span>{t("Invoice schedules and reminders")}</span>
+          <strong>{t("Review due")} · {new Intl.NumberFormat(workspace.locale).format(reviews.count ?? 0)}</strong>
+        </Link>
+      )}
       <section className="ws-revenue-grid" aria-label={t("Revenue by currency")}>
         {rows.length ? (
           rows.map((s) => (

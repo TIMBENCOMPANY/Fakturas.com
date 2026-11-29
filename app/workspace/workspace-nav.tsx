@@ -20,7 +20,8 @@ export function WorkspaceNav({
           const href = "/workspace" + route;
           const active =
             pathname === href ||
-            (route !== "" && pathname.startsWith(href + "/"));
+            (route !== "" && pathname.startsWith(href + "/")) ||
+            (route === "/documents" && (pathname === "/workspace/schedules" || pathname.startsWith("/workspace/schedules/")));
           return (
             <Link
               key={href}
