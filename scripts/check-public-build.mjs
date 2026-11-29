@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 
 async function readManifest(name) {
   return JSON.parse(await readFile(".next/server/" + name + ".json", "utf8"));
@@ -22,4 +22,15 @@ for (const runtime of ["node", "edge"]) {
 const legacyPages = await readManifest("pages-manifest");
 const internalPages = new Set(["/_app", "/_error", "/_document", "/404", "/500"]);
 assert.ok(Object.keys(legacyPages).every(page => internalPages.has(page)), "Unexpected Pages Router entry");
+const serverOnly = [
+  "kpakzksduzbqkykhcwyu",
+  process.env.FAKTURAS_PRODUCTION_PROJECT_REF,
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+].filter(Boolean);
+for await (const path of glob(".next/static/**/*.js")) {
+  const chunk = await readFile(path, "utf8");
+  assert.ok(serverOnly.every(value => !chunk.includes(value)), "Browser bundle contains a backend identifier");
+}
 console.log("Public-tools route allowlist verified. No server actions registered.");

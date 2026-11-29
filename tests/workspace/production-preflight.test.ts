@@ -25,6 +25,8 @@ describe("offline production preflight", () => {
   });
   it("rejects the beta, a mismatched endpoint, provider activation and public secrets", () => {
     expect(check(config, "kpakzksduzbqkykhcwyu").status).toBe(1);
+    expect(check({}, ref).status).toBe(1);
+    expect(check(config, "abcdefghijklmnopqrsv").status).toBe(1);
     const result = check({ ...config, SUPABASE_SERVICE_ROLE_KEY: "forbidden",
       NEXT_PUBLIC_SUPABASE_URL: "https://other.example", OPENAI_DRAFTS_ENABLED: "true",
       NEXT_PUBLIC_BAD_KEY: "sb_secret_private_value" }, ref);

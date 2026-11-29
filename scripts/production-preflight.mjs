@@ -7,6 +7,8 @@ export function productionPreflight(env, approvedProject) {
   const issues = [];
   if (!/^[a-z0-9]{20}$/.test(approvedProject ?? "") || approvedProject === betaRef)
     issues.push("Supply the independently verified production quota project reference.");
+  if (approvedProject !== env.FAKTURAS_PRODUCTION_PROJECT_REF)
+    issues.push("Configured quota project must match the approved reference.");
   for (const name of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_BILLING_SECRET_KEY",
     "SUPABASE_SECRET_KEY", "RESEND_API_KEY", "OPENAI_API_KEY", "STRIPE_READ_KEY", "PADDLE_READ_KEY"]) {

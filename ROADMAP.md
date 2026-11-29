@@ -1,5 +1,19 @@
 # FAKTURAS delivery roadmap
 
+## Current candidate · anonymous public tools
+
+The `release/public-tools-only` branch freezes the five-language generator, 12 templates, PDF export and two calculators for protected Preview. Pricing presents the tools as free and lists future paid plans. Customer sign-in, workspace persistence, stored files and paid provider routes are excluded from the emitted application. The route and server-action manifests enforce that boundary at build time.
+
+- Public navigation, FAQs, privacy, terms and structured data describe anonymous use. Tests check the documented public URLs, brand mark, language direction, canonical URLs, reciprocal alternates and the absence of links into private workflows.
+- Production PDF admission requires a separate quota-only Supabase destination and a verified Vercel workload. The quota installer and environment preflight are available for use after owner approval.
+- Open gates are the commercial hosting plan, quota provisioning and validation, operator identity and monitored contact, final market and privacy review, alert delivery, rollback target and explicit traffic approval. The release guide records costs and owner actions. [Release checklist](RELEASE.md)
+
+Hosted tools preview verification rendered all 12 layouts across the five document languages, returned 404 for private routes and rejected the 16th request in a minute with Retry-After. The homepage invoice sample uses dark total text on light paper after the accessibility check caught insufficient contrast.
+
+## Historical workspace development
+
+The entries below record the earlier SaaS beta and its controlled release candidate. Their workspace enrollment, email, database and backup procedures apply to that separate product. [Earlier release runbook](https://github.com/TIMBENCOMPANY/Fakturas.com/blob/7040387/RELEASE.md)
+
 1. Identify the canonical repository and default-branch revision, audit tracked source, preserve that revision on a remote backup branch, then branch for development. Verify both refs.
 2. Establish a reproducible Next.js build, brand assets, public design system, pricing, template catalog and crawl controls.
 3. Implement authenticated workspaces, tenant-scoped data, business settings, clients, services and entitlement controls. Validate with independent tenant identities.

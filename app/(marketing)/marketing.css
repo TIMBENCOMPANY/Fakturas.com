@@ -682,7 +682,8 @@
   border-top: 1px solid #c3c1b8;
 }
 .mk-sheet-total {
-  color: var(--sheet-accent);
+  color: #29251e;
+  border-top-color: var(--sheet-accent);
 }
 .mk-cardlabel {
   padding: 12px 2px;

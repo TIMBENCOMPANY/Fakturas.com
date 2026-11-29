@@ -27,7 +27,7 @@ enabled = true
 enabled = true
 site_url = "http://127.0.0.1:4187"
 additional_redirect_urls = ["http://127.0.0.1:4187/auth/confirm"]
-enable_signup = true
+enable_signup = false
 enable_anonymous_sign_ins = false
 
 [auth.email]
