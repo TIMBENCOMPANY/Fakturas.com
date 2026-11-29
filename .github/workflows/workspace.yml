@@ -37,6 +37,12 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test tests/e2e/workspace.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disposable-workspace-screenshots
+          path: test-results/**/workspace-*.png
+          retention-days: 7
       - if: always()
         run: supabase stop
 

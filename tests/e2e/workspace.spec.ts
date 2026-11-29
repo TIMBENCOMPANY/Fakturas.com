@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
+import { auditPrivatePages } from "./private-pages";
 
 test.use({ actionTimeout: 15_000 });
 
@@ -38,7 +39,7 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
     process.env.FAKTURAS_LOCAL_STACK !== "1",
     "Requires a disposable local Supabase stack with captured mail.",
   );
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   expect(process.env.NEXT_PUBLIC_SUPABASE_URL).toBe("http://127.0.0.1:54321");
   const email = "workspace-" + randomUUID() + "@example.test";
   await page.goto("/login");
@@ -210,6 +211,7 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
     page.getByRole("heading", { name: "Activity log" }),
   ).toBeVisible();
   await expect(page.getByText("documents · INSERT").first()).toBeVisible();
+  await auditPrivatePages(page, issuedUrl, test.info());
 
   await page.goto("/workspace/archive");
   await page.getByText("Remove archived copy", { exact: true }).click();
