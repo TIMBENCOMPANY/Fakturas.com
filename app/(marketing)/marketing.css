@@ -1060,6 +1060,7 @@
 .mk-tool-directory p, .mk-tool-example p { color: #c4c1bb; margin-block: .7rem; line-height: 1.7; }
 .mk-tool-example { max-width: 64ch; margin-block: 2rem; }
 @media (max-width: 650px) {
+  .mk:not(:lang(ar)) { --body-font: var(--manrope), Arial, sans-serif; }
   .mk-calculator, .mk-tool-directory { grid-template-columns: minmax(0,1fr); }
   .mk .mk-hero::before, .mk .mk-hero::after { content: none; }
   .mk-library { content-visibility: auto; contain-intrinsic-block-size: auto 650px; }
