@@ -10,6 +10,7 @@ const privatePaths = [
 ];
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: { inlineCss: true },
   outputFileTracingIncludes: {
     "/*": ["./assets/pdf/**/*", "./public/brand/fakturas-mark.png"],
   },

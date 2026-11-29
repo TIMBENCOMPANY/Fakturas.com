@@ -35,6 +35,8 @@ try {
         ...window.paintSample, lang: document.documentElement.lang, width: document.documentElement.scrollWidth,
         ttfb: Math.round(performance.getEntriesByType("navigation")[0].responseStart),
         fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
+        htmlEnd: Math.round(performance.getEntriesByType("navigation")[0].responseEnd),
+        cssEnd: Math.round(Math.max(0,...performance.getEntriesByType("resource").filter(e => e.name.includes(".css")).map(e => e.responseEnd))),
         fontBytes: performance.getEntriesByType("resource").filter(e => e.name.includes(".woff")).reduce((sum, e) => sum + e.transferSize, 0),
       }));
       assert.equal(sample.lang, locale);
