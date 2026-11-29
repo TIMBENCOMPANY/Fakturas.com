@@ -7,12 +7,15 @@ const unavailable = () => new Response("PDF service temporarily unavailable", {
 export async function hostedPdfAdmission(req: Request): Promise<Response | null> {
   const token = req.headers.get("x-vercel-oidc-token");
   const ip = req.headers.get("x-vercel-forwarded-for")?.trim();
-  const database = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!token || !ip || !isIP(ip) || !database || !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(database)) {
+  const beta = "kpakzksduzbqkykhcwyu";
+  const preview = process.env.VERCEL_ENV === "preview";
+  const ref = preview ? beta : process.env.FAKTURAS_PRODUCTION_PROJECT_REF;
+  if (!token || !ip || !isIP(ip) || !ref || !/^[a-z0-9]{20}$/.test(ref) ||
+      (!preview && (process.env.VERCEL_ENV !== "production" || ref === beta))) {
     return unavailable();
   }
   try {
-    const result = await fetch(new URL("/functions/v1/pdf-admission", database), {
+    const result = await fetch(new URL("https://" + ref + ".supabase.co/functions/v1/pdf-admission"), {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(7000),
       headers: { Authorization: "Bearer " + token, "x-fakturas-client": ip },
     });

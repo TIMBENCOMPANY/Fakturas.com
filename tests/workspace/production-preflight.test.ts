@@ -9,11 +9,7 @@ function check(env: Record<string, string>, approvedProject: string) {
 }
 
 const ref = "abcdefghijklmnopqrst";
-const config = {
-  AUTH_SITE_ORIGIN: "https://fakturas.com",
-  NEXT_PUBLIC_SUPABASE_URL: "https://" + ref + ".supabase.co",
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
-};
+const config = { FAKTURAS_PRODUCTION_PROJECT_REF: ref };
 describe("offline production preflight", () => {
   it("requires the independently approved database during Vercel production builds", () => {
     const production = { ...config, VERCEL_ENV: "production", FAKTURAS_PRODUCTION_PROJECT_REF: ref };
@@ -21,7 +17,7 @@ describe("offline production preflight", () => {
     expect(check({ ...production, FAKTURAS_PRODUCTION_PROJECT_REF: "" }, "--vercel-build").status).toBe(1);
     const preview = { ...config, VERCEL_ENV: "preview", NEXT_PUBLIC_SUPABASE_URL: "https://kpakzksduzbqkykhcwyu.supabase.co" };
     expect(check(preview, "--vercel-build").status).toBe(0);
-    expect(check({ ...config, VERCEL_ENV: "preview" }, "--vercel-build").status).toBe(1);
+    expect(check({ VERCEL_ENV: "preview" }, "--vercel-build").status).toBe(0);
     expect(check({ ...preview, RESEND_ENABLED: "true" }, "--vercel-build").status).toBe(1);
   });
   it("accepts the expected database and disabled providers", () => {
@@ -29,7 +25,7 @@ describe("offline production preflight", () => {
   });
   it("rejects the beta, a mismatched endpoint, provider activation and public secrets", () => {
     expect(check(config, "kpakzksduzbqkykhcwyu").status).toBe(1);
-    const result = check({ ...config, AUTH_SITE_ORIGIN: "http://localhost",
+    const result = check({ ...config, SUPABASE_SERVICE_ROLE_KEY: "forbidden",
       NEXT_PUBLIC_SUPABASE_URL: "https://other.example", OPENAI_DRAFTS_ENABLED: "true",
       NEXT_PUBLIC_BAD_KEY: "sb_secret_private_value" }, ref);
     expect(result.status).toBe(1);

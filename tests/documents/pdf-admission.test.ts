@@ -3,13 +3,13 @@ import { hostedPdfAdmission } from "@/lib/documents/pdf-admission";
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
 
-const preview = "https://abcdefghijklmnopqrst.supabase.co";
+const preview = "https://kpakzksduzbqkykhcwyu.supabase.co";
 const headers = { "x-vercel-oidc-token": "test-token", "x-vercel-forwarded-for": "192.0.2.1" };
 const request = (input: HeadersInit) => new Request("https://preview.example/api/document-pdf", {headers: input});
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 it("sends only deployment identity and the platform client address to the isolated admission service", async () => {
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", preview);
+  vi.stubEnv("VERCEL_ENV", "preview");
   const call = vi.fn().mockResolvedValueOnce(new Response(null, {status: 204}))
     .mockResolvedValueOnce(new Response(null, {status: 429, headers: {"Retry-After": "23"}}))
     .mockRejectedValueOnce(Error("offline"));
@@ -27,14 +27,17 @@ it("sends only deployment identity and the platform client address to the isolat
 });
 
 it("fails closed on missing identity, untrusted client headers or a non-Supabase endpoint", async () => {
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", preview);
+  vi.stubEnv("VERCEL_ENV", "preview");
   const call = vi.fn();
   vi.stubGlobal("fetch", call);
   for (const values of [{}, {"x-vercel-oidc-token": "test", "x-forwarded-for": "192.0.2.1"},
     {...headers, "x-vercel-forwarded-for": "192.0.2.1, 192.0.2.2"}]) {
     expect((await hostedPdfAdmission(request(new Headers(Object.entries(values)))))?.status).toBe(503);
   }
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.com");
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("FAKTURAS_PRODUCTION_PROJECT_REF", "kpakzksduzbqkykhcwyu");
+  expect((await hostedPdfAdmission(request(headers)))?.status).toBe(503);
+  vi.stubEnv("FAKTURAS_PRODUCTION_PROJECT_REF", "https://example.com");
   expect((await hostedPdfAdmission(request(headers)))?.status).toBe(503);
   expect(call).not.toHaveBeenCalled();
 });

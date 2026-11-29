@@ -5,14 +5,13 @@ const optionalProviders = ["RESEND_ENABLED", "OPENAI_DRAFTS_ENABLED", "PADDLE_BI
 
 export function productionPreflight(env, approvedProject) {
   const issues = [];
-  if (env.AUTH_SITE_ORIGIN !== "https://fakturas.com")
-    issues.push("Set AUTH_SITE_ORIGIN to the canonical HTTPS production origin.");
   if (!/^[a-z0-9]{20}$/.test(approvedProject ?? "") || approvedProject === betaRef)
-    issues.push("Supply the independently verified production Supabase project reference.");
-  else if (env.NEXT_PUBLIC_SUPABASE_URL !== "https://" + approvedProject + ".supabase.co")
-    issues.push("The configured database endpoint must match the approved production project.");
-  if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""))
-    issues.push("Configure the production project's publishable key for the public client.");
+    issues.push("Supply the independently verified production quota project reference.");
+  for (const name of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_BILLING_SECRET_KEY",
+    "SUPABASE_SECRET_KEY", "RESEND_API_KEY", "OPENAI_API_KEY", "STRIPE_READ_KEY", "PADDLE_READ_KEY"]) {
+    if (env[name]) issues.push("Remove " + name + " from the tools-only production environment.");
+  }
   return issues.concat(freeLaunchIssues(env));
 }
 
@@ -36,9 +35,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (buildCheck && !preview && process.env.VERCEL_ENV !== "production") process.exit(0);
   const issues = preview ? freeLaunchIssues(process.env)
     : productionPreflight(process.env, buildCheck ? process.env.FAKTURAS_PRODUCTION_PROJECT_REF : process.argv[2]);
-  if (preview && (process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://" + betaRef + ".supabase.co" ||
-      !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY))
-    issues.push("Preview requires the dedicated beta database and its public key.");
   for (const issue of issues) console.error(issue);
   process.exitCode = issues.length ? 1 : 0;
   if (!issues.length) console.log("Free-launch environment checks passed.");
