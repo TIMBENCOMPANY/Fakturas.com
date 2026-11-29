@@ -58,7 +58,7 @@ export function Sheet({ template, lang }: { template: Template, lang: PublicLang
 }
 export function TemplateCard({ template, lang }: { template: Template, lang: PublicLanguage }) {
   return (
-    <Link href={publicPath(lang,`/templates/${template.id}`)} className="mk-card">
+    <Link prefetch={false} href={publicPath(lang,`/templates/${template.id}`)} className="mk-card">
       <Sheet template={template} lang={lang} />
       <div className="mk-cardlabel">
         <h3>{template.name}</h3>

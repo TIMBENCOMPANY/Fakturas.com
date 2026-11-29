@@ -1061,4 +1061,9 @@
 .mk-tool-example { max-width: 64ch; margin-block: 2rem; }
 @media (max-width: 650px) {
   .mk-calculator, .mk-tool-directory { grid-template-columns: minmax(0,1fr); }
+  .mk .mk-hero::before, .mk .mk-hero::after { content: none; }
+  .mk-library { content-visibility: auto; contain-intrinsic-block-size: auto 650px; }
+  .mk-questions { content-visibility: auto; contain-intrinsic-block-size: auto 300px; }
 }
+.mk:lang(ar) :is(h1, h2, .mk-kicker, .mk-eyebrow) { letter-spacing: normal; }
+.mk:lang(ar) h1 { line-height: 1.22; }
