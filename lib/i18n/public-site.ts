@@ -1,9 +1,10 @@
 import { templates } from "@/lib/documents/templates";
+import { toolSlugs } from "./invoice-tools";
 
 export const languages = { en: "English", fr: "Français", es: "Español", ar: "العربية", de: "Deutsch" } as const;
 export type PublicLanguage = keyof typeof languages;
 export const publicLanguages = Object.keys(languages) as PublicLanguage[];
-export const publicPaths = ["/", "/pricing", "/privacy", "/templates", ...templates.map(t => "/templates/" + t.id)];
+export const publicPaths = ["/", "/pricing", "/privacy", "/templates", ...templates.map(t => "/templates/" + t.id), "/tools", ...toolSlugs.map(slug => "/tools/" + slug)];
 export function publicPath(lang: PublicLanguage, path: string) {
   if (lang === "en") return path;
   return "/" + lang + (path === "/" ? "" : path);

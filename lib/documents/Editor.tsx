@@ -55,7 +55,10 @@ export function Editor({
   const replaceEmptyLine =
     draft.items.length === 1 &&
     !draft.items[0].description &&
-    draft.items[0].price === "0";
+    draft.items[0].quantity === "1" &&
+    draft.items[0].price === "0" &&
+    draft.items[0].discount === "0" &&
+    draft.items[0].vat === initial.items[0]?.vat;
   function field<K extends keyof Draft>(key: K, v: Draft[K]) {
     set((d) => ({ ...d, [key]: v }));
     setError("");
@@ -207,12 +210,12 @@ export function Editor({
               />
             </label>
             <label>{t("Document language")}
-              <select value={documentLanguage(draft.language)} onChange={(e) => field("language", documentLanguage(e.target.value))}>
+              <select aria-label={t("Document language")} value={documentLanguage(draft.language)} onChange={(e) => field("language", documentLanguage(e.target.value))}>
                 {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
               </select>
             </label>
             <label>{t("Paper size")}
-              <select value={draft.paper || "A4"} onChange={(e) => field("paper", e.target.value === "Letter" ? "Letter" : "A4")}><option>A4</option><option>Letter</option></select>
+              <select aria-label={t("Paper size")} value={draft.paper || "A4"} onChange={(e) => field("paper", e.target.value === "Letter" ? "Letter" : "A4")}><option>A4</option><option>Letter</option></select>
             </label>
           </div>
         </fieldset>
@@ -334,9 +337,7 @@ export function Editor({
                     };
                     field(
                       "items",
-                      draft.items.length === 1 && !draft.items[0].description
-                        ? [line]
-                        : [...draft.items, line],
+                      replaceEmptyLine ? [line] : [...draft.items, line],
                     );
                   }
                 }}

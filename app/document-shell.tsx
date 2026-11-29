@@ -5,6 +5,7 @@ import "./globals.css";
 const heading = localFont({
   src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   variable: "--manrope",
+  preload: false,
   weight: "200 800",
   display: "optional",
 });
@@ -12,6 +13,7 @@ const heading = localFont({
 const body = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--inter",
+  preload: false,
   weight: "100 900",
   display: "optional",
 });

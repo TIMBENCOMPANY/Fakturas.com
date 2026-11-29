@@ -50,6 +50,10 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     drawRuns(page, s, rtl ? 595 - x - width(s, size) : x, at, size, color);
   const right = (s: string, x: number, at: number, size = 10) =>
     draw(s, x - width(s, size), at, size);
+  function numericCell(text: string, end: number, available: number, at: number, size: number) {
+    const measured = width(text, size);
+    right(text, end, at, measured > available ? size * available / measured : size);
+  }
   function wrap(s: string, max: number, size: number) {
     const result: string[] = [];
     for (const paragraph of s.split("\n")) {
@@ -162,11 +166,11 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
         color: rgb(0.94, 0.94, 0.94),
       });
     draw(t("Description"), 45, y, 9);
-    right(t("Qty"), 287, y, 9);
-    right(t("Unit price"), 370, y, 9);
-    right(t("Discount"), 413, y, 8);
-    right(t("VAT"), 453, y, 9);
-    right(t("Amount"), 550, y, 9);
+    numericCell(t("Qty"), 287, 42, y, 9);
+    numericCell(t("Unit price"), 370, 78, y, 9);
+    numericCell(t("Discount"), 413, 38, y, 8);
+    numericCell(t("VAT"), 453, 35, y, 9);
+    numericCell(t("Amount"), 550, 92, y, 9);
     y -= 25;
   }
   tableHead();
@@ -176,11 +180,11 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       nextPage();
       tableHead();
     }
-    right(item.quantity, 287, y, 8);
-    right(item.price, 370, y, 8);
-    right(item.discount + "%", 413, y, 8);
-    right(item.vat + "%", 453, y, 8);
-    right(money(totals.lines[i], d.currency, lang), 550, y, 8);
+    numericCell(item.quantity, 287, 42, y, 8);
+    numericCell(item.price, 370, 78, y, 8);
+    numericCell(item.discount + "%", 413, 38, y, 8);
+    numericCell(item.vat + "%", 453, 35, y, 8);
+    numericCell(money(totals.lines[i], d.currency, lang), 550, 92, y, 8);
     for (const line of desc) {
       if (y - 14 < 55) {
         nextPage();
@@ -200,24 +204,30 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   }
   ensure(106);
   y -= 7;
-  for (const [label, value] of [
+  const summary = [
     [t("Subtotal"), totals.subtotal],
     [t("Discount"), -totals.discount],
     [t("VAT"), totals.vat],
     [t("Total") + " (" + d.currency + ")", totals.total],
-  ] as const) {
-    const isTotal = label.startsWith(t("Total"));
+  ] as const;
+  const rows = summary.map(([label, value], index) => ({
+    label, value: money(value, d.currency, lang), size: index === summary.length - 1 ? 14 : 10,
+  }));
+  // A translated label and a 13-digit total must both fit at full size.
+  const start = Math.min(325, ...rows.map(row => 550 - width(row.label, row.size) - width(row.value, row.size) - 14));
+  for (const [index, row] of rows.entries()) {
+    const isTotal = index === rows.length - 1;
     if (isTotal) {
       page.drawLine({
-        start: { x: rtl ? 40 : 320, y: y + 13 },
-        end: { x: rtl ? 275 : 555, y: y + 13 },
+        start: { x: rtl ? 40 : start - 5, y: y + 13 },
+        end: { x: rtl ? 600 - start : 555, y: y + 13 },
         thickness: 1.25,
         color: accent,
       });
       y -= 5;
     }
-    draw(label, 325, y, isTotal ? 14 : 10);
-    right(money(value, d.currency, lang), 550, y, isTotal ? 14 : 10);
+    draw(row.label, start, y, row.size);
+    right(row.value, 550, y, row.size);
     y -= 20;
   }
   if (d.notes) {

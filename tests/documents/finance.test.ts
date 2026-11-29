@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   emptyDraft,
   emptyItem,
@@ -8,7 +8,7 @@ import {
 } from "@/lib/documents/model";
 import { templates } from "@/lib/documents/templates";
 import { renderPdf } from "@/lib/documents/pdf";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFPage } from "pdf-lib";
 const item = {
   ...emptyItem(),
   description: "Service",
@@ -67,6 +67,24 @@ describe("invoice arithmetic", () => {
   });
 });
 describe("server PDF export", () => {
+  it("leaves space between a German total label and a large three-decimal value", async () => {
+    const draw = vi.spyOn(PDFPage.prototype, "drawText");
+    try {
+      await renderPdf({
+        ...draft, language: "de", currency: "TND",
+        items: [{ ...emptyItem(), description: "Beratung", quantity: "10", price: "999999999.999" }],
+      });
+      const label = draw.mock.calls.find(([text]) => text === "Gesamt (TND)")?.[1];
+      const amount = draw.mock.calls.find(([text, opts]) =>
+        text === money(9999999999990n, "TND", "de") && opts?.y === label?.y)?.[1];
+      expect(label).toBeDefined();
+      expect(amount).toBeDefined();
+      const endOfLabel = label!.x! + label!.font!.widthOfTextAtSize("Gesamt (TND)", label!.size!);
+      expect(amount!.x! - endOfLabel).toBeGreaterThanOrEqual(13.9);
+    } finally {
+      draw.mockRestore();
+    }
+  });
   it("renders every recipient language with the selected page dimensions", async () => {
     for (const [language, title] of [["en","Invoice"], ["fr","Facture"], ["es","Factura"], ["ar","فاتورة"], ["de","Rechnung"]] as const) {
       const bytes = await renderPdf({ ...draft, language, paper: "Letter" });

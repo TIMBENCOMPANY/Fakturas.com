@@ -96,9 +96,13 @@ test("sign in, issue, collect, archive and export a workspace invoice", async ({
     "QA Buyer",
   );
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("");
+  await page.getByLabel("Quantity", { exact: true }).fill("2");
   await page
     .getByLabel("Add product or service")
     .selectOption({ label: "Design session" });
+  await expect(page.getByLabel("Quantity", { exact: true }).first()).toHaveValue("2");
+  await expect(page.getByLabel("Description", { exact: true }).nth(1)).toHaveValue("Design session");
+  await page.getByRole("button", { name: "Remove item 1", exact: true }).click();
   await page.getByRole("button", { name: "Issue invoice" }).click();
   await expect(
     page.getByRole("heading", { name: "INV-00001", exact: true }),

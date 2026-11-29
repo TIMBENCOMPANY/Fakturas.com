@@ -16,6 +16,8 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Install Chromiu
 
 ## Deploy
 
+See the [production configuration, monitoring and rollback procedure](RELEASE.md) for the offline preflight and launch sequence.
+
 Use the development branch on Vercel with the Next.js framework, Node 24 and preview-scoped settings. Never point a preview at a production database. Configure the Resend sender and server secret only after approval to enable delivery. The public site has canonical URLs on fakturas.com and previews send a noindex header. Production promotion is a separate release decision.
 
 See [the architecture](ARCHITECTURE.md) for financial rules, security boundaries and recovery, and [the roadmap](ROADMAP.md) for release status.

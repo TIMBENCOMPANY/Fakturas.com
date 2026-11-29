@@ -1,0 +1,58 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("free invoice tools calculate with localized inputs and expose validation", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/tools");
+  await page.getByRole("link", { name: "VAT calculator", exact: true }).click();
+  const result = page.getByRole("region", { name: "Calculation" });
+  await expect(result).toContainText("€120.00");
+  await page.getByLabel("Currency", { exact: true }).selectOption("JPY");
+  await page.getByLabel("Unit price before tax").fill("9.99");
+  await expect(result).toContainText("Check the amounts");
+  await page.getByLabel("Unit price before tax").fill("10");
+  await expect(result).toContainText("¥24");
+  await page.goto("/fr/tools/invoice-discount-calculator");
+  await page.getByLabel("Prix unitaire hors taxe").fill("12,50");
+  await expect(page.locator(".mk-tool-total dd")).toHaveText(/27,00/);
+  await page.goto("/ar/tools/vat-calculator");
+  await page.getByLabel("سعر الوحدة قبل الضريبة").fill("٥٠٫٥٠");
+  await expect(page.locator(".mk-tool-total dd")).toHaveText(
+    new Intl.NumberFormat("ar",{style:"currency",currency:"EUR"}).format(121.2),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze()).violations).toEqual([]);
+});
+
+test("every published URL serves its localized content and SEO metadata", async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const response = await request.get("/sitemap.xml");
+  const urls = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+  expect(new Set(urls.map(url=>url.href)).size).toBe(urls.length);
+  for (const url of urls) {
+    const path = url.pathname + url.search;
+    const lang = url.searchParams.get("lang") ?? url.pathname.match(/^\/(ar|de|es|fr)(?:\/|$)/)?.[1] ?? "en";
+    const rendered = await request.get(path);
+    expect(rendered.status(),path).toBe(200);
+    expect(new URL(rendered.url()).pathname,path).toBe(url.pathname);
+    const content = await page.evaluate(markup => {
+      const doc = new DOMParser().parseFromString(markup,"text/html");
+      return {
+        locale:doc.documentElement.lang,
+        direction:doc.documentElement.dir,
+        heading:doc.querySelector("main h1")?.textContent?.trim(),
+        canonical:doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+        alternates:Array.from(doc.querySelectorAll("link[hreflang]")).map(link=>[link.getAttribute("hreflang"),link.getAttribute("href")]),
+        description:doc.querySelector('meta[name="description"]')?.getAttribute("content"),
+      };
+    }, await rendered.text());
+    expect(content.locale,path).toBe(lang);
+    expect(content.direction,path).toBe(lang === "ar" ? "rtl" : "ltr");
+    expect(content.heading,path).toBeTruthy();
+    expect(content.description,path).toBeTruthy();
+    expect(content.canonical,path).toBe(url.href);
+    expect(content.alternates.map(([code])=>code).sort(),path).toEqual(["ar","de","en","es","fr","x-default"]);
+    expect(content.alternates,path).toContainEqual([lang,url.href]);
+    await rendered.dispose();
+  }
+});
