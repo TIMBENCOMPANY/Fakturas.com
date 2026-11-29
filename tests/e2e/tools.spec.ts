@@ -40,6 +40,8 @@ test("every published URL serves its localized content and SEO metadata", async 
       const doc = new DOMParser().parseFromString(markup,"text/html");
       return {
         locale:doc.documentElement.lang,
+        restrictedLinks:Array.from(doc.querySelectorAll("a[href]"), link => new URL(link.getAttribute("href")!, "https://fakturas.com").pathname)
+          .filter(path => /^\/(?:login|auth|onboarding|workspace|share|api\/billing)(?:\/|$)/.test(path)),
         brandMark:Array.from(doc.querySelectorAll(".mk-brand img, .doc-brand img")).some(image =>
           decodeURIComponent(image.getAttribute("src") ?? "").includes("/brand/fakturas-mark.png")),
         direction:doc.documentElement.dir,
@@ -51,6 +53,7 @@ test("every published URL serves its localized content and SEO metadata", async 
       };
     }, await rendered.text());
     expect(content.locale,path).toBe(lang);
+    expect(content.restrictedLinks,path).toEqual([]);
     expect(content.brandMark,path).toBe(true);
     expect(content.direction,path).toBe(lang === "ar" ? "rtl" : "ltr");
     expect(content.heading,path).toBeTruthy();

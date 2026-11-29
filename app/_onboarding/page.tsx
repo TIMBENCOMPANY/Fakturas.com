@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { BrandMark } from "@/lib/documents/brand";
 import { entryLocale, entryText, languageNames } from "@/lib/i18n/entry";
 import { requireUser } from "@/lib/db/server";
-import { signOut } from "../login/actions";
-import "../workspace/workspace.css";
-import { DeleteAccount } from "../login/delete-account";
+import { signOut } from "../_login/actions";
+import "../_workspace/workspace.css";
+import { DeleteAccount } from "../_login/delete-account";
 export async function generateMetadata() {
   const locale = entryLocale((await cookies()).get("fakturas-locale")?.value);
   return { title: entryText(locale)("createTitle"), robots: { index: false, follow: false } };

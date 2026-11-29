@@ -4,6 +4,7 @@ import { emptyDraft } from "@/lib/documents/model";
 import { templateFor } from "@/lib/documents/templates";
 import { Generator } from "./generator";
 import { productPath } from "@/lib/i18n/public-site";
+import { toolLabels } from "@/lib/i18n/invoice-tools";
 import "@/lib/documents/document.css";
 
 type Props = { searchParams: Promise<{ template?: string; lang?: string }> };
@@ -34,6 +35,6 @@ export default async function GeneratorPage({ searchParams }: Props) {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, "\\u003c")}} />
-    <Generator key={template.id} initial={{ ...emptyDraft(), language, template: template.id, accent: template.accent }} />
+    <Generator key={template.id} toolsLabel={toolLabels[language].hub} initial={{ ...emptyDraft(), language, template: template.id, accent: template.accent }} />
   </>;
 }

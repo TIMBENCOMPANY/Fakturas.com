@@ -8,7 +8,7 @@ import { configured } from "@/lib/db/server";
 import { entryLocale, entryText, languageNames } from "@/lib/i18n/entry";
 import { BrandMark } from "@/lib/documents/brand";
 import { sendCode, verifyCode } from "./actions";
-import "../workspace/workspace.css";
+import "../_workspace/workspace.css";
 
 type Search = Promise<{ step?: string; error?: string; lang?: string }>;
 async function language(lang?: string) {

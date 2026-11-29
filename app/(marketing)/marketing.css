@@ -1068,3 +1068,7 @@
 }
 .mk:lang(ar) :is(h1, h2, .mk-kicker, .mk-eyebrow) { letter-spacing: normal; }
 .mk:lang(ar) h1 { line-height: 1.22; }
+.mk-tools-preview .mk-mat { height: auto; padding: 1.5rem .75rem; align-items: center; }
+.mk-tools-preview .mk-sheet { width: min(82%, 24rem); min-height: 310px; }
+.mk-free-tools { display: grid; gap: .4rem; margin-block: 1.5rem; }
+.mk-free-tools a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: .2em; }

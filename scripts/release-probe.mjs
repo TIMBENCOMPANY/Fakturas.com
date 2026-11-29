@@ -15,10 +15,8 @@ try {
   assert.equal(sitemap.status, 200, "Sitemap unavailable");
   assert.match(await sitemap.text(), /<loc>https:\/\/fakturas\.com\/ar\/pricing<\/loc>/, "Localized sitemap unavailable");
   for (const [route, response] of [["workspace",workspace], ["callback",callback]]) {
-    assert.ok([302,303,307,308].includes(response.status), route + " must redirect");
-    const destination = new URL(response.headers.get("location") ?? "", origin);
-    assert.equal(destination.origin, origin, route + " crossed an environment boundary");
-    assert.equal(destination.pathname, "/login", route + " must lead to sign-in");
+    assert.equal(response.status, 404, route + " must be unavailable");
+    assert.equal(response.headers.get("set-cookie"), null, route + " must not create a session");
     await response.body?.cancel();
   }
   console.log("Homepage, localized sitemap, workspace boundary and callback rejection passed.");

@@ -5,7 +5,7 @@ import { BrandMark } from "@/lib/documents/brand";
 import { WorkspaceNav } from "./workspace-nav";
 import { requireWorkspace } from "@/lib/db/server";
 import { navigation, workspaceLanguage } from "@/lib/i18n/navigation";
-import { signOut } from "../login/actions";
+import { signOut } from "../_login/actions";
 import "./workspace.css";
 
 export const metadata = {

@@ -59,16 +59,15 @@ test("sitemap contains only public routes and unknown templates return 404", asy
   expect((await request.get("/templates/unknown-template")).status()).toBe(404);
 });
 
-test("the free launch offers only free enrollment and links to localized terms", async ({ page }) => {
-  for (const [lang, status] of [["en","Coming soon"], ["fr","Bientôt disponible"], ["es","Próximamente"], ["ar","قريبًا"], ["de","Demnächst verfügbar"]] as const) {
+test("free pricing links directly to the four tools and localized terms", async ({ page }) => {
+  for (const lang of publicLanguages) {
     await page.goto(publicPath(lang,"/pricing"));
-    const cards = page.locator("main article");
-    await expect(cards).toHaveCount(4);
-    await expect(cards.first().getByRole("link")).toHaveAttribute("href", productPath(lang,"/login"));
-    for (const i of [1,2,3]) {
-      await expect(cards.nth(i).getByText(status, {exact:true})).toBeVisible();
-      await expect(cards.nth(i).locator("a,button,form")).toHaveCount(0);
+    const links = page.locator("main li a");
+    await expect(links).toHaveCount(4);
+    for (const href of [productPath(lang,"/generator"), publicPath(lang,"/templates"), publicPath(lang,"/tools/vat-calculator"), publicPath(lang,"/tools/invoice-discount-calculator")]) {
+      await expect(page.locator("main li").locator('a[href="' + href + '"]')).toBeVisible();
     }
+    await expect(page.locator("main form,main button")).toHaveCount(0);
     await page.locator("footer").locator('a[href="' + publicPath(lang,"/terms") + '"]').click();
     await expect(page.locator("main h2")).toHaveCount(3);
     await expect(page.locator("main a")).toHaveAttribute("href",publicPath(lang,"/privacy"));

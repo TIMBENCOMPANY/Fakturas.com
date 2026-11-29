@@ -3,7 +3,7 @@ import { emptyDraft, emptyItem } from "@/lib/documents/model";
 const context = vi.hoisted(() => ({ workspace: vi.fn() }));
 vi.mock("@/lib/db/server", () => ({ requireWorkspace: context.workspace }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-import { emailDocument } from "@/app/workspace/documents/actions";
+import { emailDocument } from "@/app/_workspace/documents/actions";
 const id = "f89ac6db-0e50-4ba2-b2d2-909ea1ed21a3";
 const doc = {
   ...emptyDraft(),

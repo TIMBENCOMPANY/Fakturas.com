@@ -17,7 +17,7 @@ export function ToolPage({ lang, path }: { lang: PublicLanguage; path: string })
   const info = toolPageInfo(lang,path);
   if (!info) throw Error("Unknown invoice tool");
   const slug = path.split("/")[2] ?? "";
-  const generator = <Link className="mk-secondary" href={productPath(lang,"/generator")}>{copy[lang].nav[6]}</Link>;
+  const generator = <Link className="mk-secondary" href={productPath(lang,"/generator")}>{copy[lang].nav[4]}</Link>;
   return <section className="mk-wrap mk-interior mk-tool-page">
     {isToolSlug(slug) && <Link className="mk-back" href={publicPath(lang,"/tools")}>{text.hub}</Link>}
     <h1>{info.title}</h1>

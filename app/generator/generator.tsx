@@ -6,8 +6,9 @@ import { BrandMark } from "@/lib/documents/brand";
 import { documentLanguage, documentText, languageNames } from "@/lib/documents/language";
 import { Editor } from "@/lib/documents/Editor";
 import type { Draft } from "@/lib/documents/model";
+import { publicPath } from "@/lib/i18n/public-site";
 
-export function Generator({ initial }: { initial: Draft }) {
+export function Generator({ initial, toolsLabel }: { initial: Draft; toolsLabel: string }) {
   const query = useSearchParams();
   const lang = documentLanguage(query.get("lang"));
   const dir = lang === "ar" ? "rtl" : "ltr";
@@ -26,7 +27,7 @@ export function Generator({ initial }: { initial: Draft }) {
     <main className="doc-shell doc-public" lang={lang} dir={dir}>
       <nav>
         <Link href={lang === "en" ? "/" : "/" + lang} className="doc-brand"><BrandMark /> FAKTURAS</Link>
-        <Link href={lang === "en" ? "/login" : "/login?lang=" + lang}>{t("Sign in")}</Link>
+        <Link href={publicPath(lang,"/tools")}>{toolsLabel}</Link>
       </nav>
       <h1>{t("Invoice generator")}</h1>
       <p>{t("Customize your invoice, check the preview and download a PDF.")}</p>

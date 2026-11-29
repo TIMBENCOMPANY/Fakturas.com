@@ -1,5 +1,5 @@
 import { workspaceText, recordLabel } from "@/lib/i18n/workspace";
-import { DeleteAccount } from "../../login/delete-account";
+import { DeleteAccount } from "../../_login/delete-account";
 import { requireWorkspace } from "@/lib/db/server";
 import { saveSettings, deleteWorkspace, switchWorkspace } from "../actions";
 import { CurrencyField, TaxField, Notice } from "../fields";

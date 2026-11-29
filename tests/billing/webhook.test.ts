@@ -8,13 +8,13 @@ import {
   processPaddleWebhook,
   sandboxSubscription,
 } from "@/lib/billing/paddle";
-import { POST as paddlePost } from "@/app/api/billing/paddle/route";
+import { POST as paddlePost } from "@/app/api/_billing/paddle/route";
 import {
   billingConfig,
   processWebhook,
   type BillingServices,
 } from "@/lib/billing/webhook";
-import { POST } from "@/app/api/billing/webhook/route";
+import { POST } from "@/app/api/_billing/webhook/route";
 
 const env = {
   STRIPE_BILLING_ENABLED: "true",

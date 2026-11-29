@@ -6,7 +6,7 @@ const { workspace, rpc, fetcher } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/db/server", () => ({ requireWorkspace: workspace }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-import { generateSuggestions } from "@/app/workspace/documents/new/ai-actions";
+import { generateSuggestions } from "@/app/_workspace/documents/new/ai-actions";
 const example = { description: "Editing", quantity: "2", price: "12.50" };
 function response(items: unknown) {
   return new Response(

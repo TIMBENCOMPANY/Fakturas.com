@@ -25,7 +25,7 @@ export const siteMetadata: Metadata = {
     template: "%s | FAKTURAS",
   },
   description:
-    "Create invoices and quotes, manage clients and track payments in one workspace.",
+    "Create an invoice, calculate VAT and discounts, and download a PDF using one of 12 templates.",
 };
 
 export default function DocumentShell({
