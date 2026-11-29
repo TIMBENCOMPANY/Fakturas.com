@@ -87,6 +87,8 @@ export function Editor({
       } else {
         const res = await fetch("/api/document-pdf", {
           method: "POST",
+          credentials: "omit",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(draft),
         });

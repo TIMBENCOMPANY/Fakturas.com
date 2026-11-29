@@ -30,10 +30,11 @@ const config: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+              "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'",
           },
         ],
       },
+      { source: "/api/document-pdf", headers: [{ key: "Cache-Control", value: "no-store" }] },
       ...protectedPaths.map((source) => ({
         source,
         headers: [
