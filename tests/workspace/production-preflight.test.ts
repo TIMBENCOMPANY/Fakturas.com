@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 
 function check(env: Record<string, string>, approvedProject: string) {
-  return spawnSync(process.execPath, ["scripts/production-preflight.mjs", approvedProject], { env, encoding: "utf8" });
+  return spawnSync(process.execPath, ["scripts/production-preflight.mjs", approvedProject], {
+    env: { NODE_ENV: "test", ...env },
+    encoding: "utf8",
+  });
 }
 
 const ref = "abcdefghijklmnopqrst";
