@@ -8,7 +8,7 @@ export function checkRedirects(config, origin) {
     throw new Error("The Auth Site URL and sole allowed callback must match the approved origin.");
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const preview = process.argv[2] === "--preview";
   const beta = "kpakzksduzbqkykhcwyu";
   const project = preview ? beta : process.env.FAKTURAS_PRODUCTION_PROJECT_REF;
