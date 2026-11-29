@@ -3,6 +3,17 @@ import { authenticationOrigin } from "@/lib/db/origin";
 
 afterEach(() => vi.unstubAllEnvs());
 
+it("refuses cross-environment authentication origins", () => {
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("AUTH_SITE_ORIGIN", "https://preview.example.com");
+  expect(() => authenticationOrigin()).toThrow("canonical origin");
+  vi.stubEnv("AUTH_SITE_ORIGIN", "https://fakturas.com");
+  expect(authenticationOrigin()).toBe("https://fakturas.com");
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("VERCEL_BRANCH_URL", "beta.example.com");
+  expect(() => authenticationOrigin()).toThrow("branch origin");
+});
+
 it("uses the stable branch alias for preview email callbacks", () => {
   vi.stubEnv("AUTH_SITE_ORIGIN", "");
   vi.stubEnv("VERCEL_ENV", "preview");

@@ -1,4 +1,9 @@
 export function authenticationOrigin() {
+  if (process.env.VERCEL_ENV === "production" && process.env.AUTH_SITE_ORIGIN !== "https://fakturas.com")
+    throw new Error("Production authentication requires the canonical origin.");
+  if (process.env.VERCEL_ENV === "preview" && process.env.AUTH_SITE_ORIGIN &&
+      process.env.AUTH_SITE_ORIGIN !== "https://" + process.env.VERCEL_BRANCH_URL)
+    throw new Error("Preview authentication requires the branch origin.");
   const vercelHost =
     process.env.VERCEL_ENV === "preview"
       ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL
