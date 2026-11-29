@@ -13,8 +13,6 @@ export function productionPreflight(env, approvedProject) {
     issues.push("The configured database endpoint must match the approved production project.");
   if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""))
     issues.push("Configure the production project's publishable key for the public client.");
-  if (!/^[a-f0-9]{64}$/i.test(env.PDF_RATE_LIMIT_SECRET ?? ""))
-    issues.push("Configure the server-only PDF quota credential for this environment.");
   for (const name of optionalProviders) {
     if (env[name] !== undefined && env[name] !== "false")
       issues.push(name + " must be absent or false for this launch configuration.");

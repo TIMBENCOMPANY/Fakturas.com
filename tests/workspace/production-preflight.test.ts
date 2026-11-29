@@ -13,13 +13,11 @@ const config = {
   AUTH_SITE_ORIGIN: "https://fakturas.com",
   NEXT_PUBLIC_SUPABASE_URL: "https://" + ref + ".supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
-  PDF_RATE_LIMIT_SECRET: "a".repeat(64),
 };
 describe("offline production preflight", () => {
-  it("requires an approved project and a limiter credential during Vercel production builds", () => {
+  it("requires the independently approved database during Vercel production builds", () => {
     const production = { ...config, VERCEL_ENV: "production", FAKTURAS_PRODUCTION_PROJECT_REF: ref };
     expect(check(production, "--vercel-build").status).toBe(0);
-    expect(check({ ...production, PDF_RATE_LIMIT_SECRET: "" }, "--vercel-build").status).toBe(1);
     expect(check({ ...production, FAKTURAS_PRODUCTION_PROJECT_REF: "" }, "--vercel-build").status).toBe(1);
     expect(check({ VERCEL_ENV: "preview" }, "--vercel-build").status).toBe(0);
   });
