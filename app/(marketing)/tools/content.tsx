@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { toolLabels, isToolSlug, toolSlugs } from "@/lib/i18n/invoice-tools";
 import { productPath, publicPath, type PublicLanguage } from "@/lib/i18n/public-site";
-import { Calculator } from "./calculator";
+import { Calculator } from "./calculator-loader";
 import { copy } from "../copy";
 
 export function toolPageInfo(lang: PublicLanguage, path: string) {
