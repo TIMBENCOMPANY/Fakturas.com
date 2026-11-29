@@ -19,7 +19,7 @@ for (const width of [360, 768, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/pricing", "/privacy", "/templates", "/templates/ledger"]) {
+    for (const path of ["/", "/pricing", "/privacy", "/terms", "/templates", "/templates/ledger"]) {
       await page.goto(path);
       await expect(page.locator("main h1")).toBeVisible();
       expect(
@@ -57,6 +57,22 @@ test("sitemap contains only public routes and unknown templates return 404", asy
   ]);
   expect(urls.sort()).toEqual(expected.sort());
   expect((await request.get("/templates/unknown-template")).status()).toBe(404);
+});
+
+test("the free launch offers only free enrollment and links to localized terms", async ({ page }) => {
+  for (const [lang, status] of [["en","Coming soon"], ["fr","Bientôt disponible"], ["es","Próximamente"], ["ar","قريبًا"], ["de","Demnächst verfügbar"]] as const) {
+    await page.goto(publicPath(lang,"/pricing"));
+    const cards = page.locator("main article");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.first().getByRole("link")).toHaveAttribute("href", productPath(lang,"/login"));
+    for (const i of [1,2,3]) {
+      await expect(cards.nth(i).getByText(status, {exact:true})).toBeVisible();
+      await expect(cards.nth(i).locator("a,button,form")).toHaveCount(0);
+    }
+    await page.locator("footer").locator('a[href="' + publicPath(lang,"/terms") + '"]').click();
+    await expect(page.locator("main h2")).toHaveCount(3);
+    await expect(page.locator("main a")).toHaveAttribute("href",publicPath(lang,"/privacy"));
+  }
 });
 
 test("locales preserve the current template and expose canonical alternates", async ({page}) => {

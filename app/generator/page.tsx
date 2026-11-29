@@ -3,6 +3,7 @@ import { documentLanguage, documentText, languageNames } from "@/lib/documents/l
 import { emptyDraft } from "@/lib/documents/model";
 import { templateFor } from "@/lib/documents/templates";
 import { Generator } from "./generator";
+import { productPath } from "@/lib/i18n/public-site";
 import "@/lib/documents/document.css";
 
 type Props = { searchParams: Promise<{ template?: string; lang?: string }> };
@@ -25,5 +26,14 @@ export default async function GeneratorPage({ searchParams }: Props) {
   const query = await searchParams;
   const language = documentLanguage(query.lang);
   const template = templateFor(query.template ?? "signature");
-  return <Generator key={template.id} initial={{ ...emptyDraft(), language, template: template.id, accent: template.accent }} />;
+  const url = "https://fakturas.com" + productPath(language, "/generator");
+  const schema = {
+    "@context": "https://schema.org", "@type": "WebApplication", url, inLanguage: language,
+    name: documentText(language)("Invoice generator"), isAccessibleForFree: true,
+    applicationCategory: "BusinessApplication", operatingSystem: "Web",
+  };
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, "\\u003c")}} />
+    <Generator key={template.id} initial={{ ...emptyDraft(), language, template: template.id, accent: template.accent }} />
+  </>;
 }

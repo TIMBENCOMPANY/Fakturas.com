@@ -12,6 +12,7 @@ import { GlobeHemisphereWest } from "@phosphor-icons/react/dist/ssr/GlobeHemisph
 import { TrendUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
 import { languages, publicLanguages, publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
 import { copy } from "./copy";
+import { launchTerms } from "@/lib/i18n/launch-terms";
 import { ToolPage, toolPageInfo } from "./tools/content";
 import { toolLabels } from "@/lib/i18n/invoice-tools";
 import ProductPreview from "./product-preview";
@@ -26,7 +27,9 @@ export function siteMetadata({lang,path}: Props): Metadata {
   const c = copy[lang];
   const index = templates.findIndex(t => path === "/templates/" + t.id);
   const home = path === "/";
-  const tool = toolPageInfo(lang,path);
+  const tool = path === "/terms"
+    ? {title: launchTerms[lang].title, description: launchTerms[lang].sections[0][1]}
+    : toolPageInfo(lang,path);
   const title = tool?.title ?? (home ? "FAKTURAS | " + c.hero.slice(0,2).join(" ") : index >= 0 ? c.library[7] + " · " + templates[index].name : path === "/templates" ? c.library[3] : path === "/pricing" ? c.plans[0] : c.privacy);
   const description = tool?.description ?? (home ? c.hero[2] : index >= 0 ? c.details[index] : path === "/templates" ? c.library[4] : path === "/pricing" ? c.plans[1] : c.policy[0][1]);
   return {title: home ? {absolute: title} : title, description, alternates: publicAlternates(lang,path), openGraph:{type:"website",siteName:"FAKTURAS",title,description,url:origin + publicPath(lang,path),locale:lang}, icons:{icon:"/brand/fakturas-mark.png"}};
@@ -52,6 +55,7 @@ function Shell({lang,path,children}: Props & {children: ReactNode}) {
         <Link prefetch={false} href={productPath(lang,"/generator")}>{c.nav[6]}</Link>
         <Link prefetch={false} href={publicPath(lang,"/tools")}>{toolLabels[lang].hub}</Link>
         <Link prefetch={false} href={publicPath(lang,"/privacy")}>{c.nav[5]}</Link>
+        <Link prefetch={false} href={publicPath(lang,"/terms")}>{launchTerms[lang].title}</Link>
         <Link prefetch={false} href={publicPath(lang,"/templates")}>{c.nav[1]}</Link>
         <Link prefetch={false} href={publicPath(lang,"/pricing")}>{c.nav[2]}</Link>
       </nav>
@@ -85,6 +89,11 @@ export function PublicPage({lang,path}: Props) {
   else if (toolPageInfo(lang,path)) content = <ToolPage lang={lang} path={path}/>;
   else if (path === "/pricing") content = <section className="mk-wrap mk-interior"><h1>{c.plans[0]}</h1><p>{c.plans[1]}</p><div className="mk-plans">{plans.map(({name,limit},i)=><article className="mk-plan" key={name}><h2>{name}</h2><p>{c.audience[i]}</p><strong>{i === 0 ? new Intl.NumberFormat(lang,{style:"currency",currency:"USD",maximumFractionDigits:0,minimumFractionDigits:0}).format(0) : c.plans[2]}</strong><ul><li>{new Intl.NumberFormat(lang).format(limit)} {c.plans[3]}</li><li>{c.features[0][0]}</li><li>{c.features[1][0]}</li><li>{c.plans[4]}</li></ul>{i === 0 ? <Link prefetch={false} className="mk-btn" href={productPath(lang,"/login")}>{c.nav[4]} <ArrowRight size={16}/></Link> : <p>{c.plans[5]}</p>}</article>)}</div></section>;
   else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</article>;
+  else if (path === "/terms") content = <article className="mk-wrap mk-interior mk-policy">
+    <h1>{launchTerms[lang].title}</h1>
+    {launchTerms[lang].sections.map(([title,body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+    <Link href={publicPath(lang,"/privacy")}>{c.privacy}</Link>
+  </article>;
   else if (path === "/templates") content = <section className="mk-wrap mk-interior"><h1>{c.library[3]}</h1><p>{c.library[4]}</p><div className="mk-cards">{templates.map(t=><TemplateCard key={t.id} lang={lang} template={t}/>)}</div></section>;
   else {
     const index = templates.findIndex(t=>path === "/templates/"+t.id);
@@ -94,5 +103,9 @@ export function PublicPage({lang,path}: Props) {
       <Link prefetch={false} className="mk-back" href={publicPath(lang,"/templates")}><ArrowLeft/>{c.library[5]}</Link><div className="mk-detail"><div><div className="mk-kicker"><i/>{c.library[7]}</div><h1>{t.name}<em>.</em></h1><p>{c.details[index]}</p><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator?template="+t.id)}>{c.library[6]} <ArrowRight size={17}/></Link></div><Sheet lang={lang} template={t}/></div>
     </section>;
   }
-  return <Shell lang={lang} path={path}>{content}</Shell>;
+  const url = origin + publicPath(lang,path);
+  return <Shell lang={lang} path={path}>
+    <JsonLd value={{"@context":"https://schema.org","@type":"WebPage","@id":url+"#webpage",url,inLanguage:lang}}/>
+    {content}
+  </Shell>;
 }

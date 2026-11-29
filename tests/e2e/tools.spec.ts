@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { publicLanguages, productPath, publicPath } from "../../lib/i18n/public-site";
 
 test("free invoice tools calculate with localized inputs and expose validation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -44,6 +45,7 @@ test("every published URL serves its localized content and SEO metadata", async 
         canonical:doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
         alternates:Array.from(doc.querySelectorAll("link[hreflang]")).map(link=>[link.getAttribute("hreflang"),link.getAttribute("href")]),
         description:doc.querySelector('meta[name="description"]')?.getAttribute("content"),
+        schema:Array.from(doc.querySelectorAll('script[type="application/ld+json"]'), script => JSON.parse(script.textContent!)),
       };
     }, await rendered.text());
     expect(content.locale,path).toBe(lang);
@@ -53,7 +55,17 @@ test("every published URL serves its localized content and SEO metadata", async 
     expect(content.canonical,path).toBeTruthy();
     expect(new URL(content.canonical!).href,path).toBe(url.href);
     expect(content.alternates.map(([code])=>code).sort(),path).toEqual(["ar","de","en","es","fr","x-default"]);
-    expect(content.alternates.map(([code,href])=>[code,new URL(href!).href]),path).toContainEqual([lang,url.href]);
+    const normalizedAlternates = Object.fromEntries(content.alternates.map(([code,href]) => [code,new URL(href!).href]));
+    const basePath = url.pathname.replace(/^\/(ar|de|es|fr)(?=\/|$)/,"") || "/";
+    for (const code of publicLanguages) {
+      const alternate = basePath === "/generator" ? productPath(code, basePath) : publicPath(code, basePath);
+      expect(normalizedAlternates[code],path).toBe(new URL(alternate,"https://fakturas.com").href);
+    }
+    expect(normalizedAlternates["x-default"],path).toBe(normalizedAlternates.en);
+    expect(content.schema,path).toEqual(expect.arrayContaining([expect.objectContaining({
+      "@context":"https://schema.org", "@type":basePath === "/generator" ? "WebApplication" : "WebPage",
+      inLanguage:lang, url:url.href,
+    })]));
     await rendered.dispose();
   }
 });

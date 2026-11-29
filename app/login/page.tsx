@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { launchTerms } from "@/lib/i18n/launch-terms";
+import { publicPath } from "@/lib/i18n/public-site";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { authenticationOrigin } from "@/lib/db/origin";
@@ -53,6 +55,8 @@ export default async function Login({ searchParams }: { searchParams: Search }) 
           </>
         )}
         <Link href={home}>{t("home")}</Link>
+        <p><Link href={publicPath(locale,"/terms")}>{launchTerms[locale].title}</Link>
+          {" · "}<Link href={publicPath(locale,"/privacy")}>{launchTerms[locale].privacy}</Link></p>
         <nav className="entry-languages" aria-label={t("language")}>
           {Object.entries(languageNames).map(([code, name]) => (
             <a key={code} href={"/login?lang=" + code + (verify ? "&step=verify" : "")}
