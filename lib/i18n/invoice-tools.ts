@@ -1,6 +1,7 @@
+import { moreTools } from "./additional-tools";
 export const toolLabels = {
   en: {
-    hub: "Free invoice tools", intro: "Estimate a line total, check VAT or calculate a discount before preparing your invoice.",
+    hub: "Free invoice tools", intro: "Create client documents, calculate tax and discounts, or check the margin on a sale.",
     vat: "VAT calculator", vatIntro: "Add VAT to a net amount and see the tax and total in your invoice currency.",
     discount: "Invoice discount calculator", discountIntro: "Work out a line discount and the VAT due on the reduced price.",
     amount: "Unit price before tax", quantity: "Quantity", currency: "Currency", rate: "VAT rate (%)", deduction: "Discount (%)",
@@ -11,7 +12,7 @@ export const toolLabels = {
     rounding: "The calculator rounds the line subtotal, discount and tax separately to the smallest unit of the selected currency. Enter the rate that applies to your invoice.",
   },
   fr: {
-    hub: "Outils de facturation gratuits", intro: "Estimez le montant d’une ligne, la TVA ou une remise avant de préparer votre facture.",
+    hub: "Outils de facturation gratuits", intro: "Créez vos documents clients, calculez les taxes et les remises ou vérifiez votre marge.",
     vat: "Calculateur de TVA", vatIntro: "Ajoutez la TVA à un montant hors taxe et obtenez le montant TTC dans la devise de votre facture.",
     discount: "Calculateur de remise", discountIntro: "Calculez la remise sur une ligne et la TVA sur le prix réduit.",
     amount: "Prix unitaire hors taxe", quantity: "Quantité", currency: "Devise", rate: "Taux de TVA (%)", deduction: "Remise (%)",
@@ -22,7 +23,7 @@ export const toolLabels = {
     rounding: "Le sous-total, la remise et la taxe sont arrondis séparément à la plus petite unité de la devise choisie. Saisissez le taux applicable à votre facture.",
   },
   es: {
-    hub: "Herramientas de facturación gratuitas", intro: "Calcula el total de una partida, el IVA o un descuento antes de preparar tu factura.",
+    hub: "Herramientas de facturación gratuitas", intro: "Crea documentos para clientes, calcula impuestos y descuentos o comprueba el margen de una venta.",
     vat: "Calculadora de IVA", vatIntro: "Añade el IVA a un importe neto y consulta el impuesto y el total en la moneda de tu factura.",
     discount: "Calculadora de descuentos", discountIntro: "Calcula el descuento de una partida y el IVA sobre el precio reducido.",
     amount: "Precio unitario sin impuestos", quantity: "Cantidad", currency: "Moneda", rate: "Tipo de IVA (%)", deduction: "Descuento (%)",
@@ -33,7 +34,7 @@ export const toolLabels = {
     rounding: "El subtotal, el descuento y el impuesto se redondean por separado a la unidad mínima de la moneda elegida. Introduce el tipo aplicable a tu factura.",
   },
   de: {
-    hub: "Kostenlose Rechnungstools", intro: "Prüfe Positionsbeträge, Umsatzsteuer und Rabatte vor der Rechnungsstellung.",
+    hub: "Kostenlose Rechnungstools", intro: "Erstelle Kundendokumente, berechne Steuern und Rabatte oder prüfe deine Gewinnmarge.",
     vat: "Umsatzsteuerrechner", vatIntro: "Berechne aus dem Nettopreis die Umsatzsteuer und den Bruttobetrag in deiner Rechnungswährung.",
     discount: "Rabattrechner für Rechnungen", discountIntro: "Berechne den Positionsrabatt und die Umsatzsteuer auf den reduzierten Preis.",
     amount: "Nettopreis pro Einheit", quantity: "Menge", currency: "Währung", rate: "Steuersatz (%)", deduction: "Rabatt (%)",
@@ -44,7 +45,7 @@ export const toolLabels = {
     rounding: "Zwischensumme, Rabatt und Steuer werden einzeln auf die kleinste Einheit der gewählten Währung gerundet. Gib den für deine Rechnung geltenden Steuersatz ein.",
   },
   ar: {
-    hub: "أدوات مجانية للفواتير", intro: "احسب قيمة البند أو الضريبة أو الخصم قبل إعداد فاتورتك.",
+    hub: "أدوات مجانية للفواتير", intro: "أنشئ مستندات العملاء واحسب الضرائب والخصومات أو تحقّق من هامش الربح.",
     vat: "حاسبة ضريبة القيمة المضافة", vatIntro: "أضف الضريبة إلى المبلغ الصافي واعرض قيمة الضريبة والإجمالي بعملة الفاتورة.",
     discount: "حاسبة خصم الفاتورة", discountIntro: "احسب الخصم على البند والضريبة المستحقة على السعر بعد الخصم.",
     amount: "سعر الوحدة قبل الضريبة", quantity: "الكمية", currency: "العملة", rate: "نسبة الضريبة (%)", deduction: "الخصم (%)",
@@ -58,8 +59,8 @@ export const toolLabels = {
 
 export type ToolLabels = { [Key in keyof typeof toolLabels.en]: string };
 
-export const toolSlugs = ["vat-calculator", "invoice-discount-calculator"] as const;
-export type ToolSlug = (typeof toolSlugs)[number];
-export function isToolSlug(slug: string): slug is ToolSlug {
+export type ToolSlug = "vat-calculator" | "invoice-discount-calculator";
+export const toolSlugs = ["vat-calculator", "invoice-discount-calculator", ...moreTools];
+export function isToolSlug(slug: string): boolean {
   return toolSlugs.some(value => value === slug);
 }

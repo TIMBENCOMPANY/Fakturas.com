@@ -1,6 +1,32 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { publicLanguages, productPath, publicPath } from "../../lib/i18n/public-site";
+import { documentTools } from "../../lib/i18n/additional-tools";
+
+test("document tools open the correct localized editor and calculators respond to edits", async ({page})=>{
+  for (const [slug,kind] of Object.entries(documentTools)) {
+    await page.goto("/fr/tools/"+slug);
+    await page.locator('main a[href^="/generator?doc="]').click();
+    await expect(page.getByLabel("Type de document")).toHaveValue(kind);
+    await expect(page.locator("html")).toHaveAttribute("lang","fr");
+  }
+  await page.goto("/tools/profit-margin-calculator");
+  await page.getByLabel("Cost",{exact:true}).fill("70");
+  await expect(page.locator(".mk-tool-result")).toContainText("30");
+  await page.goto("/tools/sales-tax-calculator");
+  await page.getByLabel("Sales tax rate (%)").fill("8.25");
+  await expect(page.locator(".mk-tool-result")).toContainText("108.25");
+});
+
+test("new calculators and landing pages fit a narrow RTL viewport", async ({page})=>{
+  await page.setViewportSize({width:320,height:768});
+  for(const slug of ["profit-margin-calculator","sales-tax-calculator","credit-note-generator"]){
+    await page.goto("/ar/tools/"+slug);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+    const check = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+    expect(check.violations.map(({id})=>id),slug).toEqual([]);
+  }
+});
 
 test("free invoice tools calculate with localized inputs and expose validation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });

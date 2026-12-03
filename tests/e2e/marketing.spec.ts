@@ -2,6 +2,23 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {publicLanguages, publicPath, publicPaths, productPath} from "../../lib/i18n/public-site";
 
+test("homepage samples switch print modes, and the FAQ matches its structured data", async ({page}) => {
+  await page.goto("/");
+  const display = page.locator(".product-workbench");
+  const paper = display.locator(".mk-sheet");
+  const paperColor = () => paper.evaluate(el=>getComputedStyle(el).backgroundColor);
+  const light = await paperColor();
+  await display.getByLabel("Dark", {exact:true}).check();
+  expect(await paperColor()).not.toBe(light);
+  await display.getByLabel("Eco Print", {exact:true}).check();
+  expect(await paperColor()).toBe("rgb(255, 255, 255)");
+  await expect(page.locator(".guide-inner li")).toHaveCount(3);
+  const schema = (await page.locator('script[type="application/ld+json"]').allTextContents())
+    .map(json=>JSON.parse(json)).find(entity=>entity["@type"] === "FAQPage");
+  const answers = await page.locator(".mk-questions details p").allTextContents();
+  expect(schema.mainEntity.map((item:{acceptedAnswer:{text:string}})=>item.acceptedAnswer.text)).toEqual(answers);
+});
+
 test("a visitor can find a template and open it in the invoice builder", async ({
   page,
 }) => {

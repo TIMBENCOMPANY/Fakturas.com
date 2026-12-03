@@ -1,0 +1,39 @@
+.doc-toolbar {display:flex;flex-wrap:wrap;gap:.45rem;}
+.doc-form .doc-toolbar button {min-height:40px;padding:.4rem .7rem;font-size:.82rem;}
+.doc-toolbar button:disabled {cursor:default;}
+.doc-options {border:1px solid #474749;border-radius:.7rem;padding:0 1rem;background:#19191b;}
+.doc-options summary {cursor:pointer;padding-block:.9rem;color:#f5d49a;font-weight:600;}
+.doc-options[open] {padding-block-end:1rem;}
+.doc-options p,.doc-options [role=status] {font-size:.87rem;line-height:1.5;color:#d1cfca;}
+.doc-options p {margin:0 0 .8rem;}
+.doc-options [role=status]:not(:empty) {display:block;margin-block-start:.6rem;}
+.doc-form .doc-options fieldset {margin:0;padding:0;border:0;}
+.doc-options input[type=file] {white-space:normal;}
+.doc-preview {min-width:0;}
+.doc-zoom {display:flex;align-items:center;gap:.6rem;justify-content:flex-end;color:#ddd;font-size:.82rem;margin-block:0 .75rem;}
+.doc-zoom select {min-height:36px;border:1px solid #626166;background:#151515;color:white;border-radius:5px;padding-inline:.45rem;}
+.doc-zoom-window {overflow:auto;max-width:100%;}
+.doc-zoom-window > div {margin-inline:auto;}
+
+@page fakturas-a4 {size:A4 portrait;margin:12mm;}
+@page fakturas-letter {size:letter portrait;margin:.48in;}
+@media print {
+  body:has(.doc-public .invoice-paper) {page:fakturas-a4;margin:0;background:white;}
+  body:has(.doc-public .invoice-paper[data-paper="Letter"]) {page:fakturas-letter;}
+  .doc-public > :not(.doc-grid),.doc-public .doc-form,
+  .doc-public .doc-preview > :not(.doc-zoom-window) {display:none!important;}
+  .doc-public.doc-shell,.doc-public .doc-grid,.doc-public .doc-preview,
+  .doc-public .doc-zoom-window {
+    display:block;position:static;width:100%;max-width:none;min-height:0;height:auto;
+    margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible;
+  }
+  .doc-public .doc-zoom-window > div,.doc-public .doc-zoom-window > div > div {
+    width:100%!important;zoom:1!important;margin:0;
+  }
+  .doc-public .invoice-paper[data-paper] {
+    display:block;min-height:0;aspect-ratio:auto;overflow:visible;border-radius:0;
+    padding:5mm;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .doc-public .invoice-paper thead {display:table-header-group;}
+  .doc-public .invoice-paper tr,.doc-public .invoice-paper .paper-imprint {break-inside:avoid;}
+}

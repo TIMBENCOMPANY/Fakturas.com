@@ -5,7 +5,7 @@ import "./globals.css";
 const heading = localFont({
   src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   variable: "--manrope",
-  preload: false,
+  preload: true,
   weight: "200 800",
   display: "optional",
 });
@@ -31,6 +31,9 @@ const arabic = localFont({
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL("https://fakturas.com"),
+  verification: process.env.FAKTURAS_GSC_VERIFICATION
+    ? {google: process.env.FAKTURAS_GSC_VERIFICATION}
+    : undefined,
   title: {
     default: "FAKTURAS — Invoicing, reimagined.",
     template: "%s | FAKTURAS",

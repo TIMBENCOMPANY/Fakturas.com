@@ -12,6 +12,10 @@ import { templateFor, templates } from "./templates";
 import { documentDecimal, documentLanguage, documentText, languageNames, type DocumentLanguage } from "./language";
 import { Preview } from "./Preview";
 import { AiPanel, type Suggest } from "./ai-panel";
+import { Appearance, DeviceDraft } from "./editor-tools";
+import { editorLabels } from "./editor-labels";
+import { documentTitle, displaysDueDate } from "./document-style";
+import "./editor-tools.css";
 type Client = {
   id: string;
   name: string;
@@ -26,6 +30,7 @@ type Product = {
   tax_bps: number;
 };
 type Props = {
+  showPageHeading?: boolean;
   initial: Draft;
   language?: DocumentLanguage;
   clients?: Client[];
@@ -45,11 +50,31 @@ export function Editor({
   save,
   suggest,
   saveDraft,
+  showPageHeading = false,
 }: Props) {
-  const [draft, set] = useState(initial),
+  const [history, setHistory] = useState({past:[] as Draft[],current:initial,future:[] as Draft[]}),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [requestId, setRequestId] = useState("");
+  const [processingLogo,setProcessingLogo] = useState(false);
+  const [zoom,setZoom] = useState(100);
+  const draft=history.current;
+  const publicEditor=!save && !saveDraft;
+  const l=editorLabels(language);
+  function set(update:(d:Draft)=>Draft) {
+    setHistory(h => ({past:[...h.past.slice(-49), h.current], current:update(h.current), future:[]}));
+    setError("");
+    setRequestId("");
+  }
+  function step(back:boolean) {
+    setHistory(h => {
+      if(back && h.past.length) return {past:h.past.slice(0,-1), current:h.past[h.past.length-1], future:[h.current,...h.future]};
+      if(!back && h.future.length) return {past:[...h.past,h.current], current:h.future[0], future:h.future.slice(1)};
+      return h;
+    });
+    setError("");
+    setRequestId("");
+  }
   const t = documentText(language);
   const router = useRouter();
   const replaceEmptyLine =
@@ -72,7 +97,7 @@ export function Editor({
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || processingLogo) return;
     setBusy(true);
     setError("");
     try {
@@ -96,7 +121,7 @@ export function Editor({
         const url = URL.createObjectURL(await res.blob());
         const a = document.createElement("a");
         a.href = url;
-        a.download = draft.kind + "-draft.pdf";
+        a.download = (draft.documentType || draft.kind) + "-draft.pdf";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
@@ -137,20 +162,36 @@ export function Editor({
     </label>
   );
   return (
+    <>
+    {showPageHeading && <>
+      <h1>{draft.documentType || draft.kind === "quote" ? documentTitle(draft,language) : t("Invoice generator")}</h1>
+      <p>{({en:"Customize your document, review the totals and download a PDF.",fr:"Personnalisez votre document, vérifiez les totaux et téléchargez le PDF.",es:"Personaliza el documento, revisa los totales y descarga el PDF.",de:"Passe das Dokument an, prüfe die Summen und lade das PDF herunter.",ar:"خصّص مستندك وراجع الإجماليات ثم نزّل ملف PDF."})[language]}</p>
+    </>}
     <div className="doc-grid" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <form className="doc-form" id="document-fields" onSubmit={submit}>
         <a href="#document-preview" className="doc-mobile-jump">{t("View live preview ↓")}</a>
+        <div className="doc-toolbar">
+          <button type="button" disabled={busy || !history.past.length} onClick={()=>step(true)}>{l("undo")}</button>
+          <button type="button" disabled={busy || !history.future.length} onClick={()=>step(false)}>{l("redo")}</button>
+        </div>
         <fieldset disabled={busy}>
           <legend>{t("Document settings")}</legend>
           <div className="doc-fields">
             <label>
               {t("Document type")}
               <select
-                value={draft.kind}
-                onChange={(e) => field("kind", e.target.value as Draft["kind"])}
+                value={draft.documentType || draft.kind}
+                onChange={(e) => {
+                  const choice=e.target.value;
+                  set(d => ({...d, kind:choice === "quote" ? "quote":"invoice",
+                    due:choice === "receipt" || choice === "credit-note" ? d.date : d.due,
+                    documentType:choice === "quote" || choice === "invoice" ? undefined : choice as Draft["documentType"]}));
+                }}
               >
                 <option value="invoice">{t("Invoice")}</option>
                 <option value="quote">{t("Quote")}</option>
+                {publicEditor && (["receipt","proforma","credit-note"] as const).map(type=>
+                  <option key={type} value={type}>{documentTitle({...draft,documentType:type},language)}</option>)}
               </select>
             </label>
             <label>
@@ -172,10 +213,13 @@ export function Editor({
                 required
                 type="date"
                 value={draft.date}
-                onChange={(e) => field("date", e.target.value)}
+                onChange={(e) => {
+                  const date=e.target.value;
+                  set(d=>({...d,date,due:displaysDueDate(d) ? d.due : date}));
+                }}
               />
             </label>
-            <label>
+            {displaysDueDate(draft) && <label>
               {t(draft.kind === "quote" ? "Valid until" : "Due date")}
               <input
                 required
@@ -184,7 +228,7 @@ export function Editor({
                 value={draft.due}
                 onChange={(e) => field("due", e.target.value)}
               />
-            </label>
+            </label>}
             <label>
               {t("Template")}
               <select
@@ -272,6 +316,7 @@ export function Editor({
             }
           />
         )}
+        {publicEditor && <Appearance lang={language} draft={draft} busy={busy || processingLogo} field={field} pending={setProcessingLogo}/>}
         <fieldset disabled={busy}>
           <legend>{t("Line items")}</legend>
           {draft.items.map((line, n) => (
@@ -300,6 +345,15 @@ export function Editor({
                   ),
                 )}
               </div>
+              <div className="doc-toolbar">
+                <button type="button" disabled={draft.items.length >= 100} onClick={()=>{
+                  const items=[...draft.items];items.splice(n+1,0,{...line});field("items",items);
+                }}>{l("duplicate")} {n+1}</button>
+                {([-1,1] as const).map(distance=><button type="button" key={distance}
+                  disabled={n+distance<0 || n+distance>=draft.items.length}
+                  onClick={()=>{
+                    const items=[...draft.items];[items[n],items[n+distance]]=[items[n+distance],items[n]];field("items",items);
+                  }}>{l(distance<0?"up":"down")} {n+1}</button>)}
               {draft.items.length > 1 && (
                 <button
                   type="button"
@@ -313,6 +367,7 @@ export function Editor({
                   {t("Remove item")} {n + 1}
                 </button>
               )}
+              </div>
             </div>
           ))}
           <button
@@ -372,15 +427,19 @@ export function Editor({
             setError(language === "en" && err instanceof Error ? err.message : t("Could not save the draft."));
           } finally { setBusy(false); }
         }}>{t("Save draft")}</button>}
-        <button type="submit" className="doc-primary" disabled={busy}>
+        <button type="submit" className="doc-primary" disabled={busy || processingLogo}>
           {t(busy ? "Preparing…" : save ? draft.kind === "quote" ? "Issue quote" : "Issue invoice" : "Download PDF")}
         </button>
+        {publicEditor && <DeviceDraft draft={draft} lang={language} busy={busy || processingLogo} restore={d=>set(()=>d)}/>}
       </form>
       <aside className="doc-preview" id="document-preview">
         <div className="doc-preview-bar"><h2>{t("Live preview")}</h2><span>{templateFor(draft.template).name}</span></div>
-        <Preview draft={draft} />
+        <label className="doc-zoom">{l("zoom")} <select value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
+          {[75,100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}</select></label>
+        <div className="doc-zoom-window"><div style={{width:zoom+"%"}}><div style={{zoom:zoom/100}}><Preview draft={draft} /></div></div></div>
         <a href="#document-fields" className="doc-mobile-jump">{t("Back to editor ↑")}</a>
       </aside>
     </div>
+    </>
   );
 }

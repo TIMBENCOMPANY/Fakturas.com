@@ -45,9 +45,7 @@ export function Generator({ initial, toolsLabel }: { initial: Draft; toolsLabel:
           <nav aria-label={t("Language")}><Link href={toolsUrl}>{toolsLabel}</Link>{languageLinks}</nav>
         </details>
       </header>
-      <h1>{t("Invoice generator")}</h1>
-      <p>{t("Customize your invoice, check the preview and download a PDF.")}</p>
-      <Editor language={lang} initial={initial} />
+      <Editor language={lang} initial={initial} showPageHeading />
     </main>
   );
 }

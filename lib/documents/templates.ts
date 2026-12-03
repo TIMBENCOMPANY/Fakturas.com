@@ -2,6 +2,14 @@ export type Layout = "band" | "rule" | "sidebar" | "masthead";
 // Print-space coordinates measured from the top starting edge of an A4 sheet.
 // The same marks decorate gallery samples, browser previews and exported pages.
 type Rule = readonly [x: number, y: number, width: number, height: number];
+// Heading point size, item leading and space after each item. Layout and
+// stationery rules remain independently customizable through the accent.
+const typography: Record<string, readonly [number, number, number]> = {
+  signature:[27,15,9], atelier:[24,16,10], ledger:[22,13,6],
+  studio:[31,15,8], editorial:[31,17,11], nordic:[23,16,11],
+  executive:[25,15,8], mono:[21,14,7], horizon:[25,14,6],
+  blueprint:[21,14,5], copper:[28,16,7], classic:[24,15,6],
+};
 const pageRules: Record<string, readonly Rule[]> = {
   signature: [[0,836,595,6]],
   atelier: [[20,0,2,842], [24,24,50,2]],
@@ -100,6 +108,9 @@ export const templates = [
   name,
   accent,
   rules: pageRules[id],
+  headingSize: typography[id][0],
+  itemLeading: typography[id][1],
+  itemGap: typography[id][2],
   tintedColumns: ["ledger","studio","executive","blueprint"].includes(id),
   tintedTotal: ["atelier","nordic","horizon","copper"].includes(id),
   layout: layout as Layout,

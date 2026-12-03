@@ -7,7 +7,7 @@ import { productPath } from "@/lib/i18n/public-site";
 import { toolLabels } from "@/lib/i18n/invoice-tools";
 import "@/lib/documents/document.css";
 
-type Props = { searchParams: Promise<{ template?: string; lang?: string }> };
+type Props = { searchParams: Promise<{ template?: string; lang?: string; doc?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const lang = documentLanguage((await searchParams).lang);
@@ -27,6 +27,8 @@ export default async function GeneratorPage({ searchParams }: Props) {
   const query = await searchParams;
   const language = documentLanguage(query.lang);
   const template = templateFor(query.template ?? "signature");
+  const kind = query.doc === "quote" ? "quote" : "invoice";
+  const documentType = query.doc === "receipt" || query.doc === "proforma" || query.doc === "credit-note" ? query.doc : undefined;
   const url = "https://fakturas.com" + productPath(language, "/generator");
   const schema = {
     "@context": "https://schema.org", "@type": "WebApplication", url, inLanguage: language,
@@ -35,6 +37,6 @@ export default async function GeneratorPage({ searchParams }: Props) {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g, "\\u003c")}} />
-    <Generator key={template.id} toolsLabel={toolLabels[language].hub} initial={{ ...emptyDraft(), language, template: template.id, accent: template.accent }} />
+    <Generator key={[template.id,kind,documentType].join("/")} toolsLabel={toolLabels[language].hub} initial={{ ...emptyDraft(), kind, documentType, language, template: template.id, accent: template.accent }} />
   </>;
 }

@@ -1,5 +1,16 @@
 # FAKTURAS delivery roadmap
 
+## V2 product review
+
+The V2 candidate starts from the reviewed public design commit `a992c77`. Local acceptance covers each new document type and calculator, browser-only draft storage, print modes, logo upload, QR encoding, multilingual URLs and the public route inventory. Review the revised draft-storage notice with the screenshots before approving a production build. Existing production PDF admission and the private SaaS routes retain their release gates.
+
+The six additions bring the sitemap to 135 public URLs. QR destinations were decoded from sampled Light, Dark and Eco Print PDFs, and a four-page Dark export retained its footer on every page. Chrome print checks covered A4, RTL Letter and 100 line items. Local draft storage requires an explicit save and an explicit restore; delete removes the browser copy. Paid tiers are marked Coming Soon. The production domain continues to serve the previously approved release until the owner approves promotion.
+
+### Google configuration
+
+- For the URL-prefix property `https://fakturas.com/`, set the dedicated HTML verification token in `FAKTURAS_GSC_VERIFICATION` for the approved production build. For a domain property, use Google's DNS verification. Once the owner has access, submit `https://fakturas.com/sitemap.xml` and inspect one URL per locale. [Search Console ownership verification](https://support.google.com/webmasters/answer/9008080)
+- GA4 collection is disabled. Run `node scripts/check-ga4-readiness.mjs` offline to check the five synthetic public-page events. With a dedicated FAKTURAS stream ID and a server-side Measurement Protocol secret, use `--validate-with-google` to send synthetic data to Google's debug endpoint. Debug validation checks the payload format. Live reporting requires a separately approved collection and consent configuration. Exclude free-text fields, QR destinations, logos, document totals, signatures and query strings. [Google event validation](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events)
+
 ## Public design review
 
 The design branch starts at the live public-tools release `0e2441f`. Review the local desktop and phone captures before promoting a new build. The original rollback deployment is `dpl_C6t6PGG1YaYyUKpRAmsxHwG2KsdC`; the live public-tools release is `dpl_BKR9fttNJYMM48UxfPyiLAVc24pX`.

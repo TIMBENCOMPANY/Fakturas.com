@@ -1,0 +1,26 @@
+.invoice-paper[data-mode] header {position:relative;padding-block:1em 1.2em;}
+.invoice-paper[data-mode] header h2 {font-size:clamp(1.3rem,4vw,var(--print-title));line-height:1.25;}
+.invoice-paper[data-mode] tbody td {padding-block:var(--print-cell-padding);}
+.invoice-paper[data-mode] header:has(.print-company-logo) {padding-inline-end:90px;}
+.invoice-paper .print-company-logo {position:absolute;inset-inline-end:10px;top:12px;object-fit:contain;}
+.invoice-paper[data-mode] .invoice-parties {margin-block:1.6rem 2rem;}
+.invoice-paper .print-addition {margin:0 0 1.1rem;break-inside:avoid;}
+.invoice-paper .print-addition small {margin-block-end:.25rem;}
+.invoice-paper .print-signature p {font-size:1.08em;font-style:italic;}
+.invoice-paper .print-qr {width:fit-content;max-width:100%;}
+.invoice-paper .print-qr svg {display:block;}
+.invoice-paper .print-qr figcaption {margin-block-start:.25rem;font-size:.8em;overflow-wrap:anywhere;}
+.invoice-paper[data-mode="dark"] {background:#17191c;color:#f2f2f2;}
+.invoice-paper[data-mode="dark"] :is(small,.paper-imprint) {color:#cccdd0;}
+.invoice-paper[data-mode="dark"].paper-band header small {color:inherit;}
+.invoice-paper[data-mode="dark"] :is(thead th,.invoice-totals > div:last-child) {background:#383a3d;color:#fff;}
+.invoice-paper[data-mode="dark"] :is(td,th) {border-color:#646569;}
+.invoice-paper[data-mode="eco"] {--accent:#626262!important; background:#fff;color:#111;border-inline-start:0;}
+.invoice-paper[data-mode="eco"] .paper-rules {display:none;}
+.invoice-paper[data-mode="eco"] :is(header,thead th,.invoice-totals > div:last-child) {background:transparent;color:#111;}
+.invoice-paper[data-mode="eco"] :is(header,.invoice-totals > div:last-child) {border-width:1px;}
+.invoice-paper[data-mode="eco"] header small {color:inherit;}
+@media print {
+  .invoice-paper {box-shadow:none;print-color-adjust:exact;}
+  .invoice-paper :is(tr,.invoice-parties,header,.invoice-totals) {break-inside:avoid;}
+}

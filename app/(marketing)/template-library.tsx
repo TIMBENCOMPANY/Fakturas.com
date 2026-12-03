@@ -16,7 +16,12 @@ export function Sheet({ template, lang }: { template: Template, lang: PublicLang
   return (
     <div
       className={`mk-mat mk-mat-${template.id}`}
-      style={{ "--sheet-accent": template.accent, "--accent-ink": foregroundOn(template.accent) } as CSSProperties}
+      style={{
+        "--sheet-accent": template.accent,
+        "--accent-ink": foregroundOn(template.accent),
+        "--sample-title": template.headingSize/5+"cqw",
+        "--sample-row": template.itemGap/4+"%",
+      } as CSSProperties}
       aria-hidden="true"
     >
       <div className={`mk-sheet sample-${template.layout} sample-${template.tableStyle}`}
@@ -56,6 +61,7 @@ export function Sheet({ template, lang }: { template: Template, lang: PublicLang
           <b>{labels[7]}</b>
           <b>{money.format(2200)}</b>
         </div>
+        <div className="sample-imprint" dir="ltr">Fakturas.com</div>
       </div>
     </div>
   );

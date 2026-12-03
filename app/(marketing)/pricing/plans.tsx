@@ -7,6 +7,7 @@ import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { productPath, publicPath, type PublicLanguage } from "@/lib/i18n/public-site";
 import { toolLabels } from "@/lib/i18n/invoice-tools";
 import { copy } from "../copy";
+import { productCopy } from "../product-copy";
 
 const labels = {
   en:["Free","Coming Soon"],fr:["Gratuit","Bientôt disponible"],es:["Gratis","Próximamente"],
@@ -20,15 +21,15 @@ export function Pricing({lang}: {lang:PublicLanguage}) {
   const features=[[generator,c.nav[4]],[publicPath(lang,"/templates"),c.library[3]],
     [publicPath(lang,"/tools/vat-calculator"),tools.vat],[publicPath(lang,"/tools/invoice-discount-calculator"),tools.discount]];
   return <section className="mk-wrap mk-interior offer-page">
-    <h1>{c.plans[0]}</h1><p>{c.plans[1]}</p>
+    <h1>{c.plans[0]}</h1><p>{productCopy[lang].pricing}</p>
     <div className="offer-grid">
       <article className="free-offer">
         <h2>{free}</h2>
         <ul>{features.map(([href,title])=><li key={href}><Check aria-hidden="true" size={18}/><Link prefetch={false} href={href}>{title}</Link></li>)}</ul>
         <Link prefetch={false} href={generator} className="mk-btn">{c.hero[3]} <ArrowRight aria-hidden="true" size={17}/></Link>
       </article>
-      <div className="future-offers">{tiers.map(({name,Icon})=>
-        <article key={name}><Icon size={27} aria-hidden="true"/><h2 lang="en">{name}</h2><span>{soon}</span></article>)}</div>
+      <div className="future-offers">{tiers.map(({name,Icon},i)=>
+        <article key={name}><Icon size={27} aria-hidden="true"/><h2 lang="en">{name}</h2><p>{productCopy[lang].planFit[i]}</p><span>{soon}</span></article>)}</div>
     </div>
   </section>;
 }

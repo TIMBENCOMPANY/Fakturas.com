@@ -10,6 +10,7 @@ import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { GlobeHemisphereWest } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereWest";
 import { TrendUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
 import { Pricing } from "./pricing/plans";
+import { productCopy } from "./product-copy";
 import { languages, publicLanguages, publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
 import { copy } from "./copy";
 import { launchTerms } from "@/lib/i18n/launch-terms";
@@ -18,6 +19,7 @@ import { toolLabels } from "@/lib/i18n/invoice-tools";
 import { TemplateCard, Sheet, templates } from "./template-library";
 import "./marketing.css";
 import "./public-shell.css";
+import "./product.css";
 
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";
@@ -31,7 +33,7 @@ export function siteMetadata({lang,path}: Props): Metadata {
     ? {title: launchTerms[lang].title, description: launchTerms[lang].sections[0][1]}
     : toolPageInfo(lang,path);
   const title = tool?.title ?? (home ? "FAKTURAS | " + c.hero.slice(0,2).join(" ") : index >= 0 ? c.library[7] + " · " + templates[index].name : path === "/templates" ? c.library[3] : path === "/pricing" ? c.plans[0] : c.privacy);
-  const description = tool?.description ?? (home ? c.hero[2] : index >= 0 ? c.details[index] : path === "/templates" ? c.library[4] : path === "/pricing" ? c.plans[1] : c.policy[0][1]);
+  const description = tool?.description ?? (home ? c.hero[2] : index >= 0 ? c.details[index] : path === "/templates" ? c.library[4] : path === "/pricing" ? productCopy[lang].pricing : c.policy[0][1]);
   return {title: home ? {absolute: title} : title, description, alternates: publicAlternates(lang,path), openGraph:{type:"website",siteName:"FAKTURAS",title,description,url:origin + publicPath(lang,path),locale:lang}, icons:{icon:"/brand/fakturas-mark.png"}};
 }
 
@@ -56,7 +58,7 @@ function Shell({lang,path,children}: Props & {children: ReactNode}) {
     </div></header>
     <main id="content" tabIndex={-1}>{children}</main>
     <footer className="mk-footer"><div className="mk-wrap">
-      <Brand lang={lang}/><span>{c.footer}</span>
+      <Brand lang={lang}/><span lang="en">Fakturas.com</span>
       <nav aria-label={c.a11y[2]}>
         <Link prefetch={false} href={productPath(lang,"/generator")}>{c.nav[4]}</Link>
         <Link prefetch={false} href={publicPath(lang,"/tools")}>{toolLabels[lang].hub}</Link>
@@ -75,20 +77,24 @@ function JsonLd({value}: {value:object}) {
 
 function Home({lang}: {lang:PublicLanguage}) {
   const c = copy[lang];
+  const v = productCopy[lang];
+  const faq = c.faq;
   return <>
     <JsonLd value={{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":origin+"/#organization",name:"FAKTURAS",url:origin+"/",logo:origin+"/brand/fakturas-mark.png"},{"@type":"WebApplication",name:"FAKTURAS",url:origin+publicPath(lang,"/"),inLanguage:lang,applicationCategory:"BusinessApplication",operatingSystem:"Web",featureList:c.features.map(([title])=>title),publisher:{"@id":origin+"/#organization"}}]}}/>
     <section className="mk-hero"><div className="mk-wrap mk-hero-grid"><div className="mk-intro">
       <h1>{c.hero[0]}<br/><em>{c.hero[1]}</em></h1><p>{c.hero[2]}</p>
       <div className="mk-actions"><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={17} weight="bold"/></Link><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/tools")}>{toolLabels[lang].hub}</Link></div>
       <div className="mk-assurance"><Check size={15} weight="bold"/>{c.hero[4]}</div>
-    </div><figure className="product-display">
+    </div><figure className="product-display product-workbench">
       <figcaption><span><FileText size={16}/>{c.features[0][0]}</span><b>PDF</b></figcaption>
       <div className="product-document"><Sheet lang={lang} template={templates[0]}/></div>
-      <div className="product-spec"><span><i/>Signature</span><span>A4 · 210 × 297 mm</span></div>
+      <div className="product-spec"><span><i/>Signature</span><fieldset className="mode-switch"><legend className="sr-only">{c.features[0][0]}</legend>{v.modes.map((label,i)=><label key={label}><input type="radio" name="sample-mode" value={["light","dark","eco"][i]} defaultChecked={i===0}/><span>{label}</span></label>)}</fieldset></div>
     </figure></div></section>
     <section className="mk-features" id="product" aria-label={c.nav[0]}><div className="mk-wrap mk-feature-grid">{c.features.map(([title,body],i)=>{const Icon=icons[i];return <article key={title}><Icon weight="duotone" size={25}/><h2>{title}</h2><p>{body}</p></article>})}</div></section>
     <section className="mk-wrap mk-library"><div className="mk-sectionhead"><h2>{c.library[0]} <em>{c.library[1]}</em></h2><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/templates")}>{c.library[2]} <ArrowRight size={16}/></Link></div><div className="mk-cards">{templates.slice(0,3).map(t=><TemplateCard lang={lang} key={t.id} template={t}/>)}</div></section>
-    <section className="mk-wrap mk-questions"><h2>{c.faqHeading}</h2>{c.faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+    <section className="guide-section"><div className="mk-wrap guide-inner"><div><h2>{v.how}</h2><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={16}/></Link></div><ol>{v.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">{new Intl.NumberFormat(lang,{minimumIntegerDigits:2}).format(i+1)}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol></div></section>
+    <section className="mk-wrap mk-questions"><h2>{c.faqHeading}</h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+    <JsonLd value={{"@context":"https://schema.org","@type":"FAQPage",inLanguage:lang,mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}}/>
   </>;
 }
 
@@ -98,7 +104,7 @@ export function PublicPage({lang,path}: Props) {
   if (path === "/") content = <Home lang={lang}/>;
   else if (toolPageInfo(lang,path)) content = <ToolPage lang={lang} path={path}/>;
   else if (path === "/pricing") content = <Pricing lang={lang}/>;
-  else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</article>;
+  else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body],i)=><section key={title}><h2>{title}</h2><p>{body}</p>{i===0 && <p>{productCopy[lang].local}</p>}</section>)}</article>;
   else if (path === "/terms") content = <article className="mk-wrap mk-interior mk-policy">
     <h1>{launchTerms[lang].title}</h1>
     {launchTerms[lang].sections.map(([title,body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}

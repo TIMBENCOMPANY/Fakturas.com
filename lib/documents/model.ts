@@ -1,6 +1,7 @@
 import type { DocumentLanguage } from "./language";
 import { languageNames } from "./language";
 import { templates } from "./templates";
+import { displaysDueDate, logoPng, qrTarget } from "./document-style";
 
 export const currencies = {
   USD: 2,
@@ -34,6 +35,12 @@ export type Item = {
   vat: string;
 };
 export type Draft = {
+  mode?: "light" | "dark" | "eco";
+  logo?: string;
+  signature?: string;
+  paymentDetails?: string;
+  qrUrl?: string;
+  documentType?: "receipt" | "proforma" | "credit-note";
   language?: DocumentLanguage;
   paper?: "A4" | "Letter";
   kind: "invoice" | "quote";
@@ -137,6 +144,8 @@ export function validateDraft(d: Draft) {
     !d ||
     typeof d !== "object" ||
     !["invoice", "quote"].includes(d.kind) ||
+    (d.mode !== undefined && !["light","dark","eco"].includes(d.mode)) ||
+    (d.documentType !== undefined && (d.kind !== "invoice" || !["receipt","proforma","credit-note"].includes(d.documentType))) ||
     (d.language !== undefined && !Object.hasOwn(languageNames, d.language)) ||
     (d.paper !== undefined && !["A4", "Letter"].includes(d.paper)) ||
     !templates.some((t) => t.id === d.template) ||
@@ -149,6 +158,10 @@ export function validateDraft(d: Draft) {
     s.length <= max &&
     !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(s);
   if (
+    (d.signature !== undefined && !text(d.signature, 100)) ||
+    (d.paymentDetails !== undefined && !text(d.paymentDetails, 600)) ||
+    (d.qrUrl !== undefined && (typeof d.qrUrl !== "string" || (d.qrUrl !== "" && !qrTarget(d.qrUrl)))) ||
+    (d.logo !== undefined && typeof d.logo !== "string") ||
     !text(d.seller, 120, true) ||
     !text(d.client, 120, true) ||
     !text(d.sellerAddress, 600) ||
@@ -158,12 +171,13 @@ export function validateDraft(d: Draft) {
     (d.email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(d.email))
   )
     throw Error("Check the business, client, address and email fields.");
+  if (d.logo) logoPng(d.logo);
   const isDate = (s: string) =>
     typeof s === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(s) &&
     Number.isFinite(Date.parse(s)) &&
     new Date(s).toISOString().slice(0, 10) === s;
-  if (!isDate(d.date) || !isDate(d.due) || d.due < d.date)
+  if (!isDate(d.date) || (displaysDueDate(d) && (!isDate(d.due) || d.due < d.date)))
     throw Error("Enter valid issue and due dates in chronological order.");
   const totals = calculate(d.items, d.currency);
   if (d.items.some((i) => !text(i.description, 200, true)))

@@ -1,11 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { money, validateDraft, type Draft } from "./model";
 import { documentDate, documentLanguage, documentText } from "./language";
 import { foregroundOn, templateFor } from "./templates";
 import { pdfTextRuns } from "./pdf-text";
+import { documentTitle, displaysDueDate, logoPng, printLabels, totalTitle } from "./document-style";
+import { documentQr } from "./qr";
 
 export async function renderPdf(d: Draft, issuedNumber?: string) {
   const totals = validateDraft(d);
@@ -13,7 +16,8 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   const rtl = lang === "ar";
   const t = documentText(lang);
   const number = issuedNumber ?? t("Draft");
-  const title = t(d.kind === "quote" ? "Quote" : "Invoice");
+  const title = documentTitle(d,lang);
+  const labels = printLabels(lang);
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setLanguage(lang);
@@ -28,17 +32,31 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   const mark = await pdf.embedPng(
     await readFile(path.join(process.cwd(), "public/brand/fakturas-mark.png")),
   );
-  const hex = d.accent.slice(1);
+  let logo;
+  if (d.logo) {
+    const png = logoPng(d.logo);
+    // Bound inflation before passing a customer-supplied raster to the PDF decoder.
+    if (inflateSync(Buffer.concat(png.compressed), {maxOutputLength:png.decodedSize}).length !== png.decodedSize)
+      throw Error("Invalid PNG raster.");
+    logo = await pdf.embedPng(png.data);
+  }
+  const dark = d.mode === "dark", eco = d.mode === "eco";
+  const hex = eco ? "616161" : d.accent.slice(1);
   const channels = [0, 2, 4].map(
     (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
   );
   const accent = rgb(channels[0], channels[1], channels[2]),
-    ink = rgb(0.09, 0.09, 0.09),
+    ink = dark ? rgb(.95,.95,.95) : rgb(0.09, 0.09, 0.09),
     white = rgb(1, 1, 1);
   const contrast = foregroundOn(d.accent) === "#000000" ? rgb(0, 0, 0) : white;
-  const { layout, tableStyle, rules, tintedColumns, tintedTotal } = templateFor(d.template);
-  const tint = rgb(...channels.map(channel => 0.83 + 0.17 * channel) as [number,number,number]);
-  let page = pdf.addPage([595, 842]),
+  const { layout, tableStyle, rules, tintedColumns, tintedTotal, headingSize, itemLeading, itemGap } = templateFor(d.template);
+  const tint = dark ? rgb(.22,.23,.24) : rgb(...channels.map(channel => 0.83 + 0.17 * channel) as [number,number,number]);
+  function addPage() {
+    const sheet = pdf.addPage([595,842]);
+    if (dark) sheet.drawRectangle({x:0,y:0,width:595,height:842,color:rgb(.09,.1,.11)});
+    return sheet;
+  }
+  let page = addPage(),
     y = 788;
   const width = (s: string, size: number) => pdfTextRuns(s, rtl).reduce((sum, run) => sum + font.widthOfTextAtSize(run, size), 0);
   function drawRuns(target: PDFPage, s: string, x: number, y: number, size: number, color = ink) {
@@ -86,7 +104,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     return result;
   }
   function nextPage() {
-    page = pdf.addPage([595, 842]);
+    page = addPage();
     draw(number, 40, 794, 12);
     right(title.toLocaleUpperCase(lang), 555, 794);
     y = 755;
@@ -101,9 +119,9 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       y -= size + 6;
     }
   }
-  const headerSize = layout === "masthead" ? 37 : 34;
+  const headerSize = Math.min(headingSize, headingSize*325/Math.max(1,width(title,headingSize)));
   const sellerHeader = wrap(d.seller, 365, 10)[0];
-  if (layout === "band") {
+  if (layout === "band" && !eco) {
     page.drawRectangle({ x: 0, y: 747, width: 595, height: 95, color: accent });
     draw(sellerHeader, 40, 810, 10, contrast);
     draw(title, 40, 762, headerSize, contrast);
@@ -116,10 +134,14 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     draw(sellerHeader, 40, 808, 10);
     draw(title, 40, 762, headerSize);
     right(number, 555, 766, 12);
-    if (layout === "sidebar")
+    if (layout === "sidebar" && !eco)
       page.drawRectangle({ x: rtl ? 583 : 0, y: 0, width: 12, height: 842, color: accent });
   }
-  for (const [x, top, w, h] of rules) {
+  if (logo) {
+    const dims = logo.scaleToFit(68,25);
+    page.drawImage(logo,{x:rtl?40:555-dims.width,y:796,width:dims.width,height:dims.height});
+  }
+  for (const [x, top, w, h] of eco ? [] : rules) {
     page.drawRectangle({x: rtl ? 595 - x - w : x, y:842 - top - h, width:w, height:h, color:accent});
   }
   page.drawLine({
@@ -130,8 +152,10 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   });
   draw(t("Issued"), 40, 718, 9);
   draw(documentDate(d.date, lang), 40, 700, 12);
-  draw(t(d.kind === "quote" ? "Valid until" : "Due date"), 305, 718, 9);
-  draw(documentDate(d.due, lang), 305, 700, 12);
+  if (displaysDueDate(d)) {
+    draw(t(d.kind === "quote" ? "Valid until" : "Due date"), 305, 718, 9);
+    draw(documentDate(d.due, lang), 305, 700, 12);
+  }
   y = 664;
   const sellerLines = [
     ...wrap(d.seller, 240, 12),
@@ -154,7 +178,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   y -= 16;
   function tableHead() {
     ensure(46);
-    if (tableStyle === "compact" && !tintedColumns)
+    if (eco || (tableStyle === "compact" && !tintedColumns))
       page.drawLine({
         start: { x: 40, y: y - 5 },
         end: { x: 555, y: y - 5 },
@@ -167,7 +191,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
         y: y - 6,
         width: 515,
         height: 20,
-        color: tintedColumns ? tint : rgb(0.94, 0.94, 0.94),
+        color: tintedColumns || dark ? tint : rgb(0.94, 0.94, 0.94),
       });
     draw(t("Description"), 45, y, 9);
     numericCell(t("Qty"), 287, 42, y, 9);
@@ -180,7 +204,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   tableHead();
   for (const [i, item] of d.items.entries()) {
     const desc = wrap(item.description, 195, 9);
-    if (y - Math.min(desc.length, 4) * 14 < 55) {
+    if (y - Math.min(desc.length, 4) * itemLeading < 55) {
       nextPage();
       tableHead();
     }
@@ -190,12 +214,12 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     numericCell(item.vat + "%", 453, 35, y, 8);
     numericCell(money(totals.lines[i], d.currency, lang), 550, 92, y, 8);
     for (const line of desc) {
-      if (y - 14 < 55) {
+      if (y - itemLeading < 55) {
         nextPage();
         tableHead();
       }
       draw(line, 45, y, 9);
-      y -= 14;
+      y -= itemLeading;
     }
     if (tableStyle === "ruled")
       page.drawLine({
@@ -204,7 +228,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
         thickness: 0.4,
         color: accent,
       });
-    y -= tableStyle === "compact" ? 3 : 9;
+    y -= itemGap;
   }
   ensure(106);
   y -= 7;
@@ -212,7 +236,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     [t("Subtotal"), totals.subtotal],
     [t("Discount"), -totals.discount],
     [t("VAT"), totals.vat],
-    [t("Total") + " (" + d.currency + ")", totals.total],
+    [totalTitle(d,lang) + " (" + d.currency + ")", totals.total],
   ] as const;
   const rows = summary.map(([label, value], index) => ({
     label, value: money(value, d.currency, lang), size: index === summary.length - 1 ? 14 : 10,
@@ -222,7 +246,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   for (const [index, row] of rows.entries()) {
     const isTotal = index === rows.length - 1;
     if (isTotal) {
-      if (tintedTotal) page.drawRectangle({
+      if (tintedTotal && !eco) page.drawRectangle({
         x: rtl ? 40 : start - 5, y:y - 12, width:560 - start, height:25, color:tint,
       });
       page.drawLine({
@@ -243,6 +267,29 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     para(t("Notes").toLocaleUpperCase(lang), 9);
     para(d.notes);
   }
+  if (d.paymentDetails) {
+    ensure(45);
+    para(labels.payment,9);
+    para(d.paymentDetails);
+    y -= 8;
+  }
+  const qr = documentQr(d.qrUrl);
+  if (qr) {
+    const side = 92, unit = side / qr.size;
+    ensure(side+27);
+    const x = rtl ? 555-side : 40;
+    page.drawRectangle({x,y:y-side,width:side,height:side,color:white});
+    for (const run of qr.runs) {
+      page.drawRectangle({x:x+run.x*unit,y:y-(run.y+1)*unit,width:run.length*unit,height:unit,color:rgb(0,0,0)});
+    }
+    y -= side+12;
+    para(new URL(qr.target).host,8);
+  }
+  if (d.signature) {
+    ensure(50);
+    para(labels.signature,9);
+    para(d.signature,12);
+  }
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
     p.drawLine({
@@ -259,7 +306,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       color: rgb(0, 0, 0),
     });
     p.drawImage(mark, { x: rtl ? 541 : 42, y: 23, width: 12, height: 12 });
-    const imprint = t("Created with FAKTURAS");
+    const imprint = "Fakturas.com";
     drawRuns(p, imprint, rtl ? 533 - width(imprint, 8) : 62, 25, 8);
     p.drawText(String(i + 1) + " / " + pages.length, {
       x: rtl ? 40 : 520,

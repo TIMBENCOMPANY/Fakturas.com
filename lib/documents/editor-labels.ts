@@ -1,0 +1,32 @@
+import type {DocumentLanguage} from "./language";
+
+const text = {
+  undo:["Undo","Annuler","Deshacer","تراجع","Rückgängig"],
+  redo:["Redo","Rétablir","Rehacer","إعادة","Wiederholen"],
+  duplicate:["Duplicate","Dupliquer","Duplicar","تكرار","Duplizieren"],
+  up:["Move up","Monter","Subir","نقل لأعلى","Nach oben"],
+  down:["Move down","Descendre","Bajar","نقل لأسفل","Nach unten"],
+  zoom:["Preview zoom","Zoom de l’aperçu","Zoom de vista previa","تكبير المعاينة","Vorschau-Zoom"],
+  settings:["Appearance and payment","Apparence et paiement","Apariencia y pago","المظهر والدفع","Gestaltung und Zahlung"],
+  mode:["Print mode","Mode d’impression","Modo de impresión","وضع الطباعة","Druckmodus"],
+  light:["Light","Clair","Claro","فاتح","Hell"],
+  dark:["Dark","Sombre","Oscuro","داكن","Dunkel"],
+  eco:["Eco print","Impression éco","Impresión ecológica","طباعة اقتصادية","Spardruck"],
+  logo:["Company logo (PNG)","Logo de l’entreprise (PNG)","Logotipo de la empresa (PNG)","شعار الشركة (PNG)","Firmenlogo (PNG)"],
+  removeLogo:["Remove logo","Retirer le logo","Quitar logotipo","إزالة الشعار","Logo entfernen"],
+  logoError:["Choose a PNG up to 2 MB and 4096 × 4096 pixels.","Choisissez un PNG de 2 Mo et 4096 × 4096 pixels maximum.","Elige un PNG de hasta 2 MB y 4096 × 4096 píxeles.","اختر ملف PNG بحد أقصى ٢ ميغابايت و٤٠٩٦ × ٤٠٩٦ بكسل.","Wählen Sie ein PNG mit höchstens 2 MB und 4096 × 4096 Pixeln."],
+  signature:["Typed signature","Signature dactylographiée","Firma escrita","التوقيع النصي","Namenszug"],
+  payment:["Payment details","Coordonnées de paiement","Datos de pago","بيانات الدفع","Zahlungsangaben"],
+  qr:["QR destination (HTTPS)","Destination du QR code (HTTPS)","Destino del código QR (HTTPS)","وجهة رمز QR ‏(HTTPS)","QR-Ziel (HTTPS)"],
+  device:["Local draft","Brouillon local","Borrador local","مسودة محلية","Lokaler Entwurf"],
+  privacy:["Save one copy in this browser. Anyone using this browser profile can restore it. Saving again replaces it.","Enregistrez une copie dans ce navigateur. Tout utilisateur de ce profil peut la restaurer. Un nouvel enregistrement la remplace.","Guarda una copia en este navegador. Cualquiera que use este perfil puede restaurarla. Al guardar de nuevo, se reemplaza.","احفظ نسخة واحدة في هذا المتصفح. يمكن لأي شخص يستخدم ملف المتصفح هذا استعادتها. يحل الحفظ التالي محلها.","Speichern Sie eine Kopie in diesem Browser. Jeder mit Zugriff auf dieses Browserprofil kann sie wiederherstellen. Erneutes Speichern ersetzt sie."],
+  save:["Save on this device","Enregistrer sur cet appareil","Guardar en este dispositivo","حفظ على هذا الجهاز","Auf diesem Gerät speichern"],
+  restore:["Restore copy","Restaurer la copie","Restaurar copia","استعادة النسخة","Kopie wiederherstellen"],
+  remove:["Delete saved copy","Effacer la copie","Eliminar copia guardada","حذف النسخة المحفوظة","Gespeicherte Kopie löschen"],
+  saved:["Copy saved.","Copie enregistrée.","Copia guardada.","حُفظت النسخة.","Kopie gespeichert."],
+  restored:["Copy restored.","Copie restaurée.","Copia restaurada.","استُعيدت النسخة.","Kopie wiederhergestellt."],
+  deleted:["Saved copy deleted.","Copie effacée.","Copia eliminada.","حُذفت النسخة المحفوظة.","Gespeicherte Kopie gelöscht."],
+  missing:["No saved copy in this browser.","Aucune copie dans ce navigateur.","No hay copia en este navegador.","لا توجد نسخة محفوظة في هذا المتصفح.","Keine Kopie in diesem Browser."],
+  storageError:["The browser could not access this draft. Your current document is still open.","Le navigateur n’a pas pu accéder à ce brouillon. Votre document reste ouvert.","El navegador no pudo acceder al borrador. El documento sigue abierto.","تعذّر الوصول إلى المسودة. لا يزال المستند الحالي مفتوحًا.","Der Browser konnte nicht auf den Entwurf zugreifen. Ihr aktuelles Dokument bleibt geöffnet."],
+} as const;
+export const editorLabels = (lang:DocumentLanguage) => (key:keyof typeof text) => text[key][{en:0,fr:1,es:2,ar:3,de:4}[lang]];
