@@ -2,31 +2,12 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const heading = localFont({
-  src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
-  variable: "--manrope",
-  preload: true,
-  weight: "200 800",
-  display: "optional",
-});
-
 const body = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--inter",
   preload: false,
   weight: "100 900",
   display: "optional",
-});
-
-const arabic = localFont({
-  src: [
-    {path: "../assets/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400"},
-    {path: "../assets/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600"},
-  ],
-  variable: "--plex-arabic",
-  preload: false,
-  display: "swap",
-  adjustFontFallback: false,
 });
 
 export const siteMetadata: Metadata = {
@@ -49,7 +30,13 @@ export default function DocumentShell({
   locale?: string;
 }) {
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={[heading.variable, body.variable, arabic.variable].join(" ")}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={body.variable}>
+      <head>
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous"
+          href={locale === "ar"
+            ? "/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2"
+            : "/brand/fonts/manrope/manrope-latin-wght-normal.woff2"} />
+      </head>
       <body>{children}</body>
     </html>
   );
