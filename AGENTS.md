@@ -6,6 +6,8 @@ Use server-side authenticated Supabase clients for protected requests. Apply ten
 
 Run pnpm lint, pnpm typecheck, pnpm test, pnpm build and pnpm e2e before release. Use a disposable Supabase instance for hosted integration tests. Obtain approval before a production deployment, destructive production migration or paid-service activation.
 
+Batch related changes and run those checks locally before pushing the batch. Use ordinary feature branches for development. Git builds are enabled for main and release/* branches for intentional deployments. Open a pull request to run hosted verification on a feature branch.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
