@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/lib/documents/brand";
+import { PaperRules } from "@/lib/documents/paper-rules";
+import { foregroundOn } from "@/lib/documents/templates";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import type { CSSProperties } from "react";
 import { templates } from "../../lib/documents/templates";
@@ -14,10 +16,12 @@ export function Sheet({ template, lang }: { template: Template, lang: PublicLang
   return (
     <div
       className={`mk-mat mk-mat-${template.id}`}
-      style={{ "--sheet-accent": template.accent } as CSSProperties}
+      style={{ "--sheet-accent": template.accent, "--accent-ink": foregroundOn(template.accent) } as CSSProperties}
       aria-hidden="true"
     >
-      <div className="mk-sheet">
+      <div className={`mk-sheet sample-${template.layout} sample-${template.tableStyle}`}
+        data-tinted-columns={template.tintedColumns || undefined} data-tinted-total={template.tintedTotal || undefined}>
+        <PaperRules template={template.id}/>
         <div className="mk-sheet-brand">
           <BrandMark size={14} />
           FAKTURAS
@@ -36,7 +40,7 @@ export function Sheet({ template, lang }: { template: Template, lang: PublicLang
             <b>{template.name} Studio</b>
           </span>
         </div>
-        <div className="mk-sheet-line">
+        <div className="mk-sheet-line mk-column-labels">
           <b>{labels[3]}</b>
           <b>{labels[4]}</b>
         </div>

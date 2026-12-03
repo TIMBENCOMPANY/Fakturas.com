@@ -1,5 +1,13 @@
 # FAKTURAS delivery roadmap
 
+## Public design review
+
+The design branch starts at the live public-tools release `0e2441f`. Review the local desktop and phone captures before promoting a new build. The original rollback deployment is `dpl_C6t6PGG1YaYyUKpRAmsxHwG2KsdC`; the live public-tools release is `dpl_BKR9fttNJYMM48UxfPyiLAVc24pX`.
+
+Arabic pages use locally served IBM Plex Sans Arabic regular and semibold with the bundled SIL Open Font License. The generator keeps the selected template when switching language from its mobile menu.
+
+The homepage presents an invoice sample with the official mark. Tools links to the generator, template library and calculators. Pricing keeps Free available and marks each future tier in all five languages. Twelve print designs share their accent geometry between gallery previews, the editor and PDF export. Local verification includes custom-color PDFs for every template, full-sheet visibility on narrow screens, localized metadata for all 105 public URLs and checks for disabled private routes. Production approval follows screenshot review.
+
 ## Current candidate · anonymous public tools
 
 The `release/public-tools-only` branch freezes the five-language generator, 12 templates, PDF export and two calculators for protected Preview. Pricing presents the tools as free and lists future paid plans. Customer sign-in, workspace persistence, stored files and paid provider routes are excluded from the emitted application. The route and server-action manifests enforce that boundary at build time.
@@ -8,7 +16,7 @@ The `release/public-tools-only` branch freezes the five-language generator, 12 t
 - December 4 release preparation verified the November Vercel invoice as paid on Pro. FAKTURAS uses fixed Standard build machines, queues concurrent builds and restricts automatic Git deployments to main and release branches. The tested cost changes affect CI and build configuration.
 - The dedicated production quota project in eu-west-1 was quoted at USD 0/month. Signups and anonymous sign-ins are off. The project has zero users and buckets. Its quota RPC denies anonymous execution, and an isolated SQL transaction verified the per-client limit before rolling back. The deployed function rejects unsigned requests with HTTP 401. The server-side project reference is scoped to Vercel Production and both legacy Supabase browser variables are scoped to Preview.
 - The original main and backup revisions are both `1e9a780a6f9a52d052313970d3b453c792541825`. The existing domain rollback target is `dpl_C6t6PGG1YaYyUKpRAmsxHwG2KsdC`. Recheck the assignment immediately before any authorized traffic change.
-- Remaining launch gates include the production workload PDF smoke test, operator and market approval of public notices, operational alert delivery and explicit traffic approval. Email is deferred. [Release checklist](RELEASE.md)
+- The public-tools release completed its production PDF check, staged notice approval, GitHub incident notification drill and traffic approval. Email is deferred. [Release checklist](RELEASE.md)
 
 Hosted tools preview verification rendered all 12 layouts across the five document languages, returned 404 for private routes and rejected the 16th request in a minute with Retry-After. The homepage invoice sample uses dark total text on light paper after the accessibility check caught insufficient contrast.
 

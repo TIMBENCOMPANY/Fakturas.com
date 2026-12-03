@@ -13,10 +13,29 @@
 * {
   box-sizing: border-box;
 }
-/* The bundled Latin font subsets do not contain Arabic glyphs. */
 html:lang(ar) {
-  --body-font: system-ui, Tahoma, Arial, sans-serif;
+  --body-font: var(--plex-arabic), var(--inter), Tahoma, Arial, sans-serif;
   --display-font: var(--body-font);
+}
+article[lang="ar"] {
+  --body-font: var(--plex-arabic), var(--inter), Tahoma, Arial, sans-serif;
+  --display-font: var(--body-font);
+  font-family: var(--body-font);
+}
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+.paper-rules {position:absolute;inset:0;pointer-events:none;color:var(--accent,var(--sheet-accent));}
+.paper-rules i {position:absolute;background:currentColor;}
+.invoice-paper {position:relative;isolation:isolate;}
+.mk-sheet[data-tinted-columns] .mk-column-labels,
+.invoice-paper[data-tinted-columns] thead th,
+.mk-sheet[data-tinted-total] .mk-sheet-total,
+.invoice-paper[data-tinted-total] .invoice-totals > div:last-child {
+  background: color-mix(in srgb,var(--accent,var(--sheet-accent)) 17%,white);
+  color:#191919;
+  padding-inline: .4em;
 }
 body {
   margin: 0;

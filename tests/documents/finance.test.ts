@@ -67,6 +67,22 @@ describe("invoice arithmetic", () => {
   });
 });
 describe("server PDF export", () => {
+  it("prints the twelve distinct template designs with the same custom accent", async () => {
+    const marks = vi.spyOn(PDFPage.prototype, "drawRectangle");
+    try {
+      expect(new Set(templates.map(template => JSON.stringify(template.rules))).size).toBe(12);
+      for (const template of templates) {
+        marks.mockClear();
+        const bytes = await renderPdf({...draft, template:template.id, accent:"#184960"});
+        expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+        for (const [x,top,width,height] of template.rules) {
+          expect(marks).toHaveBeenCalledWith(expect.objectContaining({x, y:842-top-height, width, height}));
+        }
+      }
+    } finally {
+      marks.mockRestore();
+    }
+  }, 30000);
   it("leaves space between a German total label and a large three-decimal value", async () => {
     const draw = vi.spyOn(PDFPage.prototype, "drawText");
     try {

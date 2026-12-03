@@ -9,6 +9,7 @@ import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { GlobeHemisphereWest } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereWest";
 import { TrendUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
+import { Pricing } from "./pricing/plans";
 import { languages, publicLanguages, publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
 import { copy } from "./copy";
 import { launchTerms } from "@/lib/i18n/launch-terms";
@@ -16,6 +17,7 @@ import { ToolPage, toolPageInfo } from "./tools/content";
 import { toolLabels } from "@/lib/i18n/invoice-tools";
 import { TemplateCard, Sheet, templates } from "./template-library";
 import "./marketing.css";
+import "./public-shell.css";
 
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";
@@ -39,12 +41,18 @@ function Brand({lang}: {lang: PublicLanguage}) {
 
 function Shell({lang,path,children}: Props & {children: ReactNode}) {
   const c = copy[lang];
+  const menu = {en:"Menu",fr:"Menu",es:"Menú",ar:"القائمة",de:"Menü"}[lang];
+  const links = ["/tools","/templates","/pricing"].map((href,i) =>
+    <Link key={href} prefetch={false} href={publicPath(lang,href)} aria-current={path === href ? "page" : undefined}>{c.nav[i]}</Link>);
   return <div className="mk" lang={lang} dir={lang === "ar" ? "rtl":"ltr"}>
     <a className="mk-skip" href="#content">{c.a11y[0]}</a>
     <header className="mk-header"><div className="mk-wrap mk-nav"><Brand lang={lang}/>
-      <nav aria-label={c.a11y[1]}><Link prefetch={false} href={publicPath(lang,"/tools")}>{c.nav[0]}</Link><Link prefetch={false} href={publicPath(lang,"/templates")}>{c.nav[1]}</Link><Link prefetch={false} href={publicPath(lang,"/pricing")}>{c.nav[2]}</Link></nav>
+      <nav className="mk-desktop-links" aria-label={c.a11y[1]}>{links}</nav>
       <div className="mk-account"><details className="mk-languages"><summary aria-label={lang.toUpperCase() + " · " + c.nav[5]}><GlobeHemisphereWest size={17}/><span>{lang.toUpperCase()}</span></summary><div>{publicLanguages.map(l => <Link prefetch={false} key={l} href={publicPath(l,path)} hrefLang={l} lang={l} dir={l === "ar" ? "rtl":"ltr"} aria-current={l === lang ? "page":undefined}>{languages[l]}</Link>)}</div></details>
-      <Link prefetch={false} className="mk-btn mk-nav-btn" href={productPath(lang,"/generator")}>{c.nav[4]}</Link></div>
+      <Link prefetch={false} className="mk-btn mk-nav-btn" href={productPath(lang,"/generator")}>{c.nav[4]}</Link>
+      <details className="mk-mobile-menu" name="site-menu"><summary aria-label={menu}><i aria-hidden="true"/></summary>
+        <nav aria-label={c.a11y[1]}>{links}<Link prefetch={false} href={productPath(lang,"/generator")}>{c.nav[4]}</Link></nav>
+      </details></div>
     </div></header>
     <main id="content" tabIndex={-1}>{children}</main>
     <footer className="mk-footer"><div className="mk-wrap">
@@ -73,7 +81,11 @@ function Home({lang}: {lang:PublicLanguage}) {
       <h1>{c.hero[0]}<br/><em>{c.hero[1]}</em></h1><p>{c.hero[2]}</p>
       <div className="mk-actions"><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={17} weight="bold"/></Link><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/tools")}>{toolLabels[lang].hub}</Link></div>
       <div className="mk-assurance"><Check size={15} weight="bold"/>{c.hero[4]}</div>
-    </div><div className="mk-tools-preview"><Sheet lang={lang} template={templates[0]}/></div></div></section>
+    </div><figure className="product-display">
+      <figcaption><span><FileText size={16}/>{c.features[0][0]}</span><b>PDF</b></figcaption>
+      <div className="product-document"><Sheet lang={lang} template={templates[0]}/></div>
+      <div className="product-spec"><span><i/>Signature</span><span>A4 · 210 × 297 mm</span></div>
+    </figure></div></section>
     <section className="mk-features" id="product" aria-label={c.nav[0]}><div className="mk-wrap mk-feature-grid">{c.features.map(([title,body],i)=>{const Icon=icons[i];return <article key={title}><Icon weight="duotone" size={25}/><h2>{title}</h2><p>{body}</p></article>})}</div></section>
     <section className="mk-wrap mk-library"><div className="mk-sectionhead"><h2>{c.library[0]} <em>{c.library[1]}</em></h2><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/templates")}>{c.library[2]} <ArrowRight size={16}/></Link></div><div className="mk-cards">{templates.slice(0,3).map(t=><TemplateCard lang={lang} key={t.id} template={t}/>)}</div></section>
     <section className="mk-wrap mk-questions"><h2>{c.faqHeading}</h2>{c.faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
@@ -85,15 +97,7 @@ export function PublicPage({lang,path}: Props) {
   let content: ReactNode;
   if (path === "/") content = <Home lang={lang}/>;
   else if (toolPageInfo(lang,path)) content = <ToolPage lang={lang} path={path}/>;
-  else if (path === "/pricing") content = <section className="mk-wrap mk-interior mk-policy">
-    <h1>{c.plans[0]}</h1><p>{c.plans[1]}</p>
-    <ul className="mk-free-tools">
-      <li><Link href={productPath(lang,"/generator")}>{c.nav[4]}</Link></li>
-      <li><Link href={publicPath(lang,"/templates")}>{c.library[3]}</Link></li>
-      <li><Link href={publicPath(lang,"/tools/vat-calculator")}>{toolLabels[lang].vat}</Link></li>
-      <li><Link href={publicPath(lang,"/tools/invoice-discount-calculator")}>{toolLabels[lang].discount}</Link></li>
-    </ul><p>{c.plans[2]}</p>
-  </section>;
+  else if (path === "/pricing") content = <Pricing lang={lang}/>;
   else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</article>;
   else if (path === "/terms") content = <article className="mk-wrap mk-interior mk-policy">
     <h1>{launchTerms[lang].title}</h1>

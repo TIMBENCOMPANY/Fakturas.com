@@ -18,6 +18,17 @@ const body = localFont({
   display: "optional",
 });
 
+const arabic = localFont({
+  src: [
+    {path: "../assets/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400"},
+    {path: "../assets/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600"},
+  ],
+  variable: "--plex-arabic",
+  preload: false,
+  display: "swap",
+  adjustFontFallback: false,
+});
+
 export const siteMetadata: Metadata = {
   metadataBase: new URL("https://fakturas.com"),
   title: {
@@ -35,7 +46,7 @@ export default function DocumentShell({
   locale?: string;
 }) {
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={heading.variable + " " + body.variable}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={[heading.variable, body.variable, arabic.variable].join(" ")}>
       <body>{children}</body>
     </html>
   );

@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { Briefcase } from "@phosphor-icons/react/dist/ssr/Briefcase";
+import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
+import { productPath, publicPath, type PublicLanguage } from "@/lib/i18n/public-site";
+import { toolLabels } from "@/lib/i18n/invoice-tools";
+import { copy } from "../copy";
+
+const labels = {
+  en:["Free","Coming Soon"],fr:["Gratuit","Bientôt disponible"],es:["Gratis","Próximamente"],
+  ar:["مجاني","قريبًا"],de:["Kostenlos","Demnächst"],
+};
+const tiers = [{name:"Starter",Icon:Stack},{name:"Pro",Icon:Briefcase},{name:"Business",Icon:Buildings}];
+
+export function Pricing({lang}: {lang:PublicLanguage}) {
+  const c=copy[lang], tools=toolLabels[lang], [free,soon]=labels[lang];
+  const generator=productPath(lang,"/generator");
+  const features=[[generator,c.nav[4]],[publicPath(lang,"/templates"),c.library[3]],
+    [publicPath(lang,"/tools/vat-calculator"),tools.vat],[publicPath(lang,"/tools/invoice-discount-calculator"),tools.discount]];
+  return <section className="mk-wrap mk-interior offer-page">
+    <h1>{c.plans[0]}</h1><p>{c.plans[1]}</p>
+    <div className="offer-grid">
+      <article className="free-offer">
+        <h2>{free}</h2>
+        <ul>{features.map(([href,title])=><li key={href}><Check aria-hidden="true" size={18}/><Link prefetch={false} href={href}>{title}</Link></li>)}</ul>
+        <Link prefetch={false} href={generator} className="mk-btn">{c.hero[3]} <ArrowRight aria-hidden="true" size={17}/></Link>
+      </article>
+      <div className="future-offers">{tiers.map(({name,Icon})=>
+        <article key={name}><Icon size={27} aria-hidden="true"/><h2 lang="en">{name}</h2><span>{soon}</span></article>)}</div>
+    </div>
+  </section>;
+}

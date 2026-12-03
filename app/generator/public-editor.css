@@ -1,0 +1,49 @@
+body:has(.doc-public) {background: #101011;}
+.doc-public.doc-shell {
+  background: #101011;
+  padding-block-start: 0;
+}
+.doc-public.doc-shell > h1 {
+  margin-block: clamp(2.25rem, 5vw, 4.75rem) .45rem;
+  font-family: var(--display-font);
+  font-weight: 650;
+  text-wrap: balance;
+}
+.doc-public.doc-shell > p {max-width: 52ch; line-height: 1.65;}
+.doc-public .doc-form input:focus-visible,
+.doc-public .doc-form select:focus-visible,
+.doc-public .doc-form textarea:focus-visible {outline-color: var(--gold);}
+.editor-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.25rem;
+  border-block-end: 1px solid #393737;
+}
+.editor-mast .doc-brand { display: inline-flex; align-items: center; gap: .55rem; font: 800 1.05rem var(--display-font); color: white; text-decoration: none; }
+.doc-public .editor-mast nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: #d5d3cf; font-size: .875rem; text-decoration: none;
+}
+.doc-public .editor-mast nav a:is(:hover,[aria-current="page"]) {color: var(--gold); text-decoration: underline; text-underline-offset: .35em;}
+.editor-menu {position: relative; display: none;}
+.editor-menu summary {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  cursor: pointer; list-style: none; border-radius: .4rem;
+}
+.editor-menu summary::-webkit-details-marker {display: none;}
+.editor-menu-icon {width: 20px; height: 12px; border-block: 2px solid currentColor; position: relative;}
+.editor-menu-icon::after {content: ""; position: absolute; inset: 3px 0 auto; border-block-start: 2px solid currentColor;}
+.doc-public .editor-menu nav {
+  position: absolute; z-index: 4; inset-inline-end: 0; top: 100%; min-width: 12rem;
+  display: grid; gap: 0; justify-content: stretch; padding: .4rem;
+  background: #19191b; border: 1px solid #494745; border-radius: .65rem;
+}
+.editor-menu nav a {padding-inline: .75rem;}
+.doc-public:lang(ar) h1 {line-height: 1.4; letter-spacing: normal;}
+@media (max-width: 700px) {
+  .doc-public .editor-desktop-nav {display: none;}
+  .editor-menu {display: block;}
+  .editor-mast {min-height: 3.5rem;}
+}

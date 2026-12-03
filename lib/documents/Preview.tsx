@@ -3,6 +3,7 @@ import { calculate, money, type Draft } from "./model";
 import { foregroundOn, templateFor } from "./templates";
 import { documentDate, documentText, documentLanguage } from "./language";
 import { BrandMark } from "./brand";
+import { PaperRules } from "./paper-rules";
 export function Preview({
   draft: d,
   number,
@@ -22,6 +23,8 @@ export function Preview({
   return (
     <article
       className={`invoice-paper paper-${style.layout} table-${style.tableStyle}`}
+      data-tinted-columns={style.tintedColumns || undefined}
+      data-tinted-total={style.tintedTotal || undefined}
       style={
         {
           "--accent": d.accent,
@@ -33,6 +36,7 @@ export function Preview({
       data-paper={d.paper || "A4"}
       aria-label={t("Document preview")}
     >
+      <PaperRules template={style.id}/>
       <header>
         <small>{d.seller || t("Your business")}</small>
         <h2>{t(d.kind === "quote" ? "Quote" : "Invoice")}</h2>

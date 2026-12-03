@@ -293,23 +293,6 @@
   max-width: none;
   padding: 0 max(16px, calc((100% - 78rem) / 2)) 64px;
 }
-.doc-public nav {
-  border-bottom: 1px solid #393a3b;
-  min-height: 64px;
-}
-.doc-public nav .doc-brand {
-  color: #fff;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-}
-.doc-public nav:first-of-type > a:last-child {
-  border: 1px solid #686866;
-  border-radius: 6px;
-  padding: 0.44rem 0.95rem;
-  color: #fff;
-  text-decoration: none;
-}
 .doc-shell > p {
   max-width: 65ch;
   line-height: 1.55;
@@ -491,36 +474,12 @@
 .paper-band header > small {
   color: inherit;
 }
-.doc-shell .doc-languages {
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  border-block-end: 1px solid #373739;
-  padding-block: 0.5rem;
-}
-.doc-languages a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.85rem;
-}
-.doc-languages a[aria-current="page"] {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 0.3rem;
-}
 .invoice-paper[data-paper="Letter"] {
   aspect-ratio: 612 / 792;
   min-height: auto;
 }
 .doc-shell [dir="rtl"] :is(h1, h2, small) {
   letter-spacing: normal;
-}
-.doc-public nav .doc-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--display-font);
 }
 @media (max-width: 450px) {
   .doc-fields > label:has(textarea),

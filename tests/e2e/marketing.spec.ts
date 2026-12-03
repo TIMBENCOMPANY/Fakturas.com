@@ -14,6 +14,39 @@ test("a visitor can find a template and open it in the invoice builder", async (
   await expect(page).toHaveURL(/\/generator\?template=atelier$/);
 });
 
+test("a mobile editor keeps the chosen template when switching language through its menu", async ({page}) => {
+  await page.setViewportSize({width: 320, height: 720});
+  await page.goto("/generator?template=atelier");
+  const menu = page.locator(".editor-menu");
+  const trigger = menu.locator("summary");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await menu.getByRole("link", {name:"العربية"}).click();
+  await expect(page).toHaveURL(/template=atelier&lang=ar/);
+  await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+  await expect(menu).not.toHaveAttribute("open", "");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("every gallery card shows the entire invoice on a narrow screen", async ({page}) => {
+  await page.setViewportSize({width: 320, height: 720});
+  for (const path of ["/templates", "/ar/templates"]) {
+    await page.goto(path);
+    const cards = page.locator(".mk-card");
+    await expect(cards).toHaveCount(12);
+    for (const card of await cards.all()) {
+      await card.scrollIntoViewIfNeeded();
+      const fits = await card.evaluate(element => {
+        const mat = element.querySelector(".mk-mat")!.getBoundingClientRect();
+        const sheet = element.querySelector(".mk-sheet")!.getBoundingClientRect();
+        return sheet.width > 0 && sheet.height > 0 && sheet.top >= mat.top - 1 &&
+          sheet.left >= mat.left - 1 && sheet.right <= mat.right + 1 && sheet.bottom <= mat.bottom + 1;
+      });
+      expect(fits, await card.innerText()).toBe(true);
+    }
+  }
+});
+
 for (const width of [360, 768, 1440]) {
   test(`public pages fit a ${width}px viewport and pass accessibility checks`, async ({
     page,

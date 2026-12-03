@@ -7,6 +7,7 @@ import { documentLanguage, documentText, languageNames } from "@/lib/documents/l
 import { Editor } from "@/lib/documents/Editor";
 import type { Draft } from "@/lib/documents/model";
 import { publicPath } from "@/lib/i18n/public-site";
+import "./public-editor.css";
 
 export function Generator({ initial, toolsLabel }: { initial: Draft; toolsLabel: string }) {
   const query = useSearchParams();
@@ -23,20 +24,29 @@ export function Generator({ initial, toolsLabel }: { initial: Draft; toolsLabel:
     else params.set("lang", code);
     return params.size ? "/generator?" + params : "/generator";
   }
+  const homeUrl = publicPath(lang, "/");
+  const toolsUrl = publicPath(lang, "/tools");
+  const languageLinks = Object.entries(languageNames).map(([code, name]) => (
+    <Link key={code} lang={code} hrefLang={code} href={languageUrl(code)} scroll={false}
+      aria-current={code === lang ? "page" : undefined}>{name}</Link>
+  ));
   return (
     <main className="doc-shell doc-public" lang={lang} dir={dir}>
-      <nav>
-        <Link href={lang === "en" ? "/" : "/" + lang} className="doc-brand"><BrandMark /> FAKTURAS</Link>
-        <Link href={publicPath(lang,"/tools")}>{toolsLabel}</Link>
-      </nav>
+      <header className="editor-mast">
+        <Link href={homeUrl} className="doc-brand"><BrandMark /> FAKTURAS</Link>
+        <nav className="editor-desktop-nav" aria-label={t("Language")}>
+          <Link href={toolsUrl}>{toolsLabel}</Link>
+          {languageLinks}
+        </nav>
+        <details key={lang} className="editor-menu">
+          <summary aria-label={{en:"Menu",fr:"Menu",es:"Menú",ar:"القائمة",de:"Menü"}[lang]}>
+            <span aria-hidden="true" className="editor-menu-icon"/>
+          </summary>
+          <nav aria-label={t("Language")}><Link href={toolsUrl}>{toolsLabel}</Link>{languageLinks}</nav>
+        </details>
+      </header>
       <h1>{t("Invoice generator")}</h1>
       <p>{t("Customize your invoice, check the preview and download a PDF.")}</p>
-      <nav className="doc-languages" aria-label={t("Language")}>
-        {Object.entries(languageNames).map(([code, name]) => (
-          <Link key={code} lang={code} href={languageUrl(code)} scroll={false}
-            aria-current={code === lang ? "page" : undefined}>{name}</Link>
-        ))}
-      </nav>
       <Editor language={lang} initial={initial} />
     </main>
   );

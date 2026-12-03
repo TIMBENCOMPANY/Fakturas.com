@@ -36,7 +36,8 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     ink = rgb(0.09, 0.09, 0.09),
     white = rgb(1, 1, 1);
   const contrast = foregroundOn(d.accent) === "#000000" ? rgb(0, 0, 0) : white;
-  const { layout, tableStyle } = templateFor(d.template);
+  const { layout, tableStyle, rules, tintedColumns, tintedTotal } = templateFor(d.template);
+  const tint = rgb(...channels.map(channel => 0.83 + 0.17 * channel) as [number,number,number]);
   let page = pdf.addPage([595, 842]),
     y = 788;
   const width = (s: string, size: number) => pdfTextRuns(s, rtl).reduce((sum, run) => sum + font.widthOfTextAtSize(run, size), 0);
@@ -118,6 +119,9 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     if (layout === "sidebar")
       page.drawRectangle({ x: rtl ? 583 : 0, y: 0, width: 12, height: 842, color: accent });
   }
+  for (const [x, top, w, h] of rules) {
+    page.drawRectangle({x: rtl ? 595 - x - w : x, y:842 - top - h, width:w, height:h, color:accent});
+  }
   page.drawLine({
     start: { x: 40, y: 740 },
     end: { x: 555, y: 740 },
@@ -150,7 +154,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   y -= 16;
   function tableHead() {
     ensure(46);
-    if (tableStyle === "compact")
+    if (tableStyle === "compact" && !tintedColumns)
       page.drawLine({
         start: { x: 40, y: y - 5 },
         end: { x: 555, y: y - 5 },
@@ -163,7 +167,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
         y: y - 6,
         width: 515,
         height: 20,
-        color: rgb(0.94, 0.94, 0.94),
+        color: tintedColumns ? tint : rgb(0.94, 0.94, 0.94),
       });
     draw(t("Description"), 45, y, 9);
     numericCell(t("Qty"), 287, 42, y, 9);
@@ -218,6 +222,9 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   for (const [index, row] of rows.entries()) {
     const isTotal = index === rows.length - 1;
     if (isTotal) {
+      if (tintedTotal) page.drawRectangle({
+        x: rtl ? 40 : start - 5, y:y - 12, width:560 - start, height:25, color:tint,
+      });
       page.drawLine({
         start: { x: rtl ? 40 : start - 5, y: y + 13 },
         end: { x: rtl ? 600 - start : 555, y: y + 13 },

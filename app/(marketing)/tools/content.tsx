@@ -3,6 +3,11 @@ import { toolLabels, isToolSlug, toolSlugs } from "@/lib/i18n/invoice-tools";
 import { productPath, publicPath, type PublicLanguage } from "@/lib/i18n/public-site";
 import { Calculator } from "./calculator-loader";
 import { copy } from "../copy";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { Calculator as CalculatorIcon } from "@phosphor-icons/react/dist/ssr/Calculator";
+import { Percent } from "@phosphor-icons/react/dist/ssr/Percent";
+import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
+import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 
 export function toolPageInfo(lang: PublicLanguage, path: string) {
   const text = toolLabels[lang];
@@ -29,16 +34,20 @@ export function ToolPage({ lang, path }: { lang: PublicLanguage; path: string })
         <p>{slug === "vat-calculator" ? text.vatExample : text.discountExample}</p>
         <p>{text.rounding}</p>
       </section>
-    </> : <div className="mk-tool-directory">
-      {toolSlugs.map(tool => {
+    </> : <div className="tool-collection">
+      {[{href:productPath(lang,"/generator"),title:copy[lang].nav[4],description:copy[lang].features[0][1],Icon:FileText},
+        {href:publicPath(lang,"/templates"),title:copy[lang].library[3],description:copy[lang].library[4],Icon:Stack},
+        ...toolSlugs.map(tool => {
         const href = "/tools/" + tool;
         const toolInfo = toolPageInfo(lang,href)!;
-        return <article key={tool}>
-          <h2><Link href={publicPath(lang,href)}>{toolInfo.title}</Link></h2>
-          <p>{toolInfo.description}</p>
-        </article>;
-      })}
+        return {href:publicPath(lang,href),title:toolInfo.title,description:toolInfo.description,Icon:tool==="vat-calculator"?CalculatorIcon:Percent};
+      })].map(({href,title,description,Icon})=>
+        <article key={href}>
+          <Icon size={30} aria-hidden="true"/>
+          <h2><Link prefetch={false} href={href}>{title}<ArrowUpRight aria-hidden="true" size={19}/></Link></h2>
+          <p>{description}</p>
+        </article>)}
     </div>}
-    {generator}
+    {isToolSlug(slug) && generator}
   </section>;
 }
