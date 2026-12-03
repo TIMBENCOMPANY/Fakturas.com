@@ -2,6 +2,8 @@
 
 ## V2 product review
 
+The owner approved the V2 privacy notice on December 4, 2026 for English, French, Spanish, Arabic and German. All five versions cover device storage, PDF rendering, local calculators, request limits and disabled analytics.
+
 The V2 candidate starts from the reviewed public design commit `a992c77`. Local acceptance covers each new document type and calculator, browser-only draft storage, print modes, logo upload, QR encoding, multilingual URLs and the public route inventory. Review the revised draft-storage notice with the screenshots before approving a production build. Existing production PDF admission and the private SaaS routes retain their release gates.
 
 The six additions bring the sitemap to 135 public URLs. QR destinations were decoded from sampled Light, Dark and Eco Print PDFs, and a four-page Dark export retained its footer on every page. Chrome print checks covered A4, RTL Letter and 100 line items. Local draft storage requires an explicit save and an explicit restore; delete removes the browser copy. Paid tiers are marked Coming Soon. The production domain continues to serve the previously approved release until the owner approves promotion.

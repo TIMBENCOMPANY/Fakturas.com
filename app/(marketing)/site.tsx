@@ -104,7 +104,7 @@ export function PublicPage({lang,path}: Props) {
   if (path === "/") content = <Home lang={lang}/>;
   else if (toolPageInfo(lang,path)) content = <ToolPage lang={lang} path={path}/>;
   else if (path === "/pricing") content = <Pricing lang={lang}/>;
-  else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body],i)=><section key={title}><h2>{title}</h2><p>{body}</p>{i===0 && <p>{productCopy[lang].local}</p>}</section>)}</article>;
+  else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</article>;
   else if (path === "/terms") content = <article className="mk-wrap mk-interior mk-policy">
     <h1>{launchTerms[lang].title}</h1>
     {launchTerms[lang].sections.map(([title,body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
