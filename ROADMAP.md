@@ -2,6 +2,8 @@
 
 ## Invoice trust preparation
 
+The isolated preview database now has the trust migration. Synthetic issuer, QR, digest, credit-note, isolation, fraud, revocation and scoped recovery checks passed on 4 December 2026. See the [staging evidence, retention proposal and remaining activation gates](VERIFIED-STAGING.md). The migration filename matches the version recorded by the preview migration service.
+
 The local trust branch adds review-bound issuance, immutable snapshot and rendition digests, QR verification, credit-note links, incident reporting and revocation. Public rollout requires the isolated hosted drill, role provisioning, operational privacy review and country acceptance described in [the trust architecture](INVOICE-TRUST.md). Provider activation and deployment require separate approval.
 
 ## Public interface polish

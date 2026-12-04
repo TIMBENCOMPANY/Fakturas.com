@@ -117,6 +117,7 @@
   background: #ffce72;
 }
 .mk .mk-secondary {
+  transition-property: border-color;
   border: 1px solid #4a4844;
   background: #1a1918;
   color: #f6f4ef;
