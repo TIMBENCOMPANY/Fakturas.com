@@ -1,0 +1,33 @@
+name: Pilot Auth and settlement concurrency
+on:
+  push:
+    branches: [qa/v3-auth-concurrency]
+permissions:
+  contents: read
+concurrency:
+  group: pilot-auth-concurrency
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reserve disposable loopback ports before downloads
+        run: |
+          reserved=$(sysctl -n net.ipv4.ip_local_reserved_ports)
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}55321-55329"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Exercise real GoTrue, PostgREST and PostgreSQL on loopback
+        run: node scripts/pilot-stack-validation.mjs
