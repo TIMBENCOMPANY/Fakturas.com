@@ -17,3 +17,7 @@ The database credential stays inside the Edge Function. Vercel Production needs 
 ## Recovery
 
 Pin the source SHA, dependency lockfile, Edge Function, quota schema, Vercel workload binding and current domain assignment. After approval, recreate an empty quota project using the release checklist, bind its fresh counters to the correct environment and monitor rate-limited responses. Users retain their own PDF downloads. Do not import customer tables, archives or historical client tags into the quota project. The previous SaaS architecture and offsite recovery procedure apply before reopening persistent workspaces. [Workspace architecture](https://github.com/TIMBENCOMPANY/Fakturas.com/blob/7040387/ARCHITECTURE.md) · [Workspace backup policy](BACKUPS.md)
+
+## Invoice trust boundary
+
+The optional invoice trust layer uses authenticated issuance, reviewer-controlled KYB decisions and separate lookup and renderer roles. See [invoice trust architecture](INVOICE-TRUST.md) for the protocol, evidence, privacy boundary and market-specific integration design.

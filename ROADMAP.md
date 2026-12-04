@@ -1,5 +1,9 @@
 # FAKTURAS delivery roadmap
 
+## Invoice trust preparation
+
+The local trust branch adds review-bound issuance, immutable snapshot and rendition digests, QR verification, credit-note links, incident reporting and revocation. Public rollout requires the isolated hosted drill, role provisioning, operational privacy review and country acceptance described in [the trust architecture](INVOICE-TRUST.md). Provider activation and deployment require separate approval.
+
 ## Public interface polish
 
 The feature branch adds tab-scoped website appearance, grouped tools, a keyboard-accessible full-page template preview and twenty localized About, Help, Contact and FAQ URLs. Homepage counts come from the supported templates, currencies and languages. The footer links to the verified project and status repositories. The contact page directs invoice recipients to the issuer and keeps the reserved mailbox unpublished. The owner published Google’s DNS verification record. Search Console confirmed domain ownership and successfully processed the production sitemap with 135 discovered URLs. The candidate adds 20 URLs to that same sitemap. A dedicated GA4 account still requires explicit authorization to provision. The published privacy notice keeps live Analytics collection disabled.

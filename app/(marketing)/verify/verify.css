@@ -1,0 +1,14 @@
+.invoice-verifier { color: var(--foreground, inherit); }
+.invoice-verifier > a { font-weight: 800; letter-spacing: .08em; }
+.invoice-verifier > select { margin-inline-start: 1.25rem; }
+.invoice-verifier h1 { margin-block: 2rem .6rem; font-size: clamp(2rem, 6vw, 3.25rem); font-weight: 700; line-height: 1.12; }
+.invoice-verifier p { margin-block: .9rem; }
+.invoice-verifier label, .invoice-verifier details { display: block; border-block-start: 1px solid currentColor; margin-block-start: 1.5rem; padding-block: 1rem; }
+.invoice-verifier input { display: block; max-width: 100%; margin-block: .5rem; }
+.invoice-verifier button, .invoice-verifier select { padding: .5rem .85rem; border: 1px solid currentColor; border-radius: .5rem; font: inherit; }
+.invoice-verifier select { color: CanvasText; background: Canvas; }
+.invoice-verifier button { background: #f5bb48; color: #000; font-weight: 650; cursor: pointer; }
+.invoice-verifier button:disabled { opacity: .65; }
+.invoice-verifier summary { cursor: pointer; }
+.invoice-verifier details button { margin: .5rem; }
+.invoice-verifier :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

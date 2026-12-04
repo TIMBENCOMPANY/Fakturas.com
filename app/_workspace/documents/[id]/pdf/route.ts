@@ -1,5 +1,5 @@
 import { requireWorkspace } from "@/lib/db/server";
-import { renderPdf } from "@/lib/documents/pdf";
+import { issuedPdf } from "@/lib/trust/issued-pdf";
 export const dynamic = "force-dynamic";
 export async function GET(
   _: Request,
@@ -15,7 +15,7 @@ export async function GET(
     .maybeSingle();
   if (!data) return new Response("Unavailable", { status: 404 });
   return new Response(
-    new Uint8Array(await renderPdf(data.payload, data.number)),
+    new Uint8Array(await issuedPdf(db,workspace.id,id,data)),
     {
       headers: {
         "Content-Type": "application/pdf",

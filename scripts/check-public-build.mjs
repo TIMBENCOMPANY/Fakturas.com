@@ -11,6 +11,7 @@ const expected = [
   "/_not-found/page", "/_global-error/page", "/robots.txt/route", "/sitemap.xml/route",
   "/(marketing)/page", "/(marketing)/pricing/page", "/(marketing)/privacy/page", "/(marketing)/terms/page",
   "/(marketing)/templates/page", "/(marketing)/templates/[slug]/page",
+  "/(marketing)/verify/page", "/(marketing)/verify/check/route",
   ...["about","help","contact","faq"].map(slug => "/(marketing)/"+slug+"/page"),
   "/(marketing)/tools/page", "/(marketing)/tools/[slug]/page",
   "/[locale]/[[...sections]]/page", "/generator/page", "/api/document-pdf/route",

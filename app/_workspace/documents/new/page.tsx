@@ -20,7 +20,7 @@ export const metadata = { title: "Document builder" };
 export default async function NewDocument({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string; copy?: string; draft?: string }>;
+  searchParams: Promise<{ kind?: string; copy?: string; draft?: string; credit?: string }>;
 }) {
   const { db, workspace: w, role } = await requireWorkspace();
   const lang = documentLanguage(w.locale);
@@ -63,7 +63,7 @@ export default async function NewDocument({
     if (!/^[0-9a-f-]{36}$/i.test(query.copy)) notFound();
     const source = await db
       .from("documents")
-      .select("payload")
+      .select("number,payload")
       .eq("workspace_id", w.id)
       .eq("id", query.copy)
       .maybeSingle();
@@ -72,6 +72,12 @@ export default async function NewDocument({
     const snapshot = source.data.payload as Draft;
     validateDraft(snapshot);
     draft = { ...snapshot, date: draft.date, due: draft.due };
+    if(query.credit==="1"){
+      if(snapshot.kind!=="invoice" || snapshot.documentType) notFound();
+      draft.documentType="credit-note";
+      draft.originalDocumentId=query.copy;
+      draft.originalNumber=source.data.number;
+    }
   }
   draft.kind = query.kind === "quote" ? "quote" : "invoice";
   const draftId = query.draft || crypto.randomUUID();

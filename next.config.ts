@@ -7,6 +7,7 @@ const privatePaths = [
   "/api/:path*",
   "/workspace/:path*",
   "/share/:path*",
+  "/verify/:path*",
 ];
 const config: NextConfig = {
   poweredByHeader: false,
@@ -35,6 +36,7 @@ const config: NextConfig = {
         ],
       },
       { source: "/api/document-pdf", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      { source:"/verify/:path*",headers:[{key:"Referrer-Policy",value:"no-referrer"},{key:"Cache-Control",value:"private, no-store"}] },
       ...protectedPaths.map((source) => ({
         source,
         headers: [

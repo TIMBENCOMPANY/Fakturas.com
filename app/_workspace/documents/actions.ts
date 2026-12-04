@@ -75,8 +75,8 @@ export async function emailDocument(id: string) {
         : "This document is unavailable for delivery.",
     };
   try {
-    const { renderPdf } = await import("@/lib/documents/pdf");
-    const pdf = await renderPdf(d.payload, d.number);
+    const { issuedPdf } = await import("@/lib/trust/issued-pdf");
+    const pdf = await issuedPdf(db,workspace.id,id,d);
     const result = await fetch("https://api.resend.com/emails", {
       method: "POST",
       redirect: "error",

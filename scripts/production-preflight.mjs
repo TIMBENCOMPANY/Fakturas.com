@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 const betaRef = "kpakzksduzbqkykhcwyu";
-const optionalProviders = ["RESEND_ENABLED", "OPENAI_DRAFTS_ENABLED", "PADDLE_BILLING_ENABLED", "STRIPE_BILLING_ENABLED"];
+const optionalProviders = ["RESEND_ENABLED", "OPENAI_DRAFTS_ENABLED", "PADDLE_BILLING_ENABLED", "STRIPE_BILLING_ENABLED","FAKTURAS_TRUST_ENABLED"];
 
 export function productionPreflight(env, approvedProject) {
   const issues = [];

@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireWorkspace } from "@/lib/db/server";
-import { renderPdf } from "@/lib/documents/pdf";
+import { issuedPdf } from "@/lib/trust/issued-pdf";
 export async function archivePdf(form: FormData) {
   const { db, workspace, role } = await requireWorkspace();
   if (role !== "owner") redirect("/workspace/archive?error=permission");
@@ -14,7 +14,7 @@ export async function archivePdf(form: FormData) {
     .eq("id", id)
     .maybeSingle();
   if (!data) redirect("/workspace/archive?error=document");
-  const bytes = await renderPdf(data.payload, data.number);
+  const bytes = await issuedPdf(db,workspace.id,id,data);
   const { error } = await db.storage
     .from("fakturas-documents")
     .upload(workspace.id + "/" + id + ".pdf", bytes, {

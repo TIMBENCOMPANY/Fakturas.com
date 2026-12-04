@@ -10,7 +10,7 @@ import { pdfTextRuns } from "./pdf-text";
 import { documentTitle, displaysDueDate, logoPng, printLabels, totalTitle } from "./document-style";
 import { documentQr } from "./qr";
 
-export async function renderPdf(d: Draft, issuedNumber?: string) {
+export async function renderPdf(d: Draft, issuedNumber?: string, verifiedId?: string) {
   const totals = validateDraft(d);
   const lang = documentLanguage(d.language);
   const rtl = lang === "ar";
@@ -273,8 +273,10 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     para(d.paymentDetails);
     y -= 8;
   }
-  const qr = documentQr(d.qrUrl);
-  if (qr) {
+  if (issuedNumber && d.documentType==="credit-note" && d.originalNumber) para(d.originalNumber,10);
+  for (const [target,verification] of [[d.qrUrl,false],[verifiedId && "https://fakturas.com/verify#"+verifiedId,true]] as const) {
+    const qr = documentQr(target);
+    if (!qr) continue;
     const side = 92, unit = side / qr.size;
     ensure(side+27);
     const x = rtl ? 555-side : 40;
@@ -283,7 +285,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       page.drawRectangle({x:x+run.x*unit,y:y-(run.y+1)*unit,width:run.length*unit,height:unit,color:rgb(0,0,0)});
     }
     y -= side+12;
-    para(new URL(qr.target).host,8);
+    para(verification ? "fakturas.com/verify" : new URL(qr.target).host,8);
   }
   if (d.signature) {
     ensure(50);

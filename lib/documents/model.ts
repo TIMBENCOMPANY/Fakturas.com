@@ -35,6 +35,8 @@ export type Item = {
   vat: string;
 };
 export type Draft = {
+  originalDocumentId?: string;
+  originalNumber?: string;
   mode?: "light" | "dark" | "eco";
   logo?: string;
   signature?: string;
