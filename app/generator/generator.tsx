@@ -1,4 +1,6 @@
 "use client";
+import {ThemeControl} from "../theme-control";
+import {guide} from "@/lib/i18n/public-guide";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -38,6 +40,7 @@ export function Generator({ initial, toolsLabel }: { initial: Draft; toolsLabel:
           <Link href={toolsUrl}>{toolsLabel}</Link>
           {languageLinks}
         </nav>
+        <ThemeControl label={guide[lang].light}/>
         <details key={lang} className="editor-menu">
           <summary aria-label={{en:"Menu",fr:"Menu",es:"Menú",ar:"القائمة",de:"Menü"}[lang]}>
             <span aria-hidden="true" className="editor-menu-icon"/>

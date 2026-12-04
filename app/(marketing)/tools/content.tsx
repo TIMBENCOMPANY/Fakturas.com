@@ -1,3 +1,10 @@
+import {guide} from "@/lib/i18n/public-guide";
+import {Receipt} from "@phosphor-icons/react/dist/ssr/Receipt";
+import {NotePencil} from "@phosphor-icons/react/dist/ssr/NotePencil";
+import {FileMinus} from "@phosphor-icons/react/dist/ssr/FileMinus";
+import {FileDashed} from "@phosphor-icons/react/dist/ssr/FileDashed";
+import {ChartLineUp} from "@phosphor-icons/react/dist/ssr/ChartLineUp";
+import {Scales} from "@phosphor-icons/react/dist/ssr/Scales";
 import Link from "next/link";
 import { toolLabels, toolSlugs } from "@/lib/i18n/invoice-tools";
 import { documentKind, extraTool } from "@/lib/i18n/additional-tools";
@@ -43,20 +50,18 @@ export function ToolPage({ lang, path }: { lang: PublicLanguage; path: string })
         <p>{slug === "vat-calculator" ? text.vatExample : text.discountExample}</p>
         <p>{text.rounding}</p>
       </section>
-    </> : <div className="tool-collection">
-      {[{href:productPath(lang,"/generator"),title:copy[lang].nav[4],description:copy[lang].features[0][1],Icon:FileText},
-        {href:publicPath(lang,"/templates"),title:copy[lang].library[3],description:copy[lang].library[4],Icon:Stack},
-        ...toolSlugs.map(tool => {
-        const href = "/tools/" + tool;
-        const toolInfo = toolPageInfo(lang,href)!;
-        return {href:publicPath(lang,href),title:toolInfo.title,description:toolInfo.description,Icon:documentKind(tool)?FileText:tool.includes("discount")||tool.includes("margin")?Percent:CalculatorIcon};
-      })].map(({href,title,description,Icon})=>
-        <article key={href}>
-          <Icon size={30} aria-hidden="true"/>
-          <h2><Link prefetch={false} href={href}>{title}<ArrowUpRight aria-hidden="true" size={19}/></Link></h2>
-          <p>{description}</p>
-        </article>)}
-    </div>}
+    </> : <ToolDirectory lang={lang}/>}
     {slug && !kind && generator}
   </section>;
+}
+
+const toolIcons = {"quote-generator":NotePencil,"receipt-generator":Receipt,"proforma-invoice-generator":FileDashed,"credit-note-generator":FileMinus,"vat-calculator":CalculatorIcon,"invoice-discount-calculator":Percent,"sales-tax-calculator":Scales,"profit-margin-calculator":ChartLineUp};
+function ToolDirectory({lang}:{lang:PublicLanguage}) {
+  const g=guide[lang],c=copy[lang];
+  const tools=toolSlugs.map(slug=>{
+    const path="/tools/"+slug;
+    return {...toolPageInfo(lang,path)!,href:publicPath(lang,path),doc:Boolean(documentKind(slug)),Icon:toolIcons[slug as keyof typeof toolIcons]};
+  });
+  const invoice={title:c.nav[4],description:c.features[0][1],href:productPath(lang,"/generator"),Icon:FileText};
+  return <>{[ {title:g.generators,items:[invoice,...tools.filter(tool=>tool.doc)]}, {title:g.calculators,items:tools.filter(tool=>!tool.doc)} ].map(group=><section key={group.title} className="tool-group"><h2>{group.title}</h2><div className="tool-collection">{group.items.map(({href,title,description,Icon})=><article key={href}><Icon size={24} aria-hidden="true"/><h3><Link href={href} prefetch={false}>{title} <ArrowUpRight size={15}/></Link></h3><p>{description}</p></article>)}</div></section>)}<a className="directory-library" href={publicPath(lang,"/templates")}><Stack size={20}/>{c.library[3]} <ArrowUpRight size={16}/></a></>;
 }
