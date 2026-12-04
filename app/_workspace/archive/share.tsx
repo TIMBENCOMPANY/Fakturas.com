@@ -19,7 +19,7 @@ export function ArchiveShare({ name, locale }: { name: string; locale: string })
           {t("Shareable download link")}
           <input
             readOnly
-            value={result.url}
+            value={result.url.startsWith("/") ? new URL(result.url, window.location.origin).href : result.url}
             onFocus={(e) => e.target.select()}
           />
         </label>

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { renderPdf } from "@/lib/documents/pdf";
+import { readArchiveShare } from "@/lib/trust/archive-privacy";
 export const dynamic = "force-dynamic";
 export async function GET(
   _: Request,
@@ -11,6 +12,12 @@ export async function GET(
     "Referrer-Policy": "no-referrer",
     "X-Robots-Tag": "noindex, nofollow",
   };
+  if (token.startsWith("a-") && process.env.FAKTURAS_TRUST_ENABLED === "true") {
+    try {
+      return new Response(new Uint8Array(await readArchiveShare(token)), {headers:{...headers,
+        "Content-Type":"application/pdf","Content-Disposition":'attachment; filename="archive.pdf"',"X-Content-Type-Options":"nosniff"}});
+    } catch { return new Response("Unavailable", {status:404,headers}); }
+  }
   if (
     !/^[a-f0-9]{64}$/.test(token) ||
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireWorkspace } from "@/lib/db/server";
 import { issuedPdf } from "@/lib/trust/issued-pdf";
+import { archiveShareToken, encryptArchive } from "@/lib/trust/archive-privacy";
 export async function archivePdf(form: FormData) {
   const { db, workspace, role } = await requireWorkspace();
   if (role !== "owner") redirect("/workspace/archive?error=permission");
@@ -15,10 +16,13 @@ export async function archivePdf(form: FormData) {
     .maybeSingle();
   if (!data) redirect("/workspace/archive?error=document");
   const bytes = await issuedPdf(db,workspace.id,id,data);
+  const path = workspace.id + "/" + id + ".pdf";
+  const verified = process.env.FAKTURAS_TRUST_ENABLED === "true";
   const { error } = await db.storage
     .from("fakturas-documents")
-    .upload(workspace.id + "/" + id + ".pdf", bytes, {
-      contentType: "application/pdf",
+    .upload(path, verified ? encryptArchive(bytes,path) : bytes, {
+      contentType: verified ? "application/octet-stream" : "application/pdf",
+      cacheControl: "0",
       upsert: false,
     });
   if (error) redirect("/workspace/archive?error=save");
@@ -51,7 +55,11 @@ export async function makeArchiveLink(
   const { data, error } = await db.storage
     .from("fakturas-documents")
     .createSignedUrl(workspace.id + "/" + name, 600, { download: true });
-  return error
-    ? { url: "", error: "Unable to create this link." }
-    : { url: data.signedUrl, error: "" };
+  if (error) return { url: "", error: "Unable to create this link." };
+  if (process.env.FAKTURAS_TRUST_ENABLED !== "true") return {url:data.signedUrl,error:""};
+  const path = workspace.id + "/" + name;
+  const archived = await db.storage.from("fakturas-documents").download(path,{cacheNonce:crypto.randomUUID()});
+  if (!archived.data) return {url:"",error:"Unable to create this link."};
+  const token = archiveShareToken(path,data.signedUrl,new Uint8Array(await archived.data.arrayBuffer()));
+  return {url:"/share/"+token,error:""};
 }
