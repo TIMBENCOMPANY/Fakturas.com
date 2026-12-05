@@ -27,12 +27,13 @@ const config: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'",
-          },
+
         ],
+      },
+      {
+        // The isolated measurement frame sets its own restrictive policy.
+        source: "/:path((?!metrics-frame$).*)",
+        headers: [{key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'"}],
       },
       { source: "/api/document-pdf", headers: [{ key: "Cache-Control", value: "no-store" }] },
       ...protectedPaths.map((source) => ({

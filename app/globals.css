@@ -105,3 +105,9 @@ html[data-theme=light] .doc-public :is(.doc-preview,.doc-zoom){background:#e8e5d
 html[data-theme=light] .doc-public :is(.doc-preview-bar span,.doc-mobile-jump){color:#674900}
 .doc-public .editor-mast{position:sticky;top:0;z-index:5;background:#101011}.editor-mast .theme-toggle{margin-inline-start:auto}
 }
+
+.analytics-choice { margin: 1rem auto; padding-inline: 1rem; max-width: 72rem; font-size: .9rem; }
+.analytics-choice summary { cursor: pointer; width: fit-content; }
+.analytics-choice p { max-width: 68ch; margin-block: .6rem; }
+.analytics-choice a { text-decoration: underline; }
+.analytics-choice button { cursor: pointer; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .4rem; padding: .5rem .85rem; margin-inline-end: .5rem; }

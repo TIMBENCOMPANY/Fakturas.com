@@ -1,6 +1,8 @@
+import {publicAnalyticsEnabled} from "@/lib/analytics/enabled";
 import {PreviewDialog} from "./preview-dialog";
 import {ThemeControl} from "../theme-control";
 import {guide, guidePaths} from "@/lib/i18n/public-guide";
+import {contactCopy, contactEmail, officialProfiles} from "@/lib/i18n/public-contact";
 import {currencies} from "@/lib/documents/model";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -53,6 +55,18 @@ function Brand({lang}: {lang: PublicLanguage}) {
   return <Link prefetch={false} className="mk-brand" href={publicPath(lang,"/")} aria-label={copy[lang].a11y[3]}><Image src="/brand/fakturas-mark.png" alt="" width={36} height={36}/><span>FAKTURAS</span></Link>;
 }
 
+function ContactEmail() {
+  return <a href={`mailto:${contactEmail}`}><bdi dir="ltr">{contactEmail}</bdi></a>;
+}
+
+function ContactSection({lang, purpose}: {lang: PublicLanguage; purpose: "contact" | "privacy" | "terms"}) {
+  return <section className="contact-section">
+    {purpose !== "contact" && <h2>{guide[lang].contact}</h2>}
+    <p>{contactCopy[lang][purpose]}</p>
+    <ContactEmail/>
+  </section>;
+}
+
 function Shell({lang,path,children}: Props & {children: ReactNode}) {
   const c = copy[lang];
   const g=guide[lang];
@@ -76,7 +90,13 @@ function Shell({lang,path,children}: Props & {children: ReactNode}) {
         [g.resources,[[g.about,publicPath(lang,"/about")],[g.help,publicPath(lang,"/help")],[g.faq,publicPath(lang,"/faq")],[g.contact,publicPath(lang,"/contact")]]],
         [g.legal,[[c.nav[3],publicPath(lang,"/privacy")],[launchTerms[lang].title,publicPath(lang,"/terms")]]]
       ] as const).map(([label,items])=><nav key={label} aria-label={label}><strong>{label}</strong>{items.map(([name,href])=><a key={href} href={href}>{name}</a>)}</nav>)}
-      <div className="footer-base"><span>Fakturas.com</span><a href="https://github.com/TIMBENCOMPANY/Fakturas.com">GitHub ↗</a><a href="https://github.com/TIMBENCOMPANY/fakturas-status/actions">{g.status} ↗</a></div>
+      <div className="footer-base">
+        <ContactEmail/>
+        <nav className="footer-social" aria-label={contactCopy[lang].social}>
+          {officialProfiles.map(profile => <a key={profile.url} href={profile.url} rel="me">{profile.name}</a>)}
+        </nav>
+        <a href="https://github.com/TIMBENCOMPANY/Fakturas.com">GitHub ↗</a><a href="https://github.com/TIMBENCOMPANY/fakturas-status/actions">{g.status} ↗</a>
+      </div>
     </div></footer>
   </div>;
 }
@@ -90,7 +110,7 @@ function Home({lang}: {lang:PublicLanguage}) {
   const v = productCopy[lang];
   const faq = c.faq;
   return <>
-    <JsonLd value={{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":origin+"/#organization",name:"FAKTURAS",url:origin+"/",logo:origin+"/brand/fakturas-mark.png"},{"@type":"WebApplication",name:"FAKTURAS",url:origin+publicPath(lang,"/"),inLanguage:lang,applicationCategory:"BusinessApplication",operatingSystem:"Web",featureList:c.features.map(([title])=>title),publisher:{"@id":origin+"/#organization"}}]}}/>
+    <JsonLd value={{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":origin+"/#organization",name:"FAKTURAS",url:origin+"/",logo:origin+"/brand/fakturas-mark.png",email:contactEmail,sameAs:officialProfiles.map(profile=>profile.url)},{"@type":"WebApplication",name:"FAKTURAS",url:origin+publicPath(lang,"/"),inLanguage:lang,applicationCategory:"BusinessApplication",operatingSystem:"Web",featureList:c.features.map(([title])=>title),publisher:{"@id":origin+"/#organization"}}]}}/>
     <section className="mk-hero"><div className="mk-wrap mk-hero-grid"><div className="mk-intro">
       <h1>{c.hero[0]}<br/><em>{c.hero[1]}</em></h1><p>{c.hero[2]}</p>
       <div className="mk-actions"><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={17} weight="bold"/></Link><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/tools")}>{toolLabels[lang].hub}</Link></div>
@@ -117,6 +137,7 @@ export function PublicPage({lang,path}: Props) {
     const [title,intro]=guideEntry(lang,path);
     const g=guide[lang];
     content=<article className="mk-wrap mk-interior mk-policy guide-page"><h1>{title}</h1><p>{intro}</p>
+      {path==="/contact" && <ContactSection lang={lang} purpose="contact"/>}
       {path==="/about" && <section><h2>{c.features[0][0]}</h2><p>{productCopy[lang].pricing}</p><a className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]}</a></section>}
       {path==="/help" && <ol>{productCopy[lang].steps.map(([name,body])=><li key={name}><h2>{name}</h2><p>{body}</p></li>)}</ol>}
       {path==="/faq" && <>{c.faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}<JsonLd value={{"@context":"https://schema.org","@type":"FAQPage",mainEntity:c.faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}}/></>}
@@ -125,10 +146,18 @@ export function PublicPage({lang,path}: Props) {
   }
   else if (toolPageInfo(lang,path)) content = <ToolPage lang={lang} path={path}/>;
   else if (path === "/pricing") content = <Pricing lang={lang}/>;
-  else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy"><h1>{c.privacy}</h1>{c.policy.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</article>;
+  else if (path === "/privacy") content = <article className="mk-wrap mk-interior mk-policy">
+    <h1>{c.privacy}</h1>
+    {c.policy.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+    <section><h2>{c.analytics.title}</h2><p>{publicAnalyticsEnabled() ? c.analytics.enabled : c.analytics.disabled}</p>
+      <a href="https://policies.google.com/privacy" rel="noreferrer">{c.analytics.provider}</a>
+    </section>
+    <ContactSection lang={lang} purpose="privacy"/>
+  </article>;
   else if (path === "/terms") content = <article className="mk-wrap mk-interior mk-policy">
     <h1>{launchTerms[lang].title}</h1>
     {launchTerms[lang].sections.map(([title,body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+    <ContactSection lang={lang} purpose="terms"/>
     <Link href={publicPath(lang,"/privacy")}>{c.privacy}</Link>
   </article>;
   else if (path === "/templates") content = <section className="mk-wrap mk-interior"><h1>{c.library[3]}</h1><p>{c.library[4]}</p><div className="mk-cards">{templates.map(t=><TemplateCard key={t.id} lang={lang} template={t}/>)}</div></section>;
@@ -137,7 +166,7 @@ export function PublicPage({lang,path}: Props) {
     if (index < 0) throw Error("Unknown template route.");
     const t = templates[index];
     content = <section className="mk-wrap mk-interior"><JsonLd value={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[[publicPath(lang,"/"),"FAKTURAS"],[publicPath(lang,"/templates"),c.library[3]],[publicPath(lang,path),t.name]].map(([href,name],i)=>({"@type":"ListItem",position:i+1,item:origin+href,name}))}}/>
-      <Link prefetch={false} className="mk-back" href={publicPath(lang,"/templates")}><ArrowLeft/>{c.library[5]}</Link><div className="mk-detail"><div><div className="mk-kicker"><i/>{c.library[7]}</div><h1>{t.name}<em>.</em></h1><p>{c.details[index]}</p><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator?template="+t.id)}>{c.library[6]} <ArrowRight size={17}/></Link><PreviewDialog label={guide[lang].preview} title={t.name} close={{en:"Close",fr:"Fermer",es:"Cerrar",ar:"إغلاق",de:"Schließen"}[lang]}><Sheet lang={lang} template={t}/></PreviewDialog></div><Sheet lang={lang} template={t}/></div>
+      <Link prefetch={false} className="mk-back" href={publicPath(lang,"/templates")}><ArrowLeft/>{c.library[5]}</Link><div className="mk-detail"><div><div className="mk-kicker"><i/>{c.library[7]}</div><h1>{t.name}<em>.</em></h1><p>{c.details[index]}</p><Link prefetch={false} data-select-template="" className="mk-btn" href={productPath(lang,"/generator?template="+t.id)}>{c.library[6]} <ArrowRight size={17}/></Link><PreviewDialog label={guide[lang].preview} title={t.name} close={{en:"Close",fr:"Fermer",es:"Cerrar",ar:"إغلاق",de:"Schließen"}[lang]}><Sheet lang={lang} template={t}/></PreviewDialog></div><Sheet lang={lang} template={t}/></div>
     </section>;
   }
   const url = origin + publicPath(lang,path);

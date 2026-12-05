@@ -119,8 +119,31 @@ test("free pricing links directly to the four tools and localized terms", async 
     }
     await expect(page.locator("main form,main button")).toHaveCount(0);
     await page.locator("footer").locator('a[href="' + publicPath(lang,"/terms") + '"]').click();
-    await expect(page.locator("main h2")).toHaveCount(3);
-    await expect(page.locator("main a")).toHaveAttribute("href",publicPath(lang,"/privacy"));
+    await expect(page.locator("main h2")).toHaveCount(4);
+    await expect(page.locator('main a[href="' + publicPath(lang,"/privacy") + '"]')).toBeVisible();
+  }
+});
+
+test("public profiles, structured data and legal contacts agree in every language", async ({page}) => {
+  const profiles = [
+    "https://www.facebook.com/profile.php?id=61596918852792",
+    "https://www.instagram.com/fakturasofficial/",
+    "https://www.linkedin.com/company/fakturasofficial/",
+    "https://www.pinterest.com/FakturasOfficial/",
+  ];
+  for (const lang of publicLanguages) {
+    await page.goto(publicPath(lang, "/"));
+    const visibleProfiles = await page.locator("footer a[rel=me]").evaluateAll(links => links.map(link => link.getAttribute("href")));
+    expect(visibleProfiles).toEqual(profiles);
+    const entities = (await page.locator('script[type="application/ld+json"]').allTextContents())
+      .flatMap(json => JSON.parse(json)["@graph"] ?? []);
+    expect(entities.find(entity => entity["@type"] === "Organization")).toMatchObject({
+      email: "contact@fakturas.com", sameAs: profiles,
+    });
+    for (const path of ["/contact", "/privacy", "/terms"]) {
+      await page.goto(publicPath(lang, path));
+      await expect(page.locator('main a[href="mailto:contact@fakturas.com"]')).toHaveText("contact@fakturas.com");
+    }
   }
 });
 

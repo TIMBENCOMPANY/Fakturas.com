@@ -1,5 +1,6 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
+import {countPublicEvent} from "@/lib/analytics/client";
 import { useRouter } from "next/navigation";
 import {
   currencies,
@@ -58,6 +59,7 @@ export function Editor({
   const [requestId, setRequestId] = useState("");
   const [processingLogo,setProcessingLogo] = useState(false);
   const [zoom,setZoom] = useState(100);
+  const countedInvoice = useRef(false);
   const draft=history.current;
   const publicEditor=!save && !saveDraft;
   const l=editorLabels(language);
@@ -118,11 +120,20 @@ export function Editor({
           body: JSON.stringify(draft),
         });
         if (!res.ok) throw Error(await res.text());
-        const url = URL.createObjectURL(await res.blob());
+        const file = await res.blob();
+        if (file.size === 0 || file.type.split(";")[0] !== "application/pdf") throw Error("Unable to download PDF.");
+        const url = URL.createObjectURL(file);
         const a = document.createElement("a");
         a.href = url;
         a.download = (draft.documentType || draft.kind) + "-draft.pdf";
         a.click();
+        if (publicEditor) {
+          if (draft.kind === "invoice" && !draft.documentType && !countedInvoice.current) {
+            countedInvoice.current = true;
+            countPublicEvent("invoice_created");
+          }
+          countPublicEvent("pdf_download");
+        }
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
     } catch (err) {
@@ -236,6 +247,7 @@ export function Editor({
                 value={draft.template}
                 onChange={(e) => {
                   const t = templateFor(e.target.value);
+                  if (publicEditor && t.id !== draft.template) countPublicEvent("template_selected");
                   set((d) => ({ ...d, template: t.id, accent: t.accent }));
                   setRequestId("");
                 }}

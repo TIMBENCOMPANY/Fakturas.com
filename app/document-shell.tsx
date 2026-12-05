@@ -1,6 +1,9 @@
+import {publicAnalyticsEnabled} from "@/lib/analytics/enabled";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import {AnalyticsChoice} from "./analytics-choice";
+import {documentLanguage} from "@/lib/documents/language";
 
 const body = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
@@ -24,10 +27,11 @@ export const siteMetadata: Metadata = {
 };
 
 export default function DocumentShell({
-  children, locale = "en",
+  children, locale = "en", publicTools = false,
 }: {
   children: React.ReactNode;
   locale?: string;
+  publicTools?: boolean;
 }) {
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={body.variable}>
@@ -37,7 +41,7 @@ export default function DocumentShell({
             ? "/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2"
             : "/brand/fonts/manrope/manrope-latin-wght-normal.woff2"} />
       </head>
-      <body>{children}</body>
+      <body>{children}{publicTools && publicAnalyticsEnabled() && <AnalyticsChoice lang={documentLanguage(locale)}/>}</body>
     </html>
   );
 }

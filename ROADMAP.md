@@ -1,5 +1,11 @@
 # FAKTURAS delivery roadmap
 
+## Digital presence release · December 5, 2026
+
+The public candidate includes the interface polish from `4a83b50` on top of serving commit `c056fd3`. The monitored mailbox and four verified social accounts appear across the five public languages. GA4 property 567349495 uses stream 16482444325 and measurement ID G-NQ95J6SS1T. Enhanced measurement is off. Container GTM-N486WRQX holds unpublished version 2 for four allowlisted actions. The later historical notes about a reserved mailbox and outstanding Analytics provisioning describe prior releases. The V3 pilot and Verified stay on separate branches.
+
+Production approval, activation and live event verification are outstanding. See [release and rollback](RELEASE.md).
+
 ## Public interface polish
 
 The feature branch adds tab-scoped website appearance, grouped tools, a keyboard-accessible full-page template preview and twenty localized About, Help, Contact and FAQ URLs. Homepage counts come from the supported templates, currencies and languages. The footer links to the verified project and status repositories. The contact page directs invoice recipients to the issuer and keeps the reserved mailbox unpublished. The owner published Google’s DNS verification record. Search Console confirmed domain ownership and successfully processed the production sitemap with 135 discovered URLs. The candidate adds 20 URLs to that same sitemap. A dedicated GA4 account still requires explicit authorization to provision. The published privacy notice keeps live Analytics collection disabled.
@@ -17,7 +23,7 @@ The six additions bring the sitemap to 135 public URLs. QR destinations were dec
 The document shell preloads the self-hosted heading font for the page language. In three cold local mobile visits per language, median homepage LCP was 2.16 s (EN), 1.57 s (FR), 1.25 s (ES), 2.24 s (DE) and 1.14 s (AR). The slowest German run was 3.28 s. Chrome confirmed IBM Plex Sans Arabic rendered the Arabic headline. These measurements used a 390 px viewport, 4× CPU slowdown, 80 ms latency and 200 KB/s download throughput. Confirm field performance after launch.
 
 - For the URL-prefix property `https://fakturas.com/`, set the dedicated HTML verification token in `FAKTURAS_GSC_VERIFICATION` for the approved production build. For a domain property, use Google's DNS verification. Once the owner has access, submit `https://fakturas.com/sitemap.xml` and inspect one URL per locale. [Search Console ownership verification](https://support.google.com/webmasters/answer/9008080)
-- GA4 collection is disabled. Run `node scripts/check-ga4-readiness.mjs` offline to check the five synthetic public-page events. With a dedicated FAKTURAS stream ID and a server-side Measurement Protocol secret, use `--validate-with-google` to send synthetic data to Google's debug endpoint. Debug validation checks the payload format. Live reporting requires a separately approved collection and consent configuration. Exclude free-text fields, QR destinations, logos, document totals, signatures and query strings. [Google event validation](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events)
+- GA4 collection is disabled. Run `node scripts/check-ga4-readiness.mjs` offline to check the four synthetic public-tool actions. With a dedicated FAKTURAS stream ID and a server-side Measurement Protocol secret, use `--validate-with-google` to send synthetic data to Google's debug endpoint. Debug validation checks the payload format. Live reporting requires a separately approved collection and consent configuration. Exclude free-text fields, QR destinations, logos, document totals, signatures and query strings. [Google event validation](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events)
 
 ## Public design review
 

@@ -1,4 +1,5 @@
 "use client";
+import {useCalculatorMeasurement} from "./use-calculator-measurement";
 
 import { useState } from "react";
 import { calculate, currencies, emptyItem, money, type Currency } from "@/lib/documents/model";
@@ -37,7 +38,8 @@ export function Calculator({ lang, labels, tool }: Props) {
     // Omit totals while the inputs are incomplete or outside the supported range.
   }
 
-  return <div className="mk-calculator">
+  const markEdit = useCalculatorMeasurement(Boolean(totals), tool);
+  return <div className="mk-calculator" onChangeCapture={markEdit}>
     <div className="mk-tool-fields">
       <label>{labels.currency}<select value={currency} onChange={event => setCurrency(event.target.value as Currency)}>
         {Object.keys(currencies).map(code => <option key={code} value={code}>{code}</option>)}

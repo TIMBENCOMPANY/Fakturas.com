@@ -1,4 +1,5 @@
 "use client";
+import {useCalculatorMeasurement} from "./use-calculator-measurement";
 import {useState} from "react";
 import {documentDecimal} from "@/lib/documents/language";
 import {money,currencies,type Currency} from "@/lib/documents/model";
@@ -38,7 +39,8 @@ function BusinessForm({lang,tool}:{lang:PublicLanguage;tool:BusinessTool}) {
       rows=[[profitLabel,display(result.profit)],[marginLabel,result.marginBps===null?undefinedLabel:marginPercent(result.marginBps,lang)]];
     }
   } catch { /* Incomplete or invalid values suppress the previous result. */ }
-  return <div className="mk-calculator">
+  const markEdit = useCalculatorMeasurement(rows.length > 0, tool);
+  return <div className="mk-calculator" onChangeCapture={markEdit}>
     <div className="mk-tool-fields">
       <label>{common.currency}<select value={currency} onChange={e=>setCurrency(e.target.value as Currency)}>{Object.keys(currencies).map(code=><option key={code}>{code}</option>)}</select></label>
       <label>{taxTool?netLabel:revenueLabel}<input inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)}/></label>

@@ -13,7 +13,7 @@ const expected = [
   "/(marketing)/templates/page", "/(marketing)/templates/[slug]/page",
   ...["about","help","contact","faq"].map(slug => "/(marketing)/"+slug+"/page"),
   "/(marketing)/tools/page", "/(marketing)/tools/[slug]/page",
-  "/[locale]/[[...sections]]/page", "/generator/page", "/api/document-pdf/route",
+  "/[locale]/[[...sections]]/page", "/generator/page", "/api/document-pdf/route", "/metrics-frame/route",
 ];
 assert.deepEqual(Object.keys(pages).sort(), expected.sort(), "Unexpected public-tools routing surface");
 const actions = await readManifest("server-reference-manifest");

@@ -13,6 +13,8 @@
 .mk .footer-columns nav{grid-area:auto;justify-self:start;display:flex;align-items:start;flex-direction:column;gap:2px;margin:0;width:auto}
 .footer-columns nav strong{margin-block-end:6px}.footer-language{margin-block-start:16px}.footer-language a{display:block;padding-block:5px}
 .footer-base{grid-column:1/-1;border-top:1px solid #403d39;padding-block:16px;display:flex;flex-wrap:wrap;align-items:center;gap:1.3rem;font-size:.84rem}.footer-base span{margin-inline-end:auto}
+.mk .footer-columns .footer-social{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 1rem;margin-inline-end:auto}
+.contact-section>a{display:inline-block;margin-block-start:.5rem;text-decoration:underline;text-underline-offset:.2em}
 .tool-group{margin-block-start:32px}.tool-group>h2{font:650 1.35rem var(--display-font)}
 .mk .tool-group .tool-collection{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}
 .mk .tool-group article{gap:8px;padding:18px}.tool-group article h3{font-weight:650}.tool-group article h3 svg{display:inline;vertical-align:middle}
