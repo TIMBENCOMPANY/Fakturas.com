@@ -1,5 +1,11 @@
 # FAKTURAS delivery roadmap
 
+## About and Contact editorial candidate
+
+The owner-supplied office concept has a localized caption and two self-hosted WebP sizes. The decorative Contact map uses public-domain [Natural Earth land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
+
+Direct website messaging is closed. The monitored mailbox is available through a mail link. Before enabling submission, configure the sender and destination, enforce server-side validation, deployment-wide rate limits and bot filtering, and verify receipt plus failure handling end to end. Display delivery confirmation only for a substantiated delivery state.
+
 ## Editorial design review
 
 Based on production commit `f63de18`, this candidate simplifies public navigation, replaces the homepage print controls and statistics with a localized invoice specimen, and refines Arabic typography using the existing self-hosted IBM Plex Sans Arabic files. The editor retains all three paper modes. Review the English and Arabic desktop and mobile captures before authorizing a deployment.

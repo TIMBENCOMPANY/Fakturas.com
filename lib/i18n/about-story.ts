@@ -1,0 +1,86 @@
+import type { PublicLanguage } from "./public-site";
+
+type Section = readonly [title: string, text: string];
+type Story = {
+  intro: string; who: Section; mission: Section; vision: Section;
+  offer: Section; audience: string; global: Section; privacy: Section; future: Section;
+  caption: string; imageDescription: string; example: string; cta: string;
+};
+
+export const aboutStory = {
+  en: {
+    intro: "Invoicing tools for independent businesses, wherever work takes them.",
+    who: ["Who we are", "FAKTURAS is an international invoicing product for people who run their own business. We build tools for the moment a project becomes a quote, a completed service becomes an invoice, or a client needs a clear PDF."],
+    mission: ["Our mission", "Make it straightforward to describe the work, check the figures and give a client a document both sides can understand."],
+    vision: ["Our vision", "A freelancer working across borders should be able to invoice with the same confidence as a business serving the street next door."],
+    offer: ["What we offer", "Create invoices, quotes, receipts, proformas and credit notes in your browser. Choose a template, add your branding, review taxes and discounts, then download a PDF. The calculators are also available on their own."],
+    audience: "Who we serve",
+    global: ["Global accessibility", "The site is available in English, French, Spanish, Arabic and German, with right-to-left layouts for Arabic. Choose your document language and currency separately so the invoice fits your client."],
+    privacy: ["Privacy & security", "The free tools work without an account. Drafts stay in the open page unless you choose to save one on this device. For a PDF export, the server processes the document and returns the file without keeping an invoice record."],
+    future: ["Our future", "We’re preparing a private workspace that brings clients, quotes, invoices and payment records together. The public tools remain a starting point for anyone who needs a document today."],
+    caption: "FAKTURAS office design concept.",
+    imageDescription: "Concept illustration of people working around a table, with a gold FAKTURAS logo on the wall.",
+    example: "Explore the Signature template",
+    cta: "Prepare your next invoice",
+  },
+  fr: {
+    intro: "Des outils de facturation pour les indépendants et les entreprises, où qu’ils exercent.",
+    who: ["Qui sommes-nous ?", "FAKTURAS est un outil de facturation international destiné à celles et ceux qui gèrent leur activité. Nous accompagnons le passage du projet au devis, de la prestation à la facture, puis au PDF à remettre au client."],
+    mission: ["Notre mission", "Permettre à chacun de décrire ses prestations, de vérifier ses calculs et de remettre au client un document clair pour les deux parties."],
+    vision: ["Notre vision", "Un indépendant qui travaille à l’international devrait pouvoir facturer avec la même aisance qu’une entreprise qui sert sa clientèle de quartier."],
+    offer: ["Ce que nous proposons", "Créez des factures, devis, reçus, factures pro forma et avoirs dans votre navigateur. Choisissez un modèle, personnalisez-le, vérifiez les taxes et les remises, puis téléchargez le PDF. Les calculateurs fonctionnent aussi séparément."],
+    audience: "À qui s’adresse FAKTURAS ?",
+    global: ["Une utilisation internationale", "Le site est disponible en anglais, français, espagnol, arabe et allemand, avec une mise en page de droite à gauche pour l’arabe. Choisissez séparément la langue et la devise du document selon votre clientèle."],
+    privacy: ["Confidentialité et sécurité", "Les outils gratuits fonctionnent sans compte. Le brouillon reste dans la page ouverte, sauf si vous choisissez de l’enregistrer sur cet appareil. Pour exporter un PDF, le serveur traite le document et renvoie le fichier sans archiver la facture."],
+    future: ["Nos perspectives", "Nous préparons un espace privé pour réunir clients, devis, factures et suivi des paiements. Les outils publics restent accessibles aux personnes qui souhaitent créer un document dès aujourd’hui."],
+    caption: "Concept d’aménagement de bureaux pour FAKTURAS.",
+    imageDescription: "Illustration conceptuelle de personnes autour d’une table, avec le logo doré de FAKTURAS au mur.",
+    example: "Découvrir le modèle Signature",
+    cta: "Préparez votre prochaine facture",
+  },
+  es: {
+    intro: "Herramientas de facturación para profesionales y empresas, dondequiera que trabajen.",
+    who: ["Quiénes somos", "FAKTURAS es una herramienta de facturación internacional para quienes gestionan su propio negocio. Ayudamos a convertir un proyecto en un presupuesto, un servicio prestado en una factura y los detalles del trabajo en un PDF para el cliente."],
+    mission: ["Nuestra misión", "Facilitar la descripción del trabajo, la revisión de las cifras y la entrega de un documento que ambas partes puedan entender."],
+    vision: ["Nuestra visión", "Quien trabaja con clientes de otros países debería poder facturar con la misma confianza que un negocio que atiende a sus vecinos."],
+    offer: ["Qué ofrecemos", "Crea facturas, presupuestos, recibos, facturas proforma y notas de crédito desde el navegador. Elige una plantilla, añade tu marca, revisa los impuestos y descuentos, y descarga el PDF. También puedes utilizar las calculadoras por separado."],
+    audience: "A quién ayudamos",
+    global: ["Accesibilidad internacional", "El sitio está disponible en inglés, francés, español, árabe y alemán, con diseño de derecha a izquierda para el árabe. Elige por separado el idioma y la moneda del documento según el cliente."],
+    privacy: ["Privacidad y seguridad", "Las herramientas gratuitas funcionan sin cuenta. El borrador permanece en la página abierta salvo que decidas guardarlo en este dispositivo. Al exportar a PDF, el servidor procesa el documento y devuelve el archivo sin conservar un registro de la factura."],
+    future: ["Nuestro futuro", "Estamos preparando un espacio privado que reúna clientes, presupuestos, facturas y registros de pagos. Las herramientas públicas siguen disponibles para quien necesite crear un documento hoy."],
+    caption: "Concepto de diseño de oficinas para FAKTURAS.",
+    imageDescription: "Ilustración conceptual de varias personas trabajando alrededor de una mesa, con el logotipo dorado de FAKTURAS en la pared.",
+    example: "Ver la plantilla Signature",
+    cta: "Prepara tu próxima factura",
+  },
+  ar: {
+    intro: "أدوات فوترة للمستقلين وأصحاب الأعمال، أينما كان عملاؤهم.",
+    who: ["من نحن", "تقدّم FAKTURAS أدوات فوترة دولية لمن يديرون أعمالهم بأنفسهم. نساعدك على تحويل تفاصيل المشروع إلى عرض سعر، وإصدار فاتورة بعد إنجاز العمل، وتقديم مستند PDF واضح لعميلك."],
+    mission: ["مهمتنا", "أن نسهّل وصف العمل ومراجعة المبالغ وإعداد مستند يفهمه مقدّم الخدمة والعميل على حدّ سواء."],
+    vision: ["رؤيتنا", "نطمح إلى أن يتمكن المستقل الذي يتعامل مع عملاء في دول أخرى من إعداد فواتيره بالثقة نفسها التي يتمتع بها صاحب المتجر مع زبائن حيّه."],
+    offer: ["ما نقدّمه", "أنشئ الفواتير وعروض الأسعار والإيصالات والفواتير الأولية والإشعارات الدائنة من متصفحك. اختر قالبًا وأضف هوية نشاطك، ثم راجع الضرائب والخصومات ونزّل ملف PDF. ويمكنك أيضًا استخدام الحاسبات بشكل مستقل."],
+    audience: "من نخدم",
+    global: ["إتاحة الاستخدام عالميًا", "يتوفّر الموقع بالإنجليزية والفرنسية والإسبانية والعربية والألمانية، مع واجهة من اليمين إلى اليسار للعربية. ويمكنك اختيار لغة المستند وعملته كلًّا على حدة بما يناسب عميلك."],
+    privacy: ["الخصوصية والأمان", "تعمل الأدوات المجانية دون حساب. تبقى المسودة في الصفحة المفتوحة ما لم تختر حفظها على جهازك. وعند تصدير ملف PDF، يعالج الخادم المستند ويعيد الملف دون الاحتفاظ بسجل للفاتورة."],
+    future: ["مستقبلنا", "نُعِدّ مساحة عمل خاصة تجمع ملفات العملاء وعروض الأسعار والفواتير وسجلات المدفوعات. وتبقى الأدوات العامة متاحة لمن يحتاج إلى إعداد مستند اليوم."],
+    caption: "تصوّر تصميمي لمكاتب FAKTURAS.",
+    imageDescription: "صورة تصوّرية لأشخاص يعملون حول طاولة، وعلى الجدار شعار FAKTURAS الذهبي.",
+    example: "استكشف قالب Signature",
+    cta: "أعدّ فاتورتك القادمة",
+  },
+  de: {
+    intro: "Rechnungswerkzeuge für Selbstständige und Unternehmen, wo immer sie arbeiten.",
+    who: ["Wer wir sind", "FAKTURAS ist ein internationales Rechnungswerkzeug für Menschen, die ihr eigenes Unternehmen führen. Wir helfen dabei, aus einer Projektidee ein Angebot zu machen, erbrachte Leistungen abzurechnen und der Kundschaft ein verständliches PDF zu übergeben."],
+    mission: ["Unsere Mission", "Leistungen beschreiben, Beträge prüfen und der Kundschaft ein Dokument übergeben, das beide Seiten verstehen können. Diese Schritte wollen wir vereinfachen."],
+    vision: ["Unsere Vision", "Wer Aufträge über Ländergrenzen hinweg übernimmt, soll genauso sicher Rechnungen stellen können wie ein Betrieb für die Kundschaft vor Ort."],
+    offer: ["Unser Angebot", "Erstelle Rechnungen, Angebote, Quittungen, Proformarechnungen und Gutschriften im Browser. Wähle eine Vorlage, passe sie an deine Marke an, prüfe Steuern und Rabatte und lade das PDF herunter. Die Rechner lassen sich auch einzeln nutzen."],
+    audience: "Für wen wir arbeiten",
+    global: ["Weltweit zugänglich", "Die Website ist auf Englisch, Französisch, Spanisch, Arabisch und Deutsch verfügbar. Auf Arabisch verläuft das Layout von rechts nach links. Sprache und Währung des Dokuments lassen sich für jeden Kundenauftrag unabhängig wählen."],
+    privacy: ["Datenschutz und Sicherheit", "Die kostenlosen Werkzeuge funktionieren ohne Konto. Entwürfe bleiben in der geöffneten Seite, bis du sie ausdrücklich auf diesem Gerät speicherst. Beim PDF-Export verarbeitet der Server das Dokument und liefert die Datei aus, ohne einen Rechnungseintrag zu speichern."],
+    future: ["Unser Ausblick", "Wir bereiten einen privaten Arbeitsbereich für Kundendaten, Angebote, Rechnungen und Zahlungseinträge vor. Die öffentlichen Werkzeuge bleiben für alle zugänglich, die schon heute ein Dokument benötigen."],
+    caption: "Bürokonzept für FAKTURAS.",
+    imageDescription: "Konzeptdarstellung von Menschen an einem Arbeitstisch mit dem goldenen FAKTURAS-Logo an der Wand.",
+    example: "Die Vorlage Signature ansehen",
+    cta: "Bereite deine nächste Rechnung vor",
+  },
+} as const satisfies Record<PublicLanguage, Story>;

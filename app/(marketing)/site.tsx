@@ -2,8 +2,10 @@ import {publicAnalyticsEnabled} from "@/lib/analytics/enabled";
 import { accountText, isAccountPath } from "@/lib/i18n/account-entry";
 import { AccountEntry } from "./account/entry";
 import {PreviewDialog} from "./preview-dialog";
-import { AboutPage, ContactPage } from "./brand-pages";
-import { brandPages } from "@/lib/i18n/brand-pages";
+import { AboutStory } from "./about-story";
+import { ContactPage } from "./contact-page";
+import { aboutStory } from "@/lib/i18n/about-story";
+import { contactFormCopy } from "@/lib/i18n/contact-form";
 import {PublicHeader, PublicFooter} from "./navigation";
 import {guide, guidePaths} from "@/lib/i18n/public-guide";
 import {contactCopy, contactEmail, officialProfiles} from "@/lib/i18n/public-contact";
@@ -58,7 +60,7 @@ export function siteMetadata({lang,path}: Props): Metadata {
 
 function guideEntry(lang:PublicLanguage,path:string) {
   const g=guide[lang];
-  const entries=[[g.about,brandPages[lang].description],[g.help,g.helpIntro],[g.contact,brandPages[lang].contactDescription],[g.faq,g.faqIntro]];
+  const entries=[[g.about,aboutStory[lang].intro],[g.help,g.helpIntro],[g.contact,contactFormCopy[lang].intro],[g.faq,g.faqIntro]];
   return entries[guidePaths.findIndex(item=>item===path)];
 }
 
@@ -108,7 +110,7 @@ export function PublicPage({lang,path}: Props) {
   let content: ReactNode;
   if (isAccountPath(path)) content = <AccountEntry lang={lang} path={path}/>;
   else if (path === "/") content = <Home lang={lang}/>;
-  else if (path === "/about") content = <AboutPage lang={lang}/>;
+  else if (path === "/about") content = <AboutStory lang={lang}/>;
   else if (path === "/contact") content = <ContactPage lang={lang}/>;
   else if (guideEntry(lang,path)) {
     const [title,intro]=guideEntry(lang,path);
@@ -146,7 +148,11 @@ export function PublicPage({lang,path}: Props) {
   }
   const url = origin + publicPath(lang,path);
   return <Shell lang={lang} path={path}>
-    <JsonLd value={{"@context":"https://schema.org","@type":"WebPage","@id":url+"#webpage",url,inLanguage:lang}}/>
+    <JsonLd value={{"@context":"https://schema.org","@type":path === "/about" ? "AboutPage" : path === "/contact" ? "ContactPage" : "WebPage","@id":url+"#webpage",url,inLanguage:lang,
+      ...((path === "/about" || path === "/contact") && {
+        name:guideEntry(lang,path)[0], description:guideEntry(lang,path)[1],
+        about:{"@id":origin+"/#organization"},
+      })}}/>
     {content}
   </Shell>;
 }

@@ -95,7 +95,7 @@ test("every published URL serves its localized content and SEO metadata", async 
     }
     expect(normalizedAlternates["x-default"],path).toBe(normalizedAlternates.en);
     expect(content.schema,path).toEqual(expect.arrayContaining([expect.objectContaining({
-      "@context":"https://schema.org", "@type":basePath === "/generator" ? "WebApplication" : "WebPage",
+      "@context":"https://schema.org", "@type":({"/generator":"WebApplication","/about":"AboutPage","/contact":"ContactPage"} as Record<string,string>)[basePath] ?? "WebPage",
       inLanguage:lang, url:url.href,
     })]));
     await rendered.dispose();

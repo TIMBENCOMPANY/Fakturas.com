@@ -146,10 +146,6 @@ test("public profiles, structured data and legal contacts agree in every languag
         await expect(page.locator(`main a[href="${publicPath(lang, "/privacy")}"]`)).toBeVisible();
       }
     }
-    await page.goto(publicPath(lang, "/about"));
-    await expect(page.locator(".brand-audience h3")).toHaveCount(3);
-    await expect(page.locator(`main a[href="${productPath(lang, "/generator")}"]`)).toBeVisible();
-    await expect(page.locator(`main a[href="${publicPath(lang, "/templates/signature")}"]`)).toBeVisible();
   }
 });
 

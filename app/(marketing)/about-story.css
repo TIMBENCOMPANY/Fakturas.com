@@ -1,0 +1,53 @@
+.about-story {
+  --story-line: #35342e;
+  --story-copy: #c4c2bc;
+  color: #f6f5f0;
+  padding-block: clamp(2.65rem, 6vw, 5.25rem) clamp(4rem, 7vw, 6rem);
+}
+.about-story :is(h1,h2,h3,p,figure) { margin: 0; }
+.about-story [id] { scroll-margin-block-start: 6rem; }
+.mk .about-story h1 {
+  font-size: clamp(2.15rem, 4.25vw, 4rem);
+  line-height: 1.12;
+  letter-spacing: -.05em;
+}
+.about-story h2 { font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.25; letter-spacing: -.032em; }
+.about-story h3 { font-size: clamp(1.04rem, 1.45vw, 1.24rem); line-height: 1.35; letter-spacing: -.018em; }
+.about-story p { color: var(--story-copy); line-height: 1.74; font-size: 1rem; max-width: 61ch; }
+.about-heading { padding-block-end: clamp(2rem, 4vw, 3.5rem); border-block-end: 1px solid var(--story-line); }
+.about-heading p { max-width: 49ch; margin-block-start: .85rem; font-size: clamp(1.05rem, 1.65vw, 1.35rem); }
+.about-introduction { display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); align-items: center; gap: clamp(2rem,5vw,5rem); margin-block: clamp(2.25rem,4.5vw,4rem); }
+.about-introduction h2, .about-principles h2 { margin-block-end: .85rem; }
+.about-concept picture { display: block; overflow: hidden; border-radius: .55rem; background: #191916; }
+.about-concept img { display: block; width: 100%; height: auto; }
+.about-concept figcaption { margin-block-start: .55rem; color: #aba9a3; font-size: .78rem; line-height: 1.45; }
+.about-principles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(1.75rem,5vw,5rem); padding: clamp(1.4rem,3.3vw,3rem); background: #151510; border-block: 1px solid #3c382d; }
+.about-principles h2 { color: #f1cc7b; }
+.about-offer, .about-outlook > section { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); gap: clamp(2rem,5vw,5rem); }
+.about-offer { margin-block: clamp(2.5rem,5.25vw,4.5rem); }
+.about-links, .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.4rem; }
+.about-links { margin-block-start: 1rem; }
+.about-links a, .about-outlook a, .about-actions > a:not(.mk-btn) { color: #f0d294; text-decoration: underline; text-underline-offset: .24em; text-decoration-thickness: 1px; }
+.about-links a, .about-outlook a, .about-actions > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.about-story .about-audience { margin: 0; padding-block: clamp(2rem,4vw,3.5rem); border-block: 1px solid var(--story-line); }
+.about-audience-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.3rem,3.2vw,3.5rem); margin-block-start: 1.5rem; }
+.about-audience-list h3 { margin-block-end: .55rem; }
+.about-outlook { padding-block: clamp(.6rem,1.7vw,1.25rem); }
+.about-outlook > section { padding-block: clamp(1.4rem,2.8vw,2.4rem); }
+.about-outlook > section + section { border-block-start: 1px solid var(--story-line); }
+.about-closing { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; border: 1px solid #4c4230; background: #191711; border-radius: .55rem; padding: clamp(1.35rem,3.3vw,2.75rem); }
+.about-actions .mk-btn { gap: .6rem; }
+[dir="rtl"] .about-story :is(h1,h2,h3) { letter-spacing: normal; line-height: 1.5; }
+[dir="rtl"] .about-actions .mk-btn svg { transform: scaleX(-1); }
+@media (max-width: 720px) {
+  .about-introduction, .about-principles, .about-offer, .about-audience-list, .about-outlook > section { grid-template-columns: minmax(0,1fr); }
+  .about-introduction { gap: 1.3rem; }
+  .about-offer, .about-outlook > section { gap: .7rem; }
+  .about-audience-list > div + div { border-block-start: 1px solid var(--story-line); padding-block-start: 1.15rem; }
+  .about-heading, .about-introduction, .about-offer, .about-story .about-audience { margin-block-start: 0; }
+  .about-introduction, .about-offer { padding-block-start: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-links a, .about-outlook a, .about-actions a { transition: color .16s ease, background-color .16s ease; }
+  .about-links a:hover, .about-outlook a:hover, .about-actions > a:not(.mk-btn):hover { color: #fff1d3; }
+}
