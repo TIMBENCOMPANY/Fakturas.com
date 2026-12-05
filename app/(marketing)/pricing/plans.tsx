@@ -25,6 +25,7 @@ export function Pricing({lang}: {lang:PublicLanguage}) {
     <div className="offer-grid">
       <article className="free-offer">
         <h2>{free}</h2>
+        <strong className="offer-price"><bdi>{new Intl.NumberFormat(lang,{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(0)}</bdi></strong>
         <ul>{features.map(([href,title])=><li key={href}><Check aria-hidden="true" size={18}/><Link prefetch={false} href={href}>{title}</Link></li>)}</ul>
         <Link prefetch={false} href={generator} className="mk-btn">{c.hero[3]} <ArrowRight aria-hidden="true" size={17}/></Link>
       </article>

@@ -34,7 +34,7 @@ test("a visitor can find a template and open it in the invoice builder", async (
 test("a mobile editor keeps the chosen template when switching language through its menu", async ({page}) => {
   await page.setViewportSize({width: 320, height: 720});
   await page.goto("/generator?template=atelier");
-  const menu = page.locator(".editor-menu");
+  const menu = page.locator(".editor-language");
   const trigger = menu.locator("summary");
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -143,7 +143,16 @@ test("public profiles, structured data and legal contacts agree in every languag
     for (const path of ["/contact", "/privacy", "/terms"]) {
       await page.goto(publicPath(lang, path));
       await expect(page.locator('main a[href="mailto:contact@fakturas.com"]')).toHaveText("contact@fakturas.com");
+      if (path === "/contact") {
+        for (const profile of profiles) await expect(page.locator(`main a[href="${profile}"]`)).toBeVisible();
+        await expect(page.locator(`main a[href="${publicPath(lang, "/help")}"]`)).toBeVisible();
+        await expect(page.locator(`main a[href="${publicPath(lang, "/privacy")}"]`)).toBeVisible();
+      }
     }
+    await page.goto(publicPath(lang, "/about"));
+    await expect(page.locator(".brand-audience h3")).toHaveCount(3);
+    await expect(page.locator(`main a[href="${productPath(lang, "/generator")}"]`)).toBeVisible();
+    await expect(page.locator(`main a[href="${publicPath(lang, "/templates/signature")}"]`)).toBeVisible();
   }
 });
 

@@ -2,7 +2,8 @@
 import {useCalculatorMeasurement} from "./use-calculator-measurement";
 
 import { useState } from "react";
-import { calculate, currencies, emptyItem, money, type Currency } from "@/lib/documents/model";
+import { calculate, emptyItem, money, type Currency } from "@/lib/documents/model";
+import { CurrencyOptions } from "@/lib/documents/currency-options";
 import type { PublicLanguage } from "@/lib/i18n/public-site";
 import type { ToolLabels, ToolSlug } from "@/lib/i18n/invoice-tools";
 
@@ -42,7 +43,7 @@ export function Calculator({ lang, labels, tool }: Props) {
   return <div className="mk-calculator" onChangeCapture={markEdit}>
     <div className="mk-tool-fields">
       <label>{labels.currency}<select value={currency} onChange={event => setCurrency(event.target.value as Currency)}>
-        {Object.keys(currencies).map(code => <option key={code} value={code}>{code}</option>)}
+        <CurrencyOptions locale={lang}/>
       </select></label>
       <label>{labels.amount}<input inputMode="decimal" value={price} onChange={event => setPrice(event.target.value)} /></label>
       <label>{labels.quantity}<input inputMode="decimal" value={quantity} onChange={event => setQuantity(event.target.value)} /></label>

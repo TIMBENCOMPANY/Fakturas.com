@@ -4,6 +4,7 @@ type Translations = readonly [fr: string, es: string, ar: string, de: string];
 
 // English message IDs also serve as the default copy.
 const messages = {
+  "Invoices marked as paid": ["Factures marquées comme payées","Facturas marcadas como pagadas","الفواتير المحددة كمدفوعة","Als bezahlt markierte Rechnungen"],
   "All statuses": ["Tous les statuts", "Todos los estados", "كل الحالات", "Alle Status"],
   "Apply filter": ["Filtrer", "Aplicar filtro", "تطبيق المرشح", "Filter anwenden"],
   "Workspace": ["Espace de travail","Espacio de trabajo","مساحة العمل","Arbeitsbereich"],

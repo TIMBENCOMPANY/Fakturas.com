@@ -3,7 +3,6 @@ import { useState, useRef, type FormEvent } from "react";
 import {countPublicEvent} from "@/lib/analytics/client";
 import { useRouter } from "next/navigation";
 import {
-  currencies,
   emptyItem,
   validateDraft,
   type Draft,
@@ -12,6 +11,7 @@ import {
 import { templateFor, templates } from "./templates";
 import { documentDecimal, documentLanguage, documentText, languageNames, type DocumentLanguage } from "./language";
 import { Preview } from "./Preview";
+import { CurrencyOptions } from "./currency-options";
 import { AiPanel, type Suggest } from "./ai-panel";
 import { Appearance, DeviceDraft } from "./editor-tools";
 import { editorLabels } from "./editor-labels";
@@ -213,9 +213,7 @@ export function Editor({
                   field("currency", e.target.value as Draft["currency"])
                 }
               >
-                {Object.keys(currencies).map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
+                <CurrencyOptions locale={language}/>
               </select>
             </label>
             <label>
@@ -347,6 +345,7 @@ export function Editor({
                   (k, j) => (
                     <label key={k}>
                       {t((["Quantity", "Unit price", "Discount %", "VAT %"] as const)[j])}
+                      {j === 1 && <> (<bdi>{draft.currency}</bdi>)</>}
                       <input
                         inputMode="decimal"
                         required

@@ -1,4 +1,5 @@
 import { workspaceText } from "@/lib/i18n/workspace";
+import { accountText } from "@/lib/i18n/account-entry";
 import DocumentShell, { siteMetadata } from "../document-shell";
 import Link from "next/link";
 import { BrandMark } from "@/lib/documents/brand";
@@ -23,8 +24,13 @@ export default async function WorkspaceLayout({
   const { workspace, role } = await requireWorkspace();
   const locale = workspaceLanguage(workspace.locale);
   const labels = navigation[locale];
-  const routes = ["", "/documents", "/clients", "/products", "/settings"];
-  if (role === "owner") routes.push("/admin", "/archive");
+  const sections = accountText[locale].areas;
+  const routes = ["", "/invoices", "/quotes", "/clients", "/payments", "/balances", "/settings", "/documents", "/products"];
+  const navLabels: string[] = [...sections, labels[1], labels[3]];
+  if (role === "owner") {
+    routes.push("/admin", "/archive");
+    navLabels.push(labels[5], labels[6]);
+  }
   const t = workspaceText(locale);
   return (
     <DocumentShell locale={locale}><div lang={locale} className="ws ws-shell" dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -38,7 +44,7 @@ export default async function WorkspaceLayout({
           <button className="ws-secondary">{labels[7]}</button>
         </form>
       </header>
-      <WorkspaceNav label={t("Workspace")} routes={routes} labels={labels} locale={locale} />
+      <WorkspaceNav label={t("Workspace")} routes={routes} labels={navLabels} locale={locale} />
       <main className="ws-content" id="workspace-content" tabIndex={-1}>{children}</main>
     </div></DocumentShell>
   );

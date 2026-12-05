@@ -2,7 +2,8 @@
 import {useCalculatorMeasurement} from "./use-calculator-measurement";
 import {useState} from "react";
 import {documentDecimal} from "@/lib/documents/language";
-import {money,currencies,type Currency} from "@/lib/documents/model";
+import {money,type Currency} from "@/lib/documents/model";
+import { CurrencyOptions } from "@/lib/documents/currency-options";
 import {salesTax,profitMargin,marginPercent} from "@/lib/documents/business-math";
 import {toolLabels} from "@/lib/i18n/invoice-tools";
 import type {PublicLanguage} from "@/lib/i18n/public-site";
@@ -42,7 +43,7 @@ function BusinessForm({lang,tool}:{lang:PublicLanguage;tool:BusinessTool}) {
   const markEdit = useCalculatorMeasurement(rows.length > 0, tool);
   return <div className="mk-calculator" onChangeCapture={markEdit}>
     <div className="mk-tool-fields">
-      <label>{common.currency}<select value={currency} onChange={e=>setCurrency(e.target.value as Currency)}>{Object.keys(currencies).map(code=><option key={code}>{code}</option>)}</select></label>
+      <label>{common.currency}<select value={currency} onChange={e=>setCurrency(e.target.value as Currency)}><CurrencyOptions locale={lang}/></select></label>
       <label>{taxTool?netLabel:revenueLabel}<input inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <label>{taxTool?rateLabel:costLabel}<input inputMode="decimal" value={second} onChange={e=>setSecond(e.target.value)}/></label>
     </div>

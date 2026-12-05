@@ -1,5 +1,9 @@
 # FAKTURAS delivery roadmap
 
+## Premium public site candidate
+
+The public redesign branches from live release `e529029`. It combines dark-only site navigation, localized account entry pages, revised About and Contact pages, and currency selectors that distinguish currencies sharing a symbol. Anonymous document tools retain their paper appearance settings. Review the candidate before production deployment. Publishing a verified YouTube channel and opening private workspace access remain separate release decisions.
+
 ## Digital presence release · December 5, 2026
 
 The public candidate includes the interface polish from `4a83b50` on top of serving commit `c056fd3`. The monitored mailbox and four verified social accounts appear across the five public languages. GA4 property 567349495 uses stream 16482444325 and measurement ID G-NQ95J6SS1T. Enhanced measurement is off. Container GTM-N486WRQX holds unpublished version 2 for four allowlisted actions. The later historical notes about a reserved mailbox and outstanding Analytics provisioning describe prior releases. The V3 pilot and Verified stay on separate branches.

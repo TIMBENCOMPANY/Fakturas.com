@@ -128,7 +128,9 @@ export default async function Records({
               <p>
                 {table === "clients"
                   ? row.email
-                  : row.currency + " " + row.unit_price}
+                  : row.currency && row.unit_price != null && (
+                    <bdi>{new Intl.NumberFormat(workspace.locale, { style: "currency", currency: row.currency }).format(row.unit_price)}</bdi>
+                  )}
               </p>
               {canEdit && (
                 <>

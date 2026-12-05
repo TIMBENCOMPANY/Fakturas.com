@@ -1,14 +1,12 @@
 import { workspaceText, type WorkspaceMessage } from "@/lib/i18n/workspace";
-import { currencies } from "@/lib/documents/model";
+import { CurrencyOptions } from "@/lib/documents/currency-options";
 export function CurrencyField({ value, locale = "en" }: { value: string; locale?: string }) {
   const t = workspaceText(locale);
   return (
     <label>
       {t("Currency")}
       <select name="currency" defaultValue={value}>
-        {Object.keys(currencies).map((c) => (
-          <option key={c}>{c}</option>
-        ))}
+        <CurrencyOptions locale={locale}/>
       </select>
     </label>
   );

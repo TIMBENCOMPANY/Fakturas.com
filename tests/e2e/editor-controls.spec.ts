@@ -9,7 +9,10 @@ test("a customized receipt renders its optional details and downloads as a PDF",
   await page.getByLabel("Business name",{exact:true}).fill("Example Studio");
   await page.getByLabel("Client name",{exact:true}).fill("Example Buyer");
   await page.getByLabel("Description",{exact:true}).fill("Work");
-  await page.getByLabel("Unit price",{exact:true}).fill("125");
+  const currency = page.getByRole("combobox",{name:"Currency",exact:true});
+  await expect(currency.locator('option[value="TRY"]')).toContainText("₺");
+  await currency.selectOption("GBP");
+  await page.getByRole("textbox",{name:/Unit price.*GBP/}).fill("125");
   await page.locator("summary").filter({hasText:"Appearance and payment"}).click();
   const png=await page.evaluate(()=>{
     const canvas=document.createElement("canvas");

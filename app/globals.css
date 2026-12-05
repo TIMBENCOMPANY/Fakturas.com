@@ -93,17 +93,9 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
-.theme-toggle{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;cursor:pointer;color:inherit}
-.theme-toggle:hover{background:#8882}
 html{scroll-padding-top:76px}
 @media screen{
-html[data-theme=light] body:has(.doc-public),html[data-theme=light] .doc-public.doc-shell{background:#faf9f6;color:#211f1c}
-html[data-theme=light] .doc-public :is(.doc-form,.doc-toolbar,.doc-preview-bar,.editor-mast,.doc-form fieldset,.editor-menu nav){background:#fffdf9;color:#211f1c;border-color:#c1bbb1}
-html[data-theme=light] .doc-public :is(.doc-brand,.editor-mast nav a,.doc-form label,.doc-form legend,.doc-shell>p){color:#37342e}
-html[data-theme=light] .doc-form :is(input,select,textarea,button:not(.doc-primary)){background:white;color:#211f1c;border-color:#88837a}
-html[data-theme=light] .doc-public :is(.doc-preview,.doc-zoom){background:#e8e5df;color:#27251e}
-html[data-theme=light] .doc-public :is(.doc-preview-bar span,.doc-mobile-jump){color:#674900}
-.doc-public .editor-mast{position:sticky;top:0;z-index:5;background:#101011}.editor-mast .theme-toggle{margin-inline-start:auto}
+.doc-public .editor-mast{position:sticky;top:0;z-index:5;background:#101011}
 }
 
 .analytics-choice { margin: 1rem auto; padding-inline: 1rem; max-width: 72rem; font-size: .9rem; }

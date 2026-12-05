@@ -1,12 +1,16 @@
 import {publicAnalyticsEnabled} from "@/lib/analytics/enabled";
+import { accountText, isAccountPath } from "@/lib/i18n/account-entry";
+import { AccountEntry } from "./account/entry";
 import {PreviewDialog} from "./preview-dialog";
-import {ThemeControl} from "../theme-control";
+import { AboutPage, ContactPage } from "./brand-pages";
+import { brandPages } from "@/lib/i18n/brand-pages";
+import {PublicHeader, PublicFooter} from "./navigation";
 import {guide, guidePaths} from "@/lib/i18n/public-guide";
 import {contactCopy, contactEmail, officialProfiles} from "@/lib/i18n/public-contact";
 import {currencies} from "@/lib/documents/model";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Image from "next/image";
+
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
@@ -17,7 +21,7 @@ import { GlobeHemisphereWest } from "@phosphor-icons/react/dist/ssr/GlobeHemisph
 import { TrendUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
 import { Pricing } from "./pricing/plans";
 import { productCopy } from "./product-copy";
-import { languages, publicLanguages, publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
+import { publicLanguages, publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
 import { copy } from "./copy";
 import { launchTerms } from "@/lib/i18n/launch-terms";
 import { ToolPage, toolPageInfo } from "./tools/content";
@@ -27,12 +31,18 @@ import "./marketing.css";
 import "./public-shell.css";
 import "./product.css";
 import "./polish.css";
+import "./product-surfaces.css";
 
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";
 const icons = [FileText, Stack, GlobeHemisphereWest, TrendUp];
 
 export function siteMetadata({lang,path}: Props): Metadata {
+  if (isAccountPath(path)) {
+    const c = accountText[lang], create = path === "/account/create";
+    return {title:create ? c.create : c.signIn, description:create ? c.createNote : c.signInNote,
+      robots:{index:false,follow:true}, alternates:publicAlternates(lang,path)};
+  }
   const c = copy[lang];
   const index = templates.findIndex(t => path === "/templates/" + t.id);
   const home = path === "/";
@@ -47,21 +57,17 @@ export function siteMetadata({lang,path}: Props): Metadata {
 
 function guideEntry(lang:PublicLanguage,path:string) {
   const g=guide[lang];
-  const entries=[[g.about,g.aboutIntro],[g.help,g.helpIntro],[g.contact,g.contactIntro],[g.faq,g.faqIntro]];
+  const entries=[[g.about,brandPages[lang].description],[g.help,g.helpIntro],[g.contact,brandPages[lang].contactDescription],[g.faq,g.faqIntro]];
   return entries[guidePaths.findIndex(item=>item===path)];
-}
-
-function Brand({lang}: {lang: PublicLanguage}) {
-  return <Link prefetch={false} className="mk-brand" href={publicPath(lang,"/")} aria-label={copy[lang].a11y[3]}><Image src="/brand/fakturas-mark.png" alt="" width={36} height={36}/><span>FAKTURAS</span></Link>;
 }
 
 function ContactEmail() {
   return <a href={`mailto:${contactEmail}`}><bdi dir="ltr">{contactEmail}</bdi></a>;
 }
 
-function ContactSection({lang, purpose}: {lang: PublicLanguage; purpose: "contact" | "privacy" | "terms"}) {
+function ContactSection({lang, purpose}: {lang: PublicLanguage; purpose: "privacy" | "terms"}) {
   return <section className="contact-section">
-    {purpose !== "contact" && <h2>{guide[lang].contact}</h2>}
+    <h2>{guide[lang].contact}</h2>
     <p>{contactCopy[lang][purpose]}</p>
     <ContactEmail/>
   </section>;
@@ -69,35 +75,11 @@ function ContactSection({lang, purpose}: {lang: PublicLanguage; purpose: "contac
 
 function Shell({lang,path,children}: Props & {children: ReactNode}) {
   const c = copy[lang];
-  const g=guide[lang];
-  const menu = {en:"Menu",fr:"Menu",es:"Menú",ar:"القائمة",de:"Menü"}[lang];
-  const links = ["/tools","/templates","/pricing"].map((href,i) =>
-    <Link key={href} prefetch={false} href={publicPath(lang,href)} aria-current={path === href ? "page" : undefined}>{c.nav[i]}</Link>);
   return <div className="mk" lang={lang} dir={lang === "ar" ? "rtl":"ltr"}>
     <a className="mk-skip" href="#content">{c.a11y[0]}</a>
-    <header className="mk-header"><div className="mk-wrap mk-nav"><Brand lang={lang}/>
-      <nav className="mk-desktop-links" aria-label={c.a11y[1]}>{links}</nav>
-      <div className="mk-account"><ThemeControl label={g.light}/><details name="site-menu" className="mk-languages"><summary aria-label={lang.toUpperCase() + " · " + c.nav[5]}><GlobeHemisphereWest size={17}/><span>{lang.toUpperCase()}</span></summary><div>{publicLanguages.map(l => <Link prefetch={false} key={l} href={publicPath(l,path)} hrefLang={l} lang={l} dir={l === "ar" ? "rtl":"ltr"} aria-current={l === lang ? "page":undefined}>{languages[l]}</Link>)}</div></details>
-      <Link prefetch={false} className="mk-btn mk-nav-btn" href={productPath(lang,"/generator")}>{c.nav[4]}</Link>
-      <details className="mk-mobile-menu" name="site-menu"><summary aria-label={menu}><i aria-hidden="true"/></summary>
-        <nav aria-label={c.a11y[1]}>{links}<Link href={publicPath(lang,"/help")}>{g.help}</Link><Link prefetch={false} href={productPath(lang,"/generator")}>{c.nav[4]}</Link></nav>
-      </details></div>
-    </div></header>
+    <PublicHeader lang={lang} path={path}/>
     <main id="content" tabIndex={-1}>{children}</main>
-    <footer className="mk-footer"><div className="mk-wrap footer-columns">
-      <div><Brand lang={lang}/><details className="footer-language"><summary>{c.nav[5]} · {languages[lang]}</summary>{publicLanguages.map(l=><a key={l} href={publicPath(l,path)} hrefLang={l} lang={l} dir="auto">{languages[l]}</a>)}</details></div>
-      {([[g.product,[[c.nav[4],productPath(lang,"/generator")],[c.nav[0],publicPath(lang,"/tools")],[c.nav[1],publicPath(lang,"/templates")],[c.nav[2],publicPath(lang,"/pricing")]]],
-        [g.resources,[[g.about,publicPath(lang,"/about")],[g.help,publicPath(lang,"/help")],[g.faq,publicPath(lang,"/faq")],[g.contact,publicPath(lang,"/contact")]]],
-        [g.legal,[[c.nav[3],publicPath(lang,"/privacy")],[launchTerms[lang].title,publicPath(lang,"/terms")]]]
-      ] as const).map(([label,items])=><nav key={label} aria-label={label}><strong>{label}</strong>{items.map(([name,href])=><a key={href} href={href}>{name}</a>)}</nav>)}
-      <div className="footer-base">
-        <ContactEmail/>
-        <nav className="footer-social" aria-label={contactCopy[lang].social}>
-          {officialProfiles.map(profile => <a key={profile.url} href={profile.url} rel="me">{profile.name}</a>)}
-        </nav>
-        <a href="https://github.com/TIMBENCOMPANY/Fakturas.com">GitHub ↗</a><a href="https://github.com/TIMBENCOMPANY/fakturas-status/actions">{g.status} ↗</a>
-      </div>
-    </div></footer>
+    <PublicFooter lang={lang} path={path}/>
   </div>;
 }
 
@@ -132,17 +114,18 @@ function Home({lang}: {lang:PublicLanguage}) {
 export function PublicPage({lang,path}: Props) {
   const c = copy[lang];
   let content: ReactNode;
-  if (path === "/") content = <Home lang={lang}/>;
+  if (isAccountPath(path)) content = <AccountEntry lang={lang} path={path}/>;
+  else if (path === "/") content = <Home lang={lang}/>;
+  else if (path === "/about") content = <AboutPage lang={lang}/>;
+  else if (path === "/contact") content = <ContactPage lang={lang}/>;
   else if (guideEntry(lang,path)) {
     const [title,intro]=guideEntry(lang,path);
     const g=guide[lang];
     content=<article className="mk-wrap mk-interior mk-policy guide-page"><h1>{title}</h1><p>{intro}</p>
-      {path==="/contact" && <ContactSection lang={lang} purpose="contact"/>}
-      {path==="/about" && <section><h2>{c.features[0][0]}</h2><p>{productCopy[lang].pricing}</p><a className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]}</a></section>}
       {path==="/help" && <ol>{productCopy[lang].steps.map(([name,body])=><li key={name}><h2>{name}</h2><p>{body}</p></li>)}</ol>}
       {path==="/faq" && <>{c.faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}<JsonLd value={{"@context":"https://schema.org","@type":"FAQPage",mainEntity:c.faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}}/></>}
       <div className="guide-links">{(path==="/help"?[[g.faq,"/faq"],[c.nav[4],productPath(lang,"/generator")]]:[[g.help,"/help"],[c.nav[3],"/privacy"]]).map(([label,href])=><a key={href} href={href.startsWith("/generator")?href:publicPath(lang,href)}>{label} →</a>)}
-      {path==="/contact" && <a href="https://github.com/TIMBENCOMPANY/fakturas-status/actions">{g.status} ↗</a>}</div></article>;
+      </div></article>;
   }
   else if (toolPageInfo(lang,path)) content = <ToolPage lang={lang} path={path}/>;
   else if (path === "/pricing") content = <Pricing lang={lang}/>;

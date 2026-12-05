@@ -1,4 +1,5 @@
 body:has(.doc-public) {background: #101011;}
+.doc-public {color-scheme:dark}
 .doc-public.doc-shell {
   background: #101011;
   padding-block-start: 0;
@@ -47,3 +48,10 @@ body:has(.doc-public) {background: #101011;}
   .editor-menu {display: block;}
   .editor-mast {min-height: 3.5rem;}
 }
+.editor-language {position:relative}
+.editor-language summary {display:flex;align-items:center;min-height:44px;padding:0 8px;gap:6px;list-style:none;cursor:pointer;font-size:.8rem}
+.editor-language summary::-webkit-details-marker {display:none}
+.doc-public .editor-language nav {position:absolute;inset-inline-end:0;inset-block-start:100%;display:grid;background:#191919;border:1px solid #494745;border-radius:8px;z-index:5;padding:6px;min-width:10rem}
+.doc-public .editor-language nav a {padding-inline:12px}
+.editor-mast .editor-tools-link {margin-inline-start:auto;font-size:.875rem}
+@media(max-width:700px) {.editor-mast {gap:6px}.editor-tools-link {display:none}.editor-language {margin-inline-start:auto}}

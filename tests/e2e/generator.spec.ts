@@ -11,7 +11,8 @@ test("Arabic builder keeps local decimal input exact and exports a French Letter
   await page.getByLabel("اسم العميل", {exact:true}).fill("Client");
   await page.getByLabel("الوصف", {exact:true}).fill("Consultation");
   await page.getByLabel("الكمية", {exact:true}).fill("٢٫٥");
-  await page.getByLabel("سعر الوحدة", {exact:true}).fill("١٠");
+  await page.getByRole("textbox", {name:/سعر الوحدة.*USD/}).fill("١٠");
+  await page.locator(".editor-language summary").click();
   await page.getByRole("link", {name:"Deutsch"}).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.getByLabel("Unternehmensname")).toHaveValue("Studio");

@@ -1,6 +1,8 @@
 "use client";
-import {ThemeControl} from "../theme-control";
 import {guide} from "@/lib/i18n/public-guide";
+import {Globe} from "@phosphor-icons/react/dist/ssr/Globe";
+import {CaretDown} from "@phosphor-icons/react/dist/ssr/CaretDown";
+import {NavDisclosure} from "../nav-disclosure";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -36,17 +38,20 @@ export function Generator({ initial, toolsLabel }: { initial: Draft; toolsLabel:
     <main className="doc-shell doc-public" lang={lang} dir={dir}>
       <header className="editor-mast">
         <Link href={homeUrl} className="doc-brand"><BrandMark /> FAKTURAS</Link>
-        <nav className="editor-desktop-nav" aria-label={t("Language")}>
-          <Link href={toolsUrl}>{toolsLabel}</Link>
-          {languageLinks}
-        </nav>
-        <ThemeControl label={guide[lang].light}/>
-        <details key={lang} className="editor-menu">
-          <summary aria-label={{en:"Menu",fr:"Menu",es:"Menú",ar:"القائمة",de:"Menü"}[lang]}>
-            <span aria-hidden="true" className="editor-menu-icon"/>
-          </summary>
-          <nav aria-label={t("Language")}><Link href={toolsUrl}>{toolsLabel}</Link>{languageLinks}</nav>
-        </details>
+        <Link href={toolsUrl} className="editor-tools-link">{toolsLabel}</Link>
+        <NavDisclosure key={lang} className="editor-language" label={lang.toUpperCase()+" · "+t("Language")+" · "+languageNames[lang]}
+          trigger={<><Globe size={19}/>{lang.toUpperCase()}<CaretDown size={11}/></>}>
+          <nav aria-label={t("Language")}>{languageLinks}</nav>
+        </NavDisclosure>
+        <NavDisclosure className="editor-menu" label={{en:"Menu",fr:"Menu",es:"Menú",ar:"القائمة",de:"Menü"}[lang]}
+          trigger={<span aria-hidden="true" className="editor-menu-icon"/>}>
+          <nav aria-label={{en:"Navigation",fr:"Navigation",es:"Navegación",ar:"التنقل",de:"Navigation"}[lang]}>
+            <Link href={toolsUrl}>{toolsLabel}</Link>
+            <Link href={publicPath(lang,"/templates")}>{guide[lang].templates}</Link>
+            <Link href={publicPath(lang,"/help")}>{guide[lang].help}</Link>
+            <Link href={publicPath(lang,"/contact")}>{guide[lang].contact}</Link>
+          </nav>
+        </NavDisclosure>
       </header>
       <Editor language={lang} initial={initial} showPageHeading />
     </main>
