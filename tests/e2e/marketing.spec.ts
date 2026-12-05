@@ -2,16 +2,13 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {publicLanguages, publicPath, publicPaths, productPath} from "../../lib/i18n/public-site";
 
-test("homepage samples switch print modes, and the FAQ matches its structured data", async ({page}) => {
+test("homepage presents a sample invoice and the FAQ matches its structured data", async ({page}) => {
   await page.goto("/");
-  const display = page.locator(".product-workbench");
-  const paper = display.locator(".mk-sheet");
-  const paperColor = () => paper.evaluate(el=>getComputedStyle(el).backgroundColor);
-  const light = await paperColor();
-  await display.getByLabel("Dark", {exact:true}).check();
-  expect(await paperColor()).not.toBe(light);
-  await display.getByLabel("Eco Print", {exact:true}).check();
-  expect(await paperColor()).toBe("rgb(255, 255, 255)");
+  const invoice = page.getByRole("figure", {name: "Sample invoice"});
+  await expect(invoice).toBeVisible();
+  await expect(invoice.locator("tfoot")).toContainText("€2,200.00");
+  await expect(invoice.getByRole("radio")).toHaveCount(0);
+  await expect(page.locator('.invoice-hero a[href="/generator"]')).toBeVisible();
   await expect(page.locator(".guide-inner li")).toHaveCount(3);
   const schema = (await page.locator('script[type="application/ld+json"]').allTextContents())
     .map(json=>JSON.parse(json)).find(entity=>entity["@type"] === "FAQPage");

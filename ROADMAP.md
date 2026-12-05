@@ -1,5 +1,9 @@
 # FAKTURAS delivery roadmap
 
+## Editorial design review
+
+Based on production commit `f63de18`, this candidate simplifies public navigation, replaces the homepage print controls and statistics with a localized invoice specimen, and refines Arabic typography using the existing self-hosted IBM Plex Sans Arabic files. The editor retains all three paper modes. Review the English and Arabic desktop and mobile captures before authorizing a deployment.
+
 ## Premium public site candidate
 
 The public redesign branches from live release `e529029`. It combines dark-only site navigation, localized account entry pages, revised About and Contact pages, and currency selectors that distinguish currencies sharing a symbol. Anonymous document tools retain their paper appearance settings. Review the candidate before production deployment. Publishing a verified YouTube channel and opening private workspace access remain separate release decisions.

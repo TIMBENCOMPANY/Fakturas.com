@@ -9,12 +9,14 @@
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   src: url("/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   src: url("/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
   font-weight: 600;
   font-display: swap;
 }
@@ -34,14 +36,28 @@
 * {
   box-sizing: border-box;
 }
-html:lang(ar) {
-  --body-font: var(--plex-arabic), var(--inter), Tahoma, Arial, sans-serif;
-  --display-font: var(--body-font);
-}
-article[lang="ar"] {
+/* Language can change inside the editor and the navigation independently of the page. */
+[lang="ar"] {
   --body-font: var(--plex-arabic), var(--inter), Tahoma, Arial, sans-serif;
   --display-font: var(--body-font);
   font-family: var(--body-font);
+}
+html:lang(ar) .mk[lang="ar"] :is(h1,h2,h3,h4,.mk-kicker,.mk-eyebrow),
+.doc-public:lang(ar) > h1,
+.doc-grid:lang(ar) .doc-form :is(h2,h3,legend) {
+  line-height: 1.45;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+html:lang(ar) .mk :is(.mk-intro,.mk-policy,.brand-intro,.mk-account-entry) p,
+.doc-grid:lang(ar) .doc-form :is(label,p) {
+  line-height: 1.75;
+  letter-spacing: normal;
+}
+html:lang(ar) .mk :is(nav,footer) a:lang(ar),
+.doc-grid:lang(ar) .doc-form :is(button,input,select,textarea) {
+  letter-spacing: normal;
+  line-height: 1.55;
 }
 ::selection {
   background: var(--gold);

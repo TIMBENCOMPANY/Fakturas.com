@@ -7,31 +7,32 @@ import { brandPages } from "@/lib/i18n/brand-pages";
 import {PublicHeader, PublicFooter} from "./navigation";
 import {guide, guidePaths} from "@/lib/i18n/public-guide";
 import {contactCopy, contactEmail, officialProfiles} from "@/lib/i18n/public-contact";
-import {currencies} from "@/lib/documents/model";
+import { HomeHero } from "./home-hero";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+
 import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { GlobeHemisphereWest } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereWest";
 import { TrendUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
 import { Pricing } from "./pricing/plans";
 import { productCopy } from "./product-copy";
-import { publicLanguages, publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
+import { publicPath, productPath, publicAlternates, type PublicLanguage } from "@/lib/i18n/public-site";
 import { copy } from "./copy";
 import { launchTerms } from "@/lib/i18n/launch-terms";
 import { ToolPage, toolPageInfo } from "./tools/content";
-import { toolLabels } from "@/lib/i18n/invoice-tools";
+
 import { TemplateCard, Sheet, templates } from "./template-library";
 import "./marketing.css";
 import "./public-shell.css";
 import "./product.css";
 import "./polish.css";
 import "./product-surfaces.css";
+import "./home-hero.css";
 
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";
@@ -93,16 +94,7 @@ function Home({lang}: {lang:PublicLanguage}) {
   const faq = c.faq;
   return <>
     <JsonLd value={{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":origin+"/#organization",name:"FAKTURAS",url:origin+"/",logo:origin+"/brand/fakturas-mark.png",email:contactEmail,sameAs:officialProfiles.map(profile=>profile.url)},{"@type":"WebApplication",name:"FAKTURAS",url:origin+publicPath(lang,"/"),inLanguage:lang,applicationCategory:"BusinessApplication",operatingSystem:"Web",featureList:c.features.map(([title])=>title),publisher:{"@id":origin+"/#organization"}}]}}/>
-    <section className="mk-hero"><div className="mk-wrap mk-hero-grid"><div className="mk-intro">
-      <h1>{c.hero[0]}<br/><em>{c.hero[1]}</em></h1><p>{c.hero[2]}</p>
-      <div className="mk-actions"><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={17} weight="bold"/></Link><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/tools")}>{toolLabels[lang].hub}</Link></div>
-      <div className="mk-assurance"><Check size={15} weight="bold"/>{c.hero[4]}</div>
-    </div><figure className="product-display product-workbench">
-      <figcaption><span><FileText size={16}/>{c.features[0][0]}</span><b>PDF</b></figcaption>
-      <div className="product-document"><Sheet lang={lang} template={templates[0]}/></div>
-      <div className="product-spec"><span><i/>Signature</span><fieldset className="mode-switch"><legend className="sr-only">{c.features[0][0]}</legend>{v.modes.map((label,i)=><label key={label}><input type="radio" name="sample-mode" value={["light","dark","eco"][i]} defaultChecked={i===0}/><span>{label}</span></label>)}</fieldset></div>
-    </figure></div></section>
-    <dl className="mk-wrap product-facts">{[[guide[lang].templates,templates.length],[guide[lang].currencies,Object.keys(currencies).length],[guide[lang].languages,publicLanguages.length]].map(([label,n])=><div key={label}><dt>{label}</dt><dd>{new Intl.NumberFormat(lang).format(Number(n))}</dd></div>)}</dl>
+    <HomeHero lang={lang}/>
     <section className="mk-features" id="product" aria-label={c.nav[0]}><div className="mk-wrap mk-feature-grid">{c.features.map(([title,body],i)=>{const Icon=icons[i];return <article key={title}><Icon weight="duotone" size={25}/><h2>{title}</h2><p>{body}</p></article>})}</div></section>
     <section className="mk-wrap mk-library"><div className="mk-sectionhead"><h2>{c.library[0]} <em>{c.library[1]}</em></h2><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/templates")}>{c.library[2]} <ArrowRight size={16}/></Link></div><div className="mk-cards">{templates.slice(0,3).map(t=><TemplateCard lang={lang} key={t.id} template={t}/>)}</div></section>
     <section className="guide-section"><div className="mk-wrap guide-inner"><div><h2>{v.how}</h2><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={16}/></Link></div><ol>{v.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">{new Intl.NumberFormat(lang,{minimumIntegerDigits:2}).format(i+1)}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol></div></section>

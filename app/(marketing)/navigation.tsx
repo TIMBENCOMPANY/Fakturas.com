@@ -37,21 +37,22 @@ export function PublicHeader({lang,path}: Props) {
     aria-current={path === href ? "page" : undefined}>{name}</Link>);
   const accounts = <><Link prefetch={false} className="account-entry" href={publicPath(lang,"/account/sign-in")}>{login}</Link>
     <Link prefetch={false} className="account-entry account-register" href={publicPath(lang,"/account/create")}>{register}</Link></>;
-  const generator = <Link prefetch={false} className="mk-btn mk-nav-btn" href={productPath(lang,"/generator")}>{c.nav[4]}</Link>;
   return <header className="mk-header"><div className="mk-wrap mk-nav">
-    <Brand lang={lang}/>
-    <nav className="mk-desktop-links" aria-label={c.a11y[1]}>{links}</nav>
-    <div className="mk-account">
+    <div className="mk-nav-identity">
+      <Brand lang={lang}/>
       <NavDisclosure key={path+lang} className="mk-languages" label={lang.toUpperCase()+" · "+c.nav[5]+" · "+languages[lang]}
-        trigger={<><Globe size={19}/><b>{lang.toUpperCase()}</b><CaretDown size={11}/></>}>
+        trigger={<><Globe aria-hidden="true" size={18}/><span>{lang.toUpperCase()}</span><CaretDown aria-hidden="true" size={11}/></>}>
         <div>{publicLanguages.map(l => <Link prefetch={false} key={l} href={publicPath(l,path)} hrefLang={l}
           lang={l} dir={l === "ar" ? "rtl":"ltr"} aria-current={l === lang ? "page":undefined}>
           {languages[l]}{l === lang && <Check aria-hidden="true" size={14}/>}</Link>)}</div>
       </NavDisclosure>
-      {accounts}{generator}
+    </div>
+    <nav className="mk-desktop-links" aria-label={c.a11y[1]}>{links}</nav>
+    <div className="mk-account">
+      {accounts}
       <NavDisclosure key={lang+path} className="mk-mobile-menu" label={menu}
         trigger={<><List className="nav-open-icon" size={24}/><X className="nav-close-icon" size={22}/></>}>
-        <nav aria-label={c.a11y[1]}>{links}<div className="mobile-accounts">{accounts}</div>{generator}</nav>
+        <nav aria-label={c.a11y[1]}>{links}<div className="mobile-accounts">{accounts}</div></nav>
       </NavDisclosure>
     </div>
   </div></header>;
