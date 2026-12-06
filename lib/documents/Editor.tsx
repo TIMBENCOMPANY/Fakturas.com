@@ -447,7 +447,7 @@ export function Editor({
         <div className="doc-preview-bar"><h2>{t("Live preview")}</h2><span>{templateFor(draft.template).name}</span></div>
         <label className="doc-zoom">{l("zoom")} <select value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
           {[75,100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}</select></label>
-        <div className="doc-zoom-window"><div style={{width:zoom+"%"}}><div style={{zoom:zoom/100}}><Preview draft={draft} /></div></div></div>
+        <div className="doc-zoom-window"><div style={{width:zoom+"%"}}><Preview draft={draft} /></div></div>
         <a href="#document-fields" className="doc-mobile-jump">{t("Back to editor ↑")}</a>
       </aside>
     </div>

@@ -15,8 +15,8 @@
 .doc-zoom-window {overflow:auto;max-width:100%;}
 .doc-zoom-window > div {margin-inline:auto;}
 
-@page fakturas-a4 {size:A4 portrait;margin:12mm;}
-@page fakturas-letter {size:letter portrait;margin:.48in;}
+@page fakturas-a4 {size:A4 portrait;margin:0;}
+@page fakturas-letter {size:letter portrait;margin:0;}
 @media print {
   body:has(.doc-public .invoice-paper) {page:fakturas-a4;margin:0;background:white;}
   body:has(.doc-public .invoice-paper[data-paper="Letter"]) {page:fakturas-letter;}
@@ -32,7 +32,7 @@
   }
   .doc-public .invoice-paper[data-paper] {
     display:block;min-height:0;aspect-ratio:auto;overflow:visible;border-radius:0;
-    padding:5mm;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+    padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact;
   }
   .doc-public .invoice-paper thead {display:table-header-group;}
   .doc-public .invoice-paper tr,.doc-public .invoice-paper .paper-imprint {break-inside:avoid;}

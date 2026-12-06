@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
-import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { money, validateDraft, type Draft } from "./model";
 import { documentDate, documentLanguage, documentText } from "./language";
@@ -9,6 +9,9 @@ import { foregroundOn, templateFor } from "./templates";
 import { pdfTextRuns } from "./pdf-text";
 import { documentTitle, displaysDueDate, logoPng, printLabels, totalTitle } from "./document-style";
 import { documentQr } from "./qr";
+import { headerPalette, templateHeader, visibleHeaderBoxes, type HeaderFace } from "./template-header";
+
+const pdfColor = (hex:string) => rgb(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255) as [number,number,number]);
 
 export async function renderPdf(d: Draft, issuedNumber?: string) {
   const totals = validateDraft(d);
@@ -49,11 +52,14 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     ink = dark ? rgb(.95,.95,.95) : rgb(0.09, 0.09, 0.09),
     white = rgb(1, 1, 1);
   const contrast = foregroundOn(d.accent) === "#000000" ? rgb(0, 0, 0) : white;
-  const { layout, tableStyle, rules, tintedColumns, tintedTotal, headingSize, itemLeading, itemGap } = templateFor(d.template);
+  const { tableStyle, rules, columnHead, recipientFirst, tintedTotal, itemLeading, itemGap } = templateFor(d.template);
   const tint = dark ? rgb(.22,.23,.24) : rgb(...channels.map(channel => 0.83 + 0.17 * channel) as [number,number,number]);
   function addPage() {
     const sheet = pdf.addPage([595,842]);
-    if (dark) sheet.drawRectangle({x:0,y:0,width:595,height:842,color:rgb(.09,.1,.11)});
+    if (dark) {
+      const bleed=d.paper==="Letter" ? (612*842/792-595)/2 : 0;
+      sheet.drawRectangle({x:-bleed,y:0,width:595+2*bleed,height:842,color:rgb(.09,.1,.11)});
+    }
     return sheet;
   }
   let page = addPage(),
@@ -67,11 +73,11 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   }
   const draw = (s: string, x: number, at: number, size = 10, color = ink) =>
     drawRuns(page, s, rtl ? 595 - x - width(s, size) : x, at, size, color);
-  const right = (s: string, x: number, at: number, size = 10) =>
-    draw(s, x - width(s, size), at, size);
-  function numericCell(text: string, end: number, available: number, at: number, size: number) {
+  const right = (s: string, x: number, at: number, size = 10, color = ink) =>
+    draw(s, x - width(s, size), at, size, color);
+  function numericCell(text: string, end: number, available: number, at: number, size: number, color = ink) {
     const measured = width(text, size);
-    right(text, end, at, measured > available ? size * available / measured : size);
+    right(text, end, at, measured > available ? size * available / measured : size, color);
   }
   function wrap(s: string, max: number, size: number) {
     const result: string[] = [];
@@ -119,44 +125,50 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       y -= size + 6;
     }
   }
-  const headerSize = Math.min(headingSize, headingSize*325/Math.max(1,width(title,headingSize)));
-  const sellerHeader = wrap(d.seller, 365, 10)[0];
-  if (layout === "band" && !eco) {
-    page.drawRectangle({ x: 0, y: 747, width: 595, height: 95, color: accent });
-    draw(sellerHeader, 40, 810, 10, contrast);
-    draw(title, 40, 762, headerSize, contrast);
-    draw(number, 555 - width(number, 12), 766, 12, contrast);
-  } else if (layout === "masthead") {
-    draw(sellerHeader, (595 - width(sellerHeader, 10)) / 2, 808, 10);
-    draw(title, (595 - width(title, headerSize)) / 2, 763, headerSize);
-    draw(number, 555 - width(number, 10), 753, 10);
-  } else {
-    draw(sellerHeader, 40, 808, 10);
-    draw(title, 40, 762, headerSize);
-    right(number, 555, 766, 12);
-    if (layout === "sidebar" && !eco)
-      page.drawRectangle({ x: rtl ? 583 : 0, y: 0, width: 12, height: 842, color: accent });
+  const head=templateHeader(d.template);
+  const palette=headerPalette(d.accent,d.mode);
+  for (const box of visibleHeaderBoxes(head,d.mode)) {
+    page.drawRectangle({x:rtl?595-box.x-box.width:box.x,y:842-box.y-box.height,width:box.width,height:box.height,color:pdfColor(palette.fill[box.fill])});
+  }
+  const faces:Record<Exclude<HeaderFace,"sans">,StandardFonts>={bold:StandardFonts.HelveticaBold,serif:StandardFonts.TimesRomanBold,mono:StandardFonts.CourierBold};
+  const fontCache = new Map<HeaderFace,typeof font>();
+  for (const slot of head.texts) {
+    // Show the full business name in the address block. Keep lengthy letterheads
+    // within their allotted column without distorting the typeface.
+    const value=slot.role==="seller"?wrap(d.seller,slot.maxWidth*1.25,slot.size)[0]:slot.role==="number"?number:title;
+    let face=font;
+    if (slot.face!=="sans" && !rtl) {
+      let candidate=fontCache.get(slot.face);
+      if (!candidate) { candidate=pdf.embedStandardFont(faces[slot.face]); fontCache.set(slot.face,candidate); }
+      const charset=candidate.getCharacterSet();
+      if ([...value].every(char=>charset.includes(char.codePointAt(0)!))) face=candidate;
+    }
+    const runs=pdfTextRuns(value,rtl);
+    const nominal=runs.reduce((n,run)=>n+face.widthOfTextAtSize(run,slot.size),0);
+    const size=slot.size*Math.min(1,slot.maxWidth/Math.max(1,nominal));
+    const w=nominal*size/slot.size;
+    const logical=slot.x-(slot.align==="center"?w/2:slot.align==="end"?w:0);
+    let x=rtl?595-logical-w:logical;
+    for (const run of runs) {
+      page.drawText(run,{x,y:842-slot.y,size,font:face,color:pdfColor(palette.text[slot.color])});
+      x+=face.widthOfTextAtSize(run,size);
+    }
   }
   if (logo) {
-    const dims = logo.scaleToFit(68,25);
-    page.drawImage(logo,{x:rtl?40:555-dims.width,y:796,width:dims.width,height:dims.height});
+    const slot=head.logo, dims=logo.scaleToFit(slot.width,slot.height);
+    const x=slot.x+(slot.width-dims.width)/2;
+    page.drawImage(logo,{x:rtl?595-x-dims.width:x,y:842-slot.y-(slot.height+dims.height)/2,width:dims.width,height:dims.height});
   }
   for (const [x, top, w, h] of eco ? [] : rules) {
     page.drawRectangle({x: rtl ? 595 - x - w : x, y:842 - top - h, width:w, height:h, color:accent});
   }
-  page.drawLine({
-    start: { x: 40, y: 740 },
-    end: { x: 555, y: 740 },
-    thickness: 2,
-    color: accent,
-  });
-  draw(t("Issued"), 40, 718, 9);
-  draw(documentDate(d.date, lang), 40, 700, 12);
+  draw(t("Issued"), 40, 699, 9);
+  draw(documentDate(d.date, lang), 40, 682, 11);
   if (displaysDueDate(d)) {
-    draw(t(d.kind === "quote" ? "Valid until" : "Due date"), 305, 718, 9);
-    draw(documentDate(d.due, lang), 305, 700, 12);
+    draw(t(d.kind === "quote" ? "Valid until" : "Due date"), 305, 699, 9);
+    draw(documentDate(d.due, lang), 305, 682, 11);
   }
-  y = 664;
+  y = 648;
   const sellerLines = [
     ...wrap(d.seller, 240, 12),
     ...wrap(d.sellerAddress, 240, 10),
@@ -166,19 +178,20 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     ...wrap(d.clientAddress, 240, 10),
     ...wrap(d.email, 240, 10),
   ];
-  draw(t("From").toLocaleUpperCase(lang), 40, y, 9);
-  draw(t("Bill to").toLocaleUpperCase(lang), 305, y, 9);
+  const sellerX=recipientFirst?305:40, clientX=recipientFirst?40:305;
+  draw(t("From").toLocaleUpperCase(lang), sellerX, y, 9);
+  draw(t("Bill to").toLocaleUpperCase(lang), clientX, y, 9);
   y -= 20;
   for (let i = 0; i < Math.max(sellerLines.length, clientLines.length); i++) {
     ensure(15);
-    if (sellerLines[i]) draw(sellerLines[i], 40, y, i === 0 ? 12 : 10);
-    if (clientLines[i]) draw(clientLines[i], 305, y, i === 0 ? 12 : 10);
+    if (sellerLines[i]) draw(sellerLines[i], sellerX, y, i === 0 ? 12 : 10);
+    if (clientLines[i]) draw(clientLines[i], clientX, y, i === 0 ? 12 : 10);
     y -= 15;
   }
   y -= 16;
   function tableHead() {
     ensure(46);
-    if (eco || (tableStyle === "compact" && !tintedColumns))
+    if (eco || columnHead === "line" || columnHead === "double")
       page.drawLine({
         start: { x: 40, y: y - 5 },
         end: { x: 555, y: y - 5 },
@@ -191,14 +204,16 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
         y: y - 6,
         width: 515,
         height: 20,
-        color: tintedColumns || dark ? tint : rgb(0.94, 0.94, 0.94),
+        color: columnHead === "solid" ? accent : tint,
       });
-    draw(t("Description"), 45, y, 9);
-    numericCell(t("Qty"), 287, 42, y, 9);
-    numericCell(t("Unit price"), 370, 78, y, 9);
-    numericCell(t("Discount"), 413, 38, y, 8);
-    numericCell(t("VAT"), 453, 35, y, 9);
-    numericCell(t("Amount"), 550, 92, y, 9);
+    if (!eco && columnHead === "double") page.drawLine({start:{x:40,y:y+14},end:{x:555,y:y+14},thickness:.65,color:accent});
+    const headInk=!eco && columnHead==="solid" ? contrast : ink;
+    draw(t("Description"), 45, y, 9,headInk);
+    numericCell(t("Qty"), 287, 42, y, 9,headInk);
+    numericCell(t("Unit price"), 370, 78, y, 9,headInk);
+    numericCell(t("Discount"), 413, 38, y, 8,headInk);
+    numericCell(t("VAT"), 453, 35, y, 9,headInk);
+    numericCell(t("Amount"), 550, 92, y, 9,headInk);
     y -= 25;
   }
   tableHead();

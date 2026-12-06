@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         "/_next/static/",
         "/_next/image",
         "/brand/",
+        "/templates/samples/",
       ],
       disallow: "/",
     },

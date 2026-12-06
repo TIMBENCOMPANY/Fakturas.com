@@ -12,17 +12,17 @@ const typography: Record<string, readonly [number, number, number]> = {
 };
 const pageRules: Record<string, readonly Rule[]> = {
   signature: [[0,836,595,6]],
-  atelier: [[20,0,2,842], [24,24,50,2]],
-  ledger: [[40,22,515,2],[40,27,515,1],[40,836,515,1]],
+  atelier: [[20,132,2,654], [20,786,28,2]],
+  ledger: [[40,834,515,2],[40,839,515,1]],
   studio: [[0,831,198,11],[202,831,96,11]],
-  editorial: [[236,12,123,3],[267,18,61,1]],
-  nordic: [[40,15,70,7],[40,837,70,2]],
-  executive: [[21,0,4,842],[30,0,1,842],[565,12,16,2]],
-  mono: [[16,12,563,2],[16,12,2,818],[577,12,2,818],[16,828,563,2]],
-  horizon: [[0,9,595,4],[0,16,595,1],[0,835,595,7]],
-  blueprint: [[20,18,34,1],[29,9,1,28],[541,18,34,1],[566,9,1,28],[541,821,34,1],[566,807,1,28]],
-  copper: [[40,18,225,1],[330,18,225,1],[286,15,23,6]],
-  classic: [[35,18,525,1],[35,22,525,2],[35,834,525,2],[35,839,525,1]],
+  editorial: [[235,833,125,1],[274,837,47,1]],
+  nordic: [[40,834,48,4]],
+  executive: [[17,130,3,652],[24,130,1,652]],
+  mono: [[16,140,1,646],[578,140,1,646],[16,834,563,1]],
+  horizon: [[0,832,595,2],[0,838,595,4]],
+  blueprint: [[18,123,20,1],[28,113,1,21],[557,123,20,1],[567,113,1,21],[557,821,20,1],[567,811,1,21]],
+  copper: [[40,834,224,1],[331,834,224,1],[287,832,21,4]],
+  classic: [[35,832,525,1],[35,836,525,2]],
 };
 export const templates = [
   [
@@ -105,6 +105,11 @@ export const templates = [
   ],
 ].map(([id, name, accent, layout, description]) => ({
   id,
+  composition: id,
+  recipientFirst: ["atelier","studio","blueprint","copper"].includes(id),
+  columnHead: ["signature","studio","executive"].includes(id) ? "solid" :
+    ["ledger","blueprint","horizon"].includes(id) ? "tint" :
+    ["editorial","mono","classic"].includes(id) ? "double" : "line",
   name,
   accent,
   rules: pageRules[id],

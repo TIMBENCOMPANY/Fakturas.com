@@ -1,136 +1,82 @@
 import { useMemo, type CSSProperties } from "react";
 import { calculate, money, type Draft } from "./model";
-import { foregroundOn, templateFor } from "./templates";
+import { templateFor } from "./templates";
+import { headerPalette } from "./template-header";
 import { documentDate, documentText, documentLanguage } from "./language";
 import { BrandMark } from "./brand";
+import { PreviewHeader } from "./preview-header";
+import { PreviewStage } from "./preview-stage";
 import { PaperRules } from "./paper-rules";
 import { documentTitle, displaysDueDate, printLabels, totalTitle } from "./document-style";
 import { documentQr } from "./qr";
 import "./print-layout.css";
-export function Preview({
-  draft: d,
-  number,
-}: {
-  draft: Draft;
-  number?: string;
-}) {
-  const lang = documentLanguage(d.language);
-  const t = documentText(lang);
-  const style = templateFor(d.template);
-  const labels = printLabels(lang);
-  const qr = useMemo(()=>documentQr(d.qrUrl),[d.qrUrl]);
+
+/* Numeric columns keep the same fixed measures as the PDF. Leave room for
+   currency marks and wide digits when a maximum-length amount is entered. */
+const columnWidths = [200,52,83,43,40,97];
+function cellSize(value:string,index:number,size:number) {
+  const textWidth = [...value].reduce((width,char) =>
+    width + (/[0-9]/.test(char) ? .58 : /[.,\s\u200e\u200f]/u.test(char) ? .28 : .7),0);
+  const points=Math.min(size,(columnWidths[index]-10)/Math.max(1,textWidth));
+  return {fontSize:`calc(${points} * var(--pt))`};
+}
+
+export function Preview({ draft:d, number }: { draft:Draft;number?:string }) {
+  const lang=documentLanguage(d.language);
+  const t=documentText(lang);
+  const rtl=lang==="ar";
+  const style=templateFor(d.template);
+  const labels=printLabels(lang);
+  const qr=useMemo(()=>documentQr(d.qrUrl),[d.qrUrl]);
+  const palette=headerPalette(d.accent,d.mode);
   let totals;
-  try {
-    totals = calculate(d.items, d.currency);
-  } catch {
-    totals = null;
-  }
-  return (
-    <article
-      className={`invoice-paper paper-${style.layout} table-${style.tableStyle}`}
-      data-tinted-columns={style.tintedColumns || undefined}
-      data-tinted-total={style.tintedTotal || undefined}
-      style={
-        {
-          "--accent": d.accent,
-          "--print-title": style.headingSize/13+"rem",
-          "--print-cell-padding": style.itemGap/16+"em",
-          "--accent-ink": foregroundOn(d.accent),
-        } as CSSProperties
-      }
-      lang={lang}
-      dir={lang === "ar" ? "rtl" : "ltr"}
-      data-paper={d.paper || "A4"}
-      data-mode={d.mode || "light"}
-      aria-label={t("Document preview")}
-    >
-      <PaperRules template={style.id}/>
-      <header>
-        {d.logo?.startsWith("data:image/png;base64,") && (
-          // A small inline customer-supplied logo is intentionally rendered locally.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="print-company-logo" src={d.logo} alt="" width={72} height={32}/>
-        )}
-        <small>{d.seller || t("Your business")}</small>
-        <h2>{documentTitle(d,lang)}</h2>
-        <b>{number || t("Draft")}</b>
-      </header>
-      <div className="invoice-dates">
-        <span>
-          {t("Issued")} <strong>{documentDate(d.date, lang)}</strong>
-        </span>
-        {displaysDueDate(d) && <span>
-          {t(d.kind === "quote" ? "Valid until" : "Due date")}{" "}
-          <strong>{documentDate(d.due, lang)}</strong>
-        </span>}
-      </div>
-      <div className="invoice-parties">
-        <section>
-          <small>{t("From")}</small>
-          <strong>{d.seller || t("Your business")}</strong>
-          <p>{d.sellerAddress}</p>
-        </section>
-        <section>
-          <small>{t("Bill to")}</small>
-          <strong>{d.client || t("Client name")}</strong>
-          <p>{d.clientAddress}</p>
-          <p>{d.email}</p>
-        </section>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>{t("Item")}</th>
-            <th>{t("Qty")}</th>
-            <th>{t("Unit price")}</th>
-            <th>{t("Amount")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {d.items.map((i, n) => (
-            <tr key={n}>
-              <td>
-                {i.description || t("Line item")}
-                <small>
-                  {i.discount !== "0" && i.discount + "% " + t("Discount") + " · "}
-                  {i.vat}% {t("VAT")}
-                </small>
-              </td>
-              <td>{i.quantity}</td>
-              <td>{i.price}</td>
-              <td>{totals ? money(totals.lines[n], d.currency, lang) : "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <dl className="invoice-totals">
-        {(["subtotal", "discount", "vat", "total"] as const).map((k) => (
-          <div key={k}>
-            <dt>{k === "total" ? totalTitle(d,lang) : t(({ subtotal: "Subtotal", discount: "Discount", vat: "VAT" } as const)[k])}</dt>
-            <dd>
-              {totals
-                ? money(k === "discount" ? -totals[k] : totals[k], d.currency, lang)
-                : "—"}
-            </dd>
+  try { totals=calculate(d.items,d.currency); } catch { totals=null; }
+  const seller={label:t("From"),name:d.seller || t("Your business"),address:d.sellerAddress,email:""};
+  const client={label:t("Bill to"),name:d.client || t("Client name"),address:d.clientAddress,email:d.email};
+  const parties=style.recipientFirst?[client,seller]:[seller,client];
+  const totalLabels={subtotal:t("Subtotal"),discount:t("Discount"),vat:t("VAT"),total:totalTitle(d,lang)+" ("+d.currency+")"};
+  return <PreviewStage lang={lang}>
+    <article className="invoice-paper print-sheet" lang={lang} dir={rtl?"rtl":"ltr"}
+      data-paper={d.paper || "A4"} data-mode={d.mode || "light"} data-column-head={style.columnHead}
+      data-table-style={style.tableStyle} data-tinted-total={style.tintedTotal || undefined}
+      style={{"--accent":palette.fill.accent,"--accent-ink":palette.text.onAccent,"--paper-ink":palette.text.ink,
+        "--paper-tint":palette.fill.tint,"--paper-rule":palette.fill.rule,"--item-leading":style.itemLeading,"--item-gap":style.itemGap} as CSSProperties}
+      aria-label={t("Document preview")}>
+      <div className="print-canvas">
+        {d.mode!=="eco" && <PaperRules template={d.template}/>}
+        <PreviewHeader template={style.id} mode={d.mode} accent={d.accent} rtl={rtl} title={documentTitle(d,lang)}
+          seller={seller.name} number={number || t("Draft")} logo={d.logo}/>
+        <div className="print-body">
+          <div className="print-dates">
+            <div><small>{t("Issued")}</small><bdi>{documentDate(d.date,lang)}</bdi></div>
+            {displaysDueDate(d) && <div><small>{t(d.kind==="quote"?"Valid until":"Due date")}</small><bdi>{documentDate(d.due,lang)}</bdi></div>}
           </div>
-        ))}
-      </dl>
-      {d.notes && (
-        <section className="paper-notes">
-          <small>{t("Notes")}</small>
-          <p>{d.notes}</p>
-        </section>
-      )}
-      {d.paymentDetails && <section className="print-addition"><small>{labels.payment}</small><p>{d.paymentDetails}</p></section>}
-      {qr && <figure className="print-addition print-qr"><svg role="img" aria-label={labels.qr} viewBox={`0 0 ${qr.size} ${qr.size}`} width="90" height="90" shapeRendering="crispEdges">
-        <rect width={qr.size} height={qr.size} fill="white"/>
-        <path fill="black" d={qr.runs.map(run=>`M${run.x} ${run.y}h${run.length}v1h-${run.length}z`).join("")}/>
-      </svg><figcaption dir="ltr">{new URL(qr.target).host}</figcaption></figure>}
-      {d.signature && <section className="print-addition print-signature"><small>{labels.signature}</small><p>{d.signature}</p></section>}
-      <footer className="paper-imprint">
-        <BrandMark size={16} />
-        <span dir="ltr">Fakturas.com</span>
-      </footer>
+          <div className="print-parties">{parties.map(p=><section key={p.label}>
+            <small>{p.label.toLocaleUpperCase(lang)}</small><strong><bdi>{p.name}</bdi></strong>
+            {p.address && <p><bdi>{p.address}</bdi></p>}
+            {p.email && <p><bdi dir="ltr">{p.email}</bdi></p>}
+          </section>)}</div>
+          <table className="print-items">
+            <colgroup>{columnWidths.map((width,i)=><col key={i} style={{width:100*width/515+"%"}}/>)}</colgroup>
+            <thead><tr>{(["Description","Qty","Unit price","Discount","VAT","Amount"] as const).map((label,i)=><th key={label} scope="col" style={cellSize(t(label),i,i===3?8:9)}>{t(label)}</th>)}</tr></thead>
+            <tbody>{d.items.map((row,i)=><tr key={i}>
+              <td><bdi>{row.description || t("Line item")}</bdi></td>
+              <td style={cellSize(row.quantity,1,8)}><bdi dir="ltr">{row.quantity}</bdi></td><td style={cellSize(row.price,2,8)}><bdi dir="ltr">{row.price}</bdi></td>
+              <td><bdi dir="ltr">{row.discount}%</bdi></td><td><bdi dir="ltr">{row.vat}%</bdi></td>
+              <td style={cellSize(totals?money(totals.lines[i],d.currency,lang):"—",5,8)}><bdi>{totals?money(totals.lines[i],d.currency,lang):"—"}</bdi></td>
+            </tr>)}</tbody>
+          </table>
+          <dl className="invoice-totals print-summary">{(["subtotal","discount","vat","total"] as const).map(key=>
+            <div key={key}><dt>{totalLabels[key]}</dt><dd><bdi>{totals?money(key==="discount"?-totals[key]:totals[key],d.currency,lang):"—"}</bdi></dd></div>)}</dl>
+          {d.notes && <section className="print-addition"><small>{t("Notes").toLocaleUpperCase(lang)}</small><p><bdi>{d.notes}</bdi></p></section>}
+          {d.paymentDetails && <section className="print-addition"><small>{labels.payment}</small><p><bdi>{d.paymentDetails}</bdi></p></section>}
+          {qr && <figure className="print-addition print-qr"><svg role="img" aria-label={labels.qr} viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges">
+            <rect width={qr.size} height={qr.size} fill="white"/><path fill="black" d={qr.runs.map(run=>`M${run.x} ${run.y}h${run.length}v1h-${run.length}z`).join("")}/>
+          </svg><figcaption><bdi dir="ltr">{new URL(qr.target).host}</bdi></figcaption></figure>}
+          {d.signature && <section className="print-addition print-signature"><small>{labels.signature}</small><p><bdi>{d.signature}</bdi></p></section>}
+        </div>
+        <footer className="paper-imprint"><BrandMark size={16}/><span dir="ltr">Fakturas.com</span><span className="print-sheet-count" dir="ltr">1 / 1</span></footer>
+      </div>
     </article>
-  );
+  </PreviewStage>;
 }

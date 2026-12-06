@@ -1,7 +1,7 @@
 import {publicAnalyticsEnabled} from "@/lib/analytics/enabled";
 import { accountText, isAccountPath } from "@/lib/i18n/account-entry";
 import { AccountEntry } from "./account/entry";
-import {PreviewDialog} from "./preview-dialog";
+
 import { AboutStory } from "./about-story";
 import { ContactPage } from "./contact-page";
 import { aboutStory } from "@/lib/i18n/about-story";
@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+
 
 import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
@@ -28,13 +28,14 @@ import { copy } from "./copy";
 import { launchTerms } from "@/lib/i18n/launch-terms";
 import { ToolPage, toolPageInfo } from "./tools/content";
 
-import { TemplateCard, Sheet, templates } from "./template-library";
+import { TemplateCard, TemplateDetail, TemplateGallery, templates } from "./template-library";
 import "./marketing.css";
 import "./public-shell.css";
 import "./product.css";
 import "./polish.css";
 import "./product-surfaces.css";
 import "./home-hero.css";
+import "./template-edition.css";
 
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";
@@ -137,13 +138,13 @@ export function PublicPage({lang,path}: Props) {
     <ContactSection lang={lang} purpose="terms"/>
     <Link href={publicPath(lang,"/privacy")}>{c.privacy}</Link>
   </article>;
-  else if (path === "/templates") content = <section className="mk-wrap mk-interior"><h1>{c.library[3]}</h1><p>{c.library[4]}</p><div className="mk-cards">{templates.map(t=><TemplateCard key={t.id} lang={lang} template={t}/>)}</div></section>;
+  else if (path === "/templates") content = <TemplateGallery lang={lang}/>;
   else {
     const index = templates.findIndex(t=>path === "/templates/"+t.id);
     if (index < 0) throw Error("Unknown template route.");
     const t = templates[index];
-    content = <section className="mk-wrap mk-interior"><JsonLd value={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[[publicPath(lang,"/"),"FAKTURAS"],[publicPath(lang,"/templates"),c.library[3]],[publicPath(lang,path),t.name]].map(([href,name],i)=>({"@type":"ListItem",position:i+1,item:origin+href,name}))}}/>
-      <Link prefetch={false} className="mk-back" href={publicPath(lang,"/templates")}><ArrowLeft/>{c.library[5]}</Link><div className="mk-detail"><div><div className="mk-kicker"><i/>{c.library[7]}</div><h1>{t.name}<em>.</em></h1><p>{c.details[index]}</p><Link prefetch={false} data-select-template="" className="mk-btn" href={productPath(lang,"/generator?template="+t.id)}>{c.library[6]} <ArrowRight size={17}/></Link><PreviewDialog label={guide[lang].preview} title={t.name} close={{en:"Close",fr:"Fermer",es:"Cerrar",ar:"إغلاق",de:"Schließen"}[lang]}><Sheet lang={lang} template={t}/></PreviewDialog></div><Sheet lang={lang} template={t}/></div>
+    content = <section className="mk-wrap plate-library"><JsonLd value={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[[publicPath(lang,"/"),"FAKTURAS"],[publicPath(lang,"/templates"),c.library[3]],[publicPath(lang,path),t.name]].map(([href,name],i)=>({"@type":"ListItem",position:i+1,item:origin+href,name}))}}/>
+      <TemplateDetail lang={lang} template={t} description={c.details[index]}/>
     </section>;
   }
   const url = origin + publicPath(lang,path);

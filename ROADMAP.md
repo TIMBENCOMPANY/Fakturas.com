@@ -1,5 +1,11 @@
 # FAKTURAS delivery roadmap
 
+## Template library and PDF edition
+
+The 12 existing template URLs now showcase localized A4 specimens rasterized from the invoice exporter. The full-page viewer and generator carry the selected Light, Dark or Eco Print mode through to the document. The editor and PDF exporter share the template header geometry.
+
+After changing a template or its printable copy, run `node scripts/generate-template-samples.mjs` with Node 24, the installed project dependencies and Poppler’s `pdftoppm` on PATH. Review the 180 static WebP specimens across the five languages and three modes. The public gallery serves these files without invoking the PDF endpoint. The release gate is owner review of English and Arabic desktop and mobile captures.
+
 ## About and Contact editorial candidate
 
 The owner-supplied office concept has a localized caption and two self-hosted WebP sizes. The decorative Contact map uses public-domain [Natural Earth land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).

@@ -1,79 +1,66 @@
 import Link from "next/link";
-import { BrandMark } from "@/lib/documents/brand";
-import { PaperRules } from "@/lib/documents/paper-rules";
-import { foregroundOn } from "@/lib/documents/templates";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import type { CSSProperties } from "react";
-import { templates } from "../../lib/documents/templates";
+import { templates } from "@/lib/documents/templates";
+import { publicPath, productPath, type PublicLanguage } from "@/lib/i18n/public-site";
+import { guide } from "@/lib/i18n/public-guide";
+import { copy } from "./copy";
+import { productCopy } from "./product-copy";
+import { PreviewDialog } from "./preview-dialog";
+import { SampleImage } from "./template-sample";
+
 export { templates };
-import {publicPath, type PublicLanguage} from "@/lib/i18n/public-site";
-import {copy} from "./copy";
 type Template = (typeof templates)[number];
 
-export function Sheet({ template, lang }: { template: Template, lang: PublicLanguage }) {
-  const labels = copy[lang].sheet;
-  const money = new Intl.NumberFormat(lang,{style:"currency",currency:"USD"});
-  return (
-    <div
-      className={`mk-mat mk-mat-${template.id}`}
-      style={{
-        "--sheet-accent": template.accent,
-        "--accent-ink": foregroundOn(template.accent),
-        "--sample-title": template.headingSize/5+"cqw",
-        "--sample-row": template.itemGap/4+"%",
-      } as CSSProperties}
-      aria-hidden="true"
-    >
-      <div className={`mk-sheet sample-${template.layout} sample-${template.tableStyle}`}
-        data-tinted-columns={template.tintedColumns || undefined} data-tinted-total={template.tintedTotal || undefined}>
-        <PaperRules template={template.id}/>
-        <div className="mk-sheet-brand">
-          <BrandMark size={14} />
-          FAKTURAS
-        </div>
-        <div className="mk-sheet-title">{labels[0]}</div>
-        <div className="mk-sheet-id">INV–0024</div>
-        <div className="mk-sheet-party">
-          <span>
-            {labels[1]}
-            <br />
-            <b>North Studio</b>
-          </span>
-          <span>
-            {labels[2]}
-            <br />
-            <b>{template.name} Studio</b>
-          </span>
-        </div>
-        <div className="mk-sheet-line mk-column-labels">
-          <b>{labels[3]}</b>
-          <b>{labels[4]}</b>
-        </div>
-        <div className="mk-sheet-line">
-          <span>{labels[5]}</span>
-          <span>{money.format(1200)}</span>
-        </div>
-        <div className="mk-sheet-line">
-          <span>{labels[6]}</span>
-          <span>{money.format(1000)}</span>
-        </div>
-        <div className="mk-sheet-line mk-sheet-total">
-          <b>{labels[7]}</b>
-          <b>{money.format(2200)}</b>
-        </div>
-        <div className="sample-imprint" dir="ltr">Fakturas.com</div>
-      </div>
+const captions = {
+  en: { count: "12 templates", mode: "Print mode", close: "Close preview", zoom: "Zoom in", fit: "Fit page", paper: "Page format" },
+  fr: { count: "12 modèles", mode: "Mode d’impression", close: "Fermer l’aperçu", zoom: "Agrandir", fit: "Afficher la page entière", paper: "Format de page" },
+  es: { count: "12 plantillas", mode: "Modo de impresión", close: "Cerrar vista previa", zoom: "Ampliar", fit: "Ajustar página", paper: "Formato de página" },
+  ar: { count: "١٢ قالبًا", mode: "وضع الطباعة", close: "إغلاق المعاينة", zoom: "تكبير", fit: "عرض الصفحة كاملة", paper: "حجم الصفحة" },
+  de: { count: "12 Vorlagen", mode: "Druckmodus", close: "Vorschau schließen", zoom: "Vergrößern", fit: "Ganze Seite anzeigen", paper: "Seitenformat" },
+};
+
+export function TemplateCard({ template, lang, eager = false, sectionHeading = false }: {
+  template: Template; lang: PublicLanguage; eager?: boolean; sectionHeading?: boolean;
+}) {
+  const Heading = sectionHeading ? "h2" : "h3";
+  const index = templates.findIndex(t => t.id === template.id);
+  return <article className="mk-card plate-card"
+    style={{ "--plate-ink": template.accent } as CSSProperties}>
+    <div className="mk-mat plate-mat">
+      <SampleImage id={template.id} mode="light" lang={lang} alt="" eager={eager}/>
     </div>
-  );
+    <div className="plate-caption">
+      <div><Heading><Link prefetch={false} href={publicPath(lang,`/templates/${template.id}`)}>
+        {template.name}</Link></Heading><p>{copy[lang].details[index]}</p></div>
+      <ArrowUpRight size={18} aria-hidden="true"/>
+    </div>
+  </article>;
 }
-export function TemplateCard({ template, lang }: { template: Template, lang: PublicLanguage }) {
-  return (
-    <Link prefetch={false} href={publicPath(lang,`/templates/${template.id}`)} className="mk-card">
-      <Sheet template={template} lang={lang} />
-      <div className="mk-cardlabel">
-        <h3>{template.name}</h3>
-        <ArrowUpRight size={17} />
-      </div>
+
+export function TemplateGallery({ lang }: { lang: PublicLanguage }) {
+  const c = copy[lang];
+  return <section className="mk-wrap plate-library">
+    <header className="plate-intro"><h1>{c.library[3]}</h1><p>{c.library[4]}</p></header>
+    <div className="plate-count"><span>{captions[lang].count}</span><span dir="ltr">PDF / A4</span></div>
+    <div className="plate-grid">{templates.map((t,i) =>
+      <TemplateCard lang={lang} template={t} key={t.id} eager={i===0} sectionHeading/>)}</div>
+  </section>;
+}
+
+export function TemplateDetail({ lang, template, description }: {
+  lang: PublicLanguage; template: Template; description: string;
+}) {
+  const c = copy[lang];
+  return <>
+    <Link className="plate-back" prefetch={false} href={publicPath(lang,"/templates")}>
+      <ArrowLeft size={17} aria-hidden="true"/>{c.library[5]}
     </Link>
-  );
+    <PreviewDialog lang={lang} id={template.id} title={template.name}
+      description={description} accent={template.accent}
+      modes={productCopy[lang].modes}
+      labels={{ ...captions[lang], preview: guide[lang].preview, select: c.library[6] }}
+      generatorHref={productPath(lang,`/generator?template=${template.id}`)}/>
+  </>;
 }
