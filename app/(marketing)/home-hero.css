@@ -90,6 +90,13 @@
 [dir="rtl"] .invoice-hero-actions svg { transform: scaleX(-1); }
 /* On wide screens, give the document and its feature strip room in the first viewport. */
 @media (min-width: 1024px) {
+  /* The spanning track sizer gives spare space to the hero. The sticky header
+     and feature bar contribute their actual rendered heights in each language. */
+  .mk-home { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content 1fr max-content auto; }
+  .mk-home::before { content: ""; grid-area: 1 / 1 / 4 / 2; min-block-size: 100dvh; pointer-events: none; }
+  .mk-home > .mk-header { grid-area: 1 / 1; }
+  .mk-home > main { grid-area: 2 / 1 / 5 / 2; display: grid; grid-template-rows: subgrid; }
+  .mk-home .invoice-hero { display: grid; align-items: center; }
   .invoice-hero-grid { padding-block: clamp(20px, calc(11svh - 56px), 64px); }
   .invoice-art { padding-block: clamp(14px, 2svh, 26px); }
   .invoice-art-page { padding-block: clamp(16px, 2.6svh, 30px); }

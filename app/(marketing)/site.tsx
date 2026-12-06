@@ -79,7 +79,7 @@ function ContactSection({lang, purpose}: {lang: PublicLanguage; purpose: "privac
 
 function Shell({lang,path,children}: Props & {children: ReactNode}) {
   const c = copy[lang];
-  return <div className="mk" lang={lang} dir={lang === "ar" ? "rtl":"ltr"}>
+  return <div className={path === "/" ? "mk mk-home" : "mk"} lang={lang} dir={lang === "ar" ? "rtl":"ltr"}>
     <a className="mk-skip" href="#content">{c.a11y[0]}</a>
     <PublicHeader lang={lang} path={path}/>
     <main id="content" tabIndex={-1}>{children}</main>
@@ -99,9 +99,11 @@ function Home({lang}: {lang:PublicLanguage}) {
     <JsonLd value={{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":origin+"/#organization",name:"FAKTURAS",url:origin+"/",logo:origin+"/brand/fakturas-mark.png",email:contactEmail,sameAs:officialProfiles.map(profile=>profile.url)},{"@type":"WebApplication",name:"FAKTURAS",url:origin+publicPath(lang,"/"),inLanguage:lang,applicationCategory:"BusinessApplication",operatingSystem:"Web",featureList:c.features.map(([title])=>title),publisher:{"@id":origin+"/#organization"}}]}}/>
     <HomeHero lang={lang}/>
     <section className="mk-features" id="product" aria-label={c.nav[0]}><div className="mk-wrap mk-feature-grid">{c.features.map(([title,body],i)=>{const Icon=icons[i];return <article key={title}><Icon weight="duotone" size={25}/><h2>{title}</h2><p>{body}</p></article>})}</div></section>
+    <div className="home-following">
     <section className="mk-wrap mk-library"><div className="mk-sectionhead"><h2>{c.library[0]} <em>{c.library[1]}</em></h2><Link prefetch={false} className="mk-secondary" href={publicPath(lang,"/templates")}>{c.library[2]} <ArrowRight size={16}/></Link></div><div className="mk-cards">{templates.slice(0,3).map(t=><TemplateCard lang={lang} key={t.id} template={t}/>)}</div></section>
     <section className="guide-section"><div className="mk-wrap guide-inner"><div><h2>{v.how}</h2><Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator")}>{c.hero[3]} <ArrowRight size={16}/></Link></div><ol>{v.steps.map(([title,body],i)=><li key={title}><span aria-hidden="true">{new Intl.NumberFormat(lang,{minimumIntegerDigits:2}).format(i+1)}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol></div></section>
     <section className="mk-wrap mk-questions"><h2>{c.faqHeading}</h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+    </div>
     <JsonLd value={{"@context":"https://schema.org","@type":"FAQPage",inLanguage:lang,mainEntity:faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}}/>
   </>;
 }

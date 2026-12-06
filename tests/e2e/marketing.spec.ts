@@ -2,18 +2,26 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {publicLanguages, publicPath, publicPaths, productPath} from "../../lib/i18n/public-site";
 
-test("homepage actions, invoice and four features fit a laptop viewport in each language", async ({page}) => {
-  await page.setViewportSize({width:1366,height:768});
-  for (const lang of publicLanguages) {
-    await page.goto(publicPath(lang,"/"));
-    await page.evaluate(() => document.fonts.ready);
-    const features=page.locator(".mk-feature-grid article");
-    await expect(features).toHaveCount(4);
-    for (const item of await page.locator(".mk-header, .invoice-art-page, .invoice-hero-actions a, .mk-features, .mk-feature-grid article").all()) {
-      await expect(item).toBeInViewport({ratio:1});
+for (const viewport of [{width:1366,height:768},{width:1440,height:900},{width:1920,height:1080}]) {
+  test(`homepage feature bar ends at the ${viewport.width}×${viewport.height} fold in each language`, async ({page}) => {
+    await page.setViewportSize(viewport);
+    for (const lang of publicLanguages) {
+      await page.goto(publicPath(lang,"/"));
+      await page.evaluate(() => document.fonts.ready);
+      const features=page.locator(".mk-feature-grid article");
+      await expect(features).toHaveCount(4);
+      const fold = await page.evaluate(() => innerHeight);
+      const barEnd = await page.locator(".mk-features").evaluate(el => el.getBoundingClientRect().bottom);
+      expect(Math.abs(barEnd - fold)).toBeLessThan(1);
+      for (const el of await page.locator(".mk-library .mk-sectionhead > *").all()) {
+        expect(await el.evaluate(node => node.getBoundingClientRect().top)).toBeGreaterThanOrEqual(fold);
+      }
+      for (const item of await page.locator(".mk-header, .invoice-art-page, .invoice-hero-actions a, .mk-features, .mk-feature-grid article").all()) {
+        await expect(item).toBeInViewport({ratio:1});
+      }
     }
-  }
-});
+  });
+}
 
 test("homepage presents a sample invoice and the FAQ matches its structured data", async ({page}) => {
   await page.goto("/");
