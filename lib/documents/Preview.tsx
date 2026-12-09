@@ -31,30 +31,39 @@ export function Preview({ draft:d, number }: { draft:Draft;number?:string }) {
   const palette=headerPalette(d.accent,d.mode);
   let totals;
   try { totals=calculate(d.items,d.currency); } catch { totals=null; }
-  const seller={label:t("From"),name:d.seller || t("Your business"),address:d.sellerAddress,email:""};
-  const client={label:t("Bill to"),name:d.client || t("Client name"),address:d.clientAddress,email:d.email};
+  const seller={label:t(style.family?"Issued by":"From"),name:d.seller || t("Your business"),address:d.sellerAddress,email:""};
+  const client={label:t(style.family?"Billed to":"Bill to"),name:d.client || t("Client name"),address:d.clientAddress,email:d.email};
   const parties=style.recipientFirst?[client,seller]:[seller,client];
+  const qrBlock=qr && <figure className="print-addition print-qr"><svg role="img" aria-label={labels.qr} viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges">
+    <rect width={qr.size} height={qr.size} fill="white"/><path fill="black" d={qr.runs.map(run=>`M${run.x} ${run.y}h${run.length}v1h-${run.length}z`).join("")}/>
+  </svg>{!style.family && <figcaption><bdi dir="ltr">{new URL(qr.target).host}</bdi></figcaption>}</figure>;
   const totalLabels={subtotal:t("Subtotal"),discount:t("Discount"),vat:t("VAT"),total:totalTitle(d,lang)+" ("+d.currency+")"};
   return <PreviewStage lang={lang}>
     <article className="invoice-paper print-sheet" lang={lang} dir={rtl?"rtl":"ltr"}
       data-paper={d.paper || "A4"} data-mode={d.mode || "light"} data-column-head={style.columnHead}
+      data-signature-family={style.family || undefined}
       data-table-style={style.tableStyle} data-tinted-total={style.tintedTotal || undefined}
       style={{"--accent":palette.fill.accent,"--accent-ink":palette.text.onAccent,"--paper-ink":palette.text.ink,
-        "--paper-tint":palette.fill.tint,"--paper-rule":palette.fill.rule,"--item-leading":style.itemLeading,"--item-gap":style.itemGap} as CSSProperties}
+        "--paper-accent-text":palette.text.accent,"--paper-tint":palette.fill.tint,"--paper-rule":palette.fill.rule,"--item-leading":style.itemLeading,"--item-gap":style.itemGap} as CSSProperties}
       aria-label={t("Document preview")}>
       <div className="print-canvas">
         {d.mode!=="eco" && <PaperRules template={d.template}/>}
         <PreviewHeader template={style.id} mode={d.mode} accent={d.accent} rtl={rtl} title={documentTitle(d,lang)}
-          seller={seller.name} number={number || t("Draft")} logo={d.logo}/>
+          seller={style.family ? d.seller : seller.name} number={number || t("Draft")} logo={d.logo} imprint={t("Created with Fakturas").toLocaleUpperCase(lang)}/>
         <div className="print-body">
-          <div className="print-dates">
+          {!style.family && <div className="print-dates">
             <div><small>{t("Issued")}</small><bdi>{documentDate(d.date,lang)}</bdi></div>
             {displaysDueDate(d) && <div><small>{t(d.kind==="quote"?"Valid until":"Due date")}</small><bdi>{documentDate(d.due,lang)}</bdi></div>}
-          </div>
+          </div>}
           <div className="print-parties">{parties.map(p=><section key={p.label}>
+            <div>
             <small>{p.label.toLocaleUpperCase(lang)}</small><strong><bdi>{p.name}</bdi></strong>
             {p.address && <p><bdi>{p.address}</bdi></p>}
             {p.email && <p><bdi dir="ltr">{p.email}</bdi></p>}
+            </div>
+            {style.family && (p===seller || displaysDueDate(d)) && <p className="print-party-date">
+              {p===seller?t("Issue date"):t(d.kind==="quote"?"Valid until":"Due date")} · <bdi>{documentDate(p===seller?d.date:d.due,lang)}</bdi>
+            </p>}
           </section>)}</div>
           <table className="print-items">
             <colgroup>{columnWidths.map((width,i)=><col key={i} style={{width:100*width/515+"%"}}/>)}</colgroup>
@@ -66,16 +75,16 @@ export function Preview({ draft:d, number }: { draft:Draft;number?:string }) {
               <td style={cellSize(totals?money(totals.lines[i],d.currency,lang):"—",5,8)}><bdi>{totals?money(totals.lines[i],d.currency,lang):"—"}</bdi></td>
             </tr>)}</tbody>
           </table>
-          <dl className="invoice-totals print-summary">{(["subtotal","discount","vat","total"] as const).map(key=>
-            <div key={key}><dt>{totalLabels[key]}</dt><dd><bdi>{totals?money(key==="discount"?-totals[key]:totals[key],d.currency,lang):"—"}</bdi></dd></div>)}</dl>
+          <div className="print-settlement">{style.family && qrBlock}
+            <dl className="invoice-totals print-summary">{(["subtotal","discount","vat","total"] as const).map(key=>
+              <div key={key}><dt>{totalLabels[key]}</dt><dd><bdi>{totals?money(key==="discount"?-totals[key]:totals[key],d.currency,lang):"—"}</bdi></dd></div>)}</dl>
+          </div>
           {d.notes && <section className="print-addition"><small>{t("Notes").toLocaleUpperCase(lang)}</small><p><bdi>{d.notes}</bdi></p></section>}
           {d.paymentDetails && <section className="print-addition"><small>{labels.payment}</small><p><bdi>{d.paymentDetails}</bdi></p></section>}
-          {qr && <figure className="print-addition print-qr"><svg role="img" aria-label={labels.qr} viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges">
-            <rect width={qr.size} height={qr.size} fill="white"/><path fill="black" d={qr.runs.map(run=>`M${run.x} ${run.y}h${run.length}v1h-${run.length}z`).join("")}/>
-          </svg><figcaption><bdi dir="ltr">{new URL(qr.target).host}</bdi></figcaption></figure>}
+          {!style.family && qrBlock}
           {d.signature && <section className="print-addition print-signature"><small>{labels.signature}</small><p><bdi>{d.signature}</bdi></p></section>}
         </div>
-        <footer className="paper-imprint"><BrandMark size={16}/><span dir="ltr">Fakturas.com</span><span className="print-sheet-count" dir="ltr">1 / 1</span></footer>
+        <footer className="paper-imprint">{!style.family && <BrandMark size={16}/>}<span dir="ltr">Fakturas.com</span><span className="print-sheet-count" dir="ltr">1 / 1</span></footer>
       </div>
     </article>
   </PreviewStage>;

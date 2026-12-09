@@ -115,6 +115,30 @@
 }
 .print-sheet .print-items {color:var(--paper-ink)}
 .print-sheet .print-items th,.print-sheet .print-items td:not(:first-child) {white-space:nowrap}
+.print-stage .print-sheet[data-signature-family][data-mode="dark"] {background:#090909}
+.print-sheet[data-signature-family] .print-canvas::before {
+  content:"";position:absolute;inset:calc(15 * var(--pt));border:calc(.65 * var(--pt)) solid #999;
+  pointer-events:none;
+}
+.print-sheet[data-signature-family][data-mode="dark"] .print-canvas::before {border-color:#545454}
+.print-sheet[data-signature-family] .print-parties .print-party-date {margin-block-start:calc(7 * var(--pt))}
+.print-sheet[data-signature-family] .print-parties {align-items:stretch}
+.print-sheet[data-signature-family] .print-parties section {display:flex;flex-direction:column;justify-content:space-between}
+.print-sheet[data-signature-family] .print-body .print-settlement {
+  display:flex;justify-content:space-between;align-items:start;gap:calc(14 * var(--pt));flex-wrap:wrap;
+  margin-block:calc(16 * var(--pt)) calc(22 * var(--pt));
+}
+.print-sheet[data-signature-family] .print-settlement .print-summary {margin-block:0;min-width:44%}
+.print-sheet[data-signature-family] .print-settlement .print-qr {margin:0}
+.print-sheet[data-signature-family] .print-settlement .print-qr svg {width:calc(78 * var(--pt));height:calc(78 * var(--pt))}
+.print-sheet[data-signature-family]:not([data-mode="eco"]) .print-summary div:last-child {
+  background:var(--accent);color:var(--accent-ink);padding:calc(8 * var(--pt)) calc(7 * var(--pt));
+}
+.print-sheet[data-signature-family] .print-body .print-items tbody td {border-block-end:calc(.4 * var(--pt)) solid var(--paper-rule)}
+.print-sheet[data-signature-family] .print-canvas .paper-imprint {
+  position:relative;justify-content:center;color:var(--paper-accent-text);font-size:calc(10 * var(--pt));
+}
+.print-sheet[data-signature-family] .print-sheet-count {position:absolute;inset-inline-end:0;color:var(--paper-ink);font-size:calc(8 * var(--pt))}
 @media print {
   .doc-public .print-stage .print-sheet[data-paper] {--pt:calc(210mm / 595);--print-height:297mm}
   .doc-public .print-stage .print-sheet[data-paper="Letter"] {--pt:calc(11in / 842);--print-height:11in;padding-inline:calc((8.5in - 595 * var(--pt)) / 2)}

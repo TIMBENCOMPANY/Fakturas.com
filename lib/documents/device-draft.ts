@@ -2,6 +2,7 @@ import { currencies, emptyDraft, emptyItem, type Draft } from "./model";
 import {languageNames} from "./language";
 import {templates} from "./templates";
 import {logoPng} from "./document-style";
+import {validateLogoFile} from "./logo-source";
 
 export const deviceDraftKey = "fakturas.public-draft.v1";
 
@@ -40,13 +41,9 @@ export function readDeviceDraft(raw: string): Draft {
   return draft;
 }
 
-// Read dimensions before decoding. A redraw strips PNG metadata from the stored copy.
+// Only the resized PNG is retained. Source filenames, EXIF and other metadata are discarded.
 export async function prepareLogo(file:File) {
-  if (file.size > 2_000_000 || file.size < 33) throw Error("Invalid PNG");
-  const header = new DataView(await file.slice(0,24).arrayBuffer());
-  if(header.getUint32(0) !== 0x89504e47 || header.getUint32(4) !== 0x0d0a1a0a ||
-     header.getUint32(12) !== 0x49484452 || !header.getUint32(16) || !header.getUint32(20) ||
-     Math.max(header.getUint32(16),header.getUint32(20)) > 4096) throw Error("Invalid PNG");
+  await validateLogoFile(file);
   const bitmap=await createImageBitmap(file);
   try {
     for(const size of [256,192,128,80,48]){

@@ -14,11 +14,11 @@ export { templates };
 type Template = (typeof templates)[number];
 
 const captions = {
-  en: { count: "12 templates", mode: "Print mode", close: "Close preview", zoom: "Zoom in", fit: "Fit page", paper: "Page format" },
-  fr: { count: "12 modèles", mode: "Mode d’impression", close: "Fermer l’aperçu", zoom: "Agrandir", fit: "Afficher la page entière", paper: "Format de page" },
-  es: { count: "12 plantillas", mode: "Modo de impresión", close: "Cerrar vista previa", zoom: "Ampliar", fit: "Ajustar página", paper: "Formato de página" },
-  ar: { count: "١٢ قالبًا", mode: "وضع الطباعة", close: "إغلاق المعاينة", zoom: "تكبير", fit: "عرض الصفحة كاملة", paper: "حجم الصفحة" },
-  de: { count: "12 Vorlagen", mode: "Druckmodus", close: "Vorschau schließen", zoom: "Vergrößern", fit: "Ganze Seite anzeigen", paper: "Seitenformat" },
+  en: { count: "14 templates", mode: "Print mode", close: "Close preview", zoom: "Zoom in", fit: "Fit page", paper: "Page format" },
+  fr: { count: "14 modèles", mode: "Mode d’impression", close: "Fermer l’aperçu", zoom: "Agrandir", fit: "Afficher la page entière", paper: "Format de page" },
+  es: { count: "14 plantillas", mode: "Modo de impresión", close: "Cerrar vista previa", zoom: "Ampliar", fit: "Ajustar página", paper: "Formato de página" },
+  ar: { count: "١٤ قالبًا", mode: "وضع الطباعة", close: "إغلاق المعاينة", zoom: "تكبير", fit: "عرض الصفحة كاملة", paper: "حجم الصفحة" },
+  de: { count: "14 Vorlagen", mode: "Druckmodus", close: "Vorschau schließen", zoom: "Vergrößern", fit: "Ganze Seite anzeigen", paper: "Seitenformat" },
 };
 
 export function TemplateCard({ template, lang, eager = false, sectionHeading = false }: {
@@ -29,7 +29,7 @@ export function TemplateCard({ template, lang, eager = false, sectionHeading = f
   return <article className="mk-card plate-card"
     style={{ "--plate-ink": template.accent } as CSSProperties}>
     <div className="mk-mat plate-mat">
-      <SampleImage id={template.id} mode="light" lang={lang} alt="" eager={eager}/>
+      <SampleImage id={template.id} mode={template.family ? "dark" : "light"} lang={lang} alt="" eager={eager}/>
     </div>
     <div className="plate-caption">
       <div><Heading><Link prefetch={false} href={publicPath(lang,`/templates/${template.id}`)}>
@@ -57,7 +57,7 @@ export function TemplateDetail({ lang, template, description }: {
     <Link className="plate-back" prefetch={false} href={publicPath(lang,"/templates")}>
       <ArrowLeft size={17} aria-hidden="true"/>{c.library[5]}
     </Link>
-    <PreviewDialog lang={lang} id={template.id} title={template.name}
+    <PreviewDialog lang={lang} id={template.id} title={template.name} initialMode={template.family ? "dark" : "light"}
       description={description} accent={template.accent}
       modes={productCopy[lang].modes}
       labels={{ ...captions[lang], preview: guide[lang].preview, select: c.library[6] }}

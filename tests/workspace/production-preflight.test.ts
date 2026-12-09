@@ -19,6 +19,8 @@ describe("offline production preflight", () => {
     expect(check(preview, "--vercel-build").status).toBe(0);
     expect(check({ VERCEL_ENV: "preview" }, "--vercel-build").status).toBe(0);
     expect(check({ ...preview, RESEND_ENABLED: "true" }, "--vercel-build").status).toBe(1);
+    expect(check({ ...preview, FAKTURAS_LOCAL_ACCOUNTS: "1" }, "--vercel-build").status).toBe(1);
+    expect(check({ ...production, FAKTURAS_AUTH_URL: "http://127.0.0.1:54321" }, "--vercel-build").status).toBe(1);
   });
   it("accepts the expected database and disabled providers", () => {
     expect(check({ ...config, RESEND_ENABLED: "false" }, ref).status).toBe(0);

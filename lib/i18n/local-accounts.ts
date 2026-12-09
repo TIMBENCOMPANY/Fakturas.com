@@ -1,0 +1,42 @@
+export const accountFormText = {
+  en: {
+    name: "Name", email: "Email address", password: "Password", confirm: "Confirm password",
+    type: "Account type", freelancer: "Freelancer", business: "Business", hint: "Use at least 12 characters.",
+    inbox: "Check your inbox", instructions: "Open the confirmation link in the browser where you created your account.",
+    fields: "Check your details and passwords.", signup: "Could not register this account. Check your details and try again.",
+    signin: "Check your credentials and confirm your email before signing in.", link: "This link could not be verified. Open the latest link in the original browser.",
+    signed: "Your account", logout: "Sign out", verified: "Verified email", signout: "Sign-out failed. Try again.",
+  },
+  fr: {
+    name: "Nom", email: "Adresse e-mail", password: "Mot de passe", confirm: "Confirmer le mot de passe",
+    type: "Type de compte", freelancer: "Indépendant", business: "Entreprise", hint: "Utilisez au moins 12 caractères.",
+    inbox: "Consultez votre messagerie", instructions: "Ouvrez le lien de confirmation dans le navigateur utilisé pour créer votre compte.",
+    fields: "Vérifiez vos informations et mots de passe.", signup: "Inscription impossible. Vérifiez vos informations puis réessayez.",
+    signin: "Vérifiez vos identifiants et confirmez votre adresse e-mail.", link: "Lien invalide. Ouvrez le dernier lien dans le navigateur d’origine.",
+    signed: "Votre compte", logout: "Se déconnecter", verified: "Adresse e-mail vérifiée", signout: "Déconnexion impossible. Réessayez.",
+  },
+  es: {
+    name: "Nombre", email: "Correo electrónico", password: "Contraseña", confirm: "Confirmar contraseña",
+    type: "Tipo de cuenta", freelancer: "Profesional independiente", business: "Empresa", hint: "Usa al menos 12 caracteres.",
+    inbox: "Revisa tu correo", instructions: "Abre el enlace de confirmación en el navegador donde creaste la cuenta.",
+    fields: "Revisa tus datos y contraseñas.", signup: "No se pudo registrar la cuenta. Revisa tus datos y vuelve a intentarlo.",
+    signin: "Revisa tus credenciales y confirma tu correo.", link: "Enlace inválido. Abre el último enlace en el navegador original.",
+    signed: "Tu cuenta", logout: "Cerrar sesión", verified: "Correo verificado", signout: "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+  },
+  de: {
+    name: "Name", email: "E-Mail-Adresse", password: "Passwort", confirm: "Passwort bestätigen",
+    type: "Kontotyp", freelancer: "Selbstständig", business: "Unternehmen", hint: "Mindestens 12 Zeichen verwenden.",
+    inbox: "Posteingang prüfen", instructions: "Öffne den Bestätigungslink in dem Browser, mit dem du dein Konto erstellt hast.",
+    fields: "Bitte Angaben und Passwörter prüfen.", signup: "Registrierung fehlgeschlagen. Bitte Angaben prüfen und erneut versuchen.",
+    signin: "Zugangsdaten prüfen und E-Mail-Adresse bestätigen.", link: "Ungültiger Link. Öffne den neuesten Link im ursprünglichen Browser.",
+    signed: "Dein Konto", logout: "Abmelden", verified: "Bestätigte E-Mail-Adresse", signout: "Abmeldung fehlgeschlagen. Bitte erneut versuchen.",
+  },
+  ar: {
+    name: "الاسم", email: "البريد الإلكتروني", password: "كلمة المرور", confirm: "تأكيد كلمة المرور",
+    type: "نوع الحساب", freelancer: "مستقل", business: "شركة", hint: "استخدم 12 حرفًا على الأقل.",
+    inbox: "تحقق من بريدك الوارد", instructions: "افتح رابط التحقق في المتصفح الذي استخدمته لإنشاء الحساب.",
+    fields: "تحقق من البيانات وكلمتي المرور.", signup: "تعذر إنشاء الحساب. تحقق من بياناتك وحاول مجددًا.",
+    signin: "تحقق من بيانات الدخول وأكّد بريدك الإلكتروني.", link: "رابط غير صالح. افتح أحدث رابط في المتصفح الأصلي.",
+    signed: "حسابك", logout: "تسجيل الخروج", verified: "البريد الإلكتروني المؤكد", signout: "تعذر تسجيل الخروج. حاول مجددًا.",
+  },
+} as const;

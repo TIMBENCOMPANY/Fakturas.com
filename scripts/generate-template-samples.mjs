@@ -23,6 +23,10 @@ const { templates } = await import("../lib/documents/templates.ts");
 const require = createRequire(import.meta.url);
 const sharp = require(require.resolve("sharp", {paths:[require.resolve("next/package.json")]}));
 const execute = promisify(execFile);
+// Fictional issuer artwork used only for the printed gallery specimens.
+const sampleLogo = await sharp(Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="88" viewBox="0 0 220 88"><rect width="220" height="88" rx="6" fill="#171717"/><g fill="none" stroke="#F5BB48" stroke-width="5" stroke-linejoin="round"><path d="M32 62V26l28 36V26M76 26h26v36H76zM116 26l15 36 15-36M156 62l16-36 16 36M161 50h22"/></g></svg>'
+)).ensureAlpha().png().toBuffer();
 
 const copy = {
   en: ["Design consultation", "Visual identity", "Production artwork", "Project handover", "Payment by bank transfer. Please quote the invoice number."],
@@ -45,6 +49,7 @@ try {
           seller:"Atelier Nord", sellerAddress:"18 rue du Mail\n75002 Paris",
           client:"Studio Atlas", clientAddress:"24 avenue Victor Hugo\n69002 Lyon",
           email:"accounts@example.com", currency:"EUR", date:"2026-05-04", due:"2026-06-03",
+          ...(template.family ? {seller:"Nova Studio",logo:"data:image/png;base64,"+sampleLogo.toString("base64"),qrUrl:"https://fakturas.com"} : {}),
           notes:"", paymentDetails:labels[4], items:values.map(([quantity,price],index)=>({
             description:labels[index],quantity,price,discount:"0",vat:"20",
           })),

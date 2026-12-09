@@ -43,12 +43,14 @@ export function Appearance({draft,lang,busy,field,pending}:Props & {
     <fieldset className="doc-fields" disabled={busy}><legend className="sr-only">{l("settings")}</legend>
       <label>{l("mode")}<select value={draft.mode||"light"} onChange={e=>field("mode",e.target.value as Draft["mode"])}>
         {(["light","dark","eco"] as const).map(mode=><option key={mode} value={mode}>{l(mode)}</option>)}</select></label>
-      <label>{l("logo")}<input type="file" accept="image/png" onChange={async e=>{
+      <label>{l(draft.logo ? "replaceLogo" : "logo")}<input type="file" accept="image/png,image/jpeg"
+        aria-describedby="issuer-logo-help" aria-invalid={error || undefined} onChange={async e=>{
         const file=e.target.files?.[0];e.target.value="";if(!file)return;
         pending(true);setError(false);
         try {field("logo",await prepareLogo(file));}catch{setError(true);}finally{pending(false);}
       }}/></label>
-      {draft.logo && <button type="button" onClick={()=>field("logo",undefined)}>{l("removeLogo")}</button>}
+      <small id="issuer-logo-help">{l("logoHelp")}</small>
+      {draft.logo && <button type="button" onClick={()=>{field("logo",undefined);setError(false);}}>{l("removeLogo")}</button>}
       {error && <p role="alert">{l("logoError")}</p>}
       <label>{l("signature")}<input maxLength={100} value={draft.signature??""} onChange={e=>field("signature",e.target.value)}/></label>
       <label>{l("qr")}<input type="url" dir="ltr" pattern="https://.+" placeholder="https://" maxLength={240} value={draft.qrUrl??""} onChange={e=>field("qrUrl",e.target.value||undefined)}/></label>

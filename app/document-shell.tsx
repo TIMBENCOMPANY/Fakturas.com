@@ -23,7 +23,7 @@ export const siteMetadata: Metadata = {
     template: "%s | FAKTURAS",
   },
   description:
-    "Create an invoice, calculate VAT and discounts, and download a PDF using one of 12 templates.",
+    "Create an invoice, calculate VAT and discounts, and download a PDF using one of 14 templates.",
 };
 
 export default function DocumentShell({

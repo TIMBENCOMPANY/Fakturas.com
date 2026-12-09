@@ -27,9 +27,11 @@ export default async function GeneratorPage({ searchParams }: Props) {
   const query = await searchParams;
   const language = documentLanguage(query.lang);
   const template = templateFor(query.template ?? "signature");
-  const mode = query.mode === "dark" || query.mode === "eco" ? query.mode : "light";
   const kind = query.doc === "quote" ? "quote" : "invoice";
   const documentType = query.doc === "receipt" || query.doc === "proforma" || query.doc === "credit-note" ? query.doc : undefined;
+  const mode = query.mode === "light" || query.mode === "dark" || query.mode === "eco"
+    ? query.mode
+    : template.id === "signature" && kind === "invoice" && !documentType ? "dark" : "light";
   const url = "https://fakturas.com" + productPath(language, "/generator");
   const schema = {
     "@context": "https://schema.org", "@type": "WebApplication", url, inLanguage: language,

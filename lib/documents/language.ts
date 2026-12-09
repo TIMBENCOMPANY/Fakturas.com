@@ -6,6 +6,9 @@ export const languageNames = { en: "English", fr: "Français", es: "Español", a
 const languageIndex = { en: 0, fr: 1, es: 2, ar: 3, de: 4 } as const;
 
 const messages = {
+  "Issued by": ["Issued by","Émis par","Emitido por","صادر عن","Ausgestellt von"],
+  "Billed to": ["Billed to","Facturé à","Facturado a","الجهة المفوترة","Rechnungsempfänger"],
+  "Created with Fakturas": ["Created with Fakturas","Créé avec Fakturas","Creado con Fakturas","أُنشئ باستخدام Fakturas","Erstellt mit Fakturas"],
   "Invoice": ["Invoice","Facture","Factura","فاتورة","Rechnung"],
   "Quote": ["Quote","Devis","Presupuesto","عرض سعر","Angebot"],
   "Draft": ["Draft","Brouillon","Borrador","مسودة","Entwurf"],

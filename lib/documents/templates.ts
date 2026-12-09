@@ -5,13 +5,13 @@ type Rule = readonly [x: number, y: number, width: number, height: number];
 // Heading point size, item leading and space after each item. Layout and
 // stationery rules remain independently customizable through the accent.
 const typography: Record<string, readonly [number, number, number]> = {
-  signature:[27,15,9], atelier:[24,16,10], ledger:[22,13,6],
+  meridian:[29,15,8], pavilion:[27,16,7], signature:[30,15,8], atelier:[24,16,10], ledger:[22,13,6],
   studio:[31,15,8], editorial:[31,17,11], nordic:[23,16,11],
   executive:[25,15,8], mono:[21,14,7], horizon:[25,14,6],
   blueprint:[21,14,5], copper:[28,16,7], classic:[24,15,6],
 };
 const pageRules: Record<string, readonly Rule[]> = {
-  signature: [[0,836,595,6]],
+  signature: [], meridian: [[40,795,35,1]], pavilion: [[272,795,51,1]],
   atelier: [[20,132,2,654], [20,786,28,2]],
   ledger: [[40,834,515,2],[40,839,515,1]],
   studio: [[0,831,198,11],[202,831,96,11]],
@@ -30,8 +30,10 @@ export const templates = [
     "Signature",
     "#F5BB48",
     "band",
-    "A gold-accented header and generous spacing.",
+    "A framed invoice with a gold table header and matching total.",
   ],
+  ["meridian","Meridian","#DBAB55","rule","Fine twin rules and a serif title in brushed gold."],
+  ["pavilion","Pavilion","#E4B966","masthead","An inset gold title rule and a compact, architectural header."],
   [
     "atelier",
     "Atelier",
@@ -106,8 +108,9 @@ export const templates = [
 ].map(([id, name, accent, layout, description]) => ({
   id,
   composition: id,
+  family: ["signature","meridian","pavilion"].includes(id),
   recipientFirst: ["atelier","studio","blueprint","copper"].includes(id),
-  columnHead: ["signature","studio","executive"].includes(id) ? "solid" :
+  columnHead: ["signature","meridian","pavilion","studio","executive"].includes(id) ? "solid" :
     ["ledger","blueprint","horizon"].includes(id) ? "tint" :
     ["editorial","mono","classic"].includes(id) ? "double" : "line",
   name,

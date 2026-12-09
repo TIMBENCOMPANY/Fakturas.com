@@ -21,7 +21,7 @@ test("a customized receipt renders its optional details and downloads as a PDF",
     ctx.fillStyle="#f5bb48";ctx.fillRect(0,0,canvas.width,canvas.height);
     return canvas.toDataURL().split(",")[1];
   });
-  await page.getByLabel("Company logo (PNG)").setInputFiles({name:"logo.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+  await page.getByLabel("Company logo",{exact:true}).setInputFiles({name:"logo.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
   const paper=page.locator(".invoice-paper");
   await expect(paper.locator(".print-company-logo")).toBeVisible();
   await page.getByLabel("Print mode").selectOption("eco");

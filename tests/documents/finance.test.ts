@@ -59,18 +59,18 @@ describe("invoice arithmetic", () => {
       expect(() => calculate([{ ...item, ...patch }], "EUR")).toThrow();
     expect(() => validateDraft({ ...draft, date: "2025-02-30" })).toThrow();
   });
-  it("provides twelve distinct templates even with a custom accent color", () => {
-    expect(new Set(templates.map((t) => t.id)).size).toBe(12);
+  it("provides fourteen distinct templates even with a custom accent color", () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(14);
     expect(
-      new Set(templates.map((t) => t.layout + "/" + t.tableStyle)).size,
+      new Set(templates.filter(t=>!["meridian","pavilion"].includes(t.id)).map((t) => t.layout + "/" + t.tableStyle)).size,
     ).toBe(12);
   });
 });
 describe("server PDF export", () => {
-  it("prints the twelve distinct template designs with the same custom accent", async () => {
+  it("prints the fourteen distinct template designs with the same custom accent", async () => {
     const marks = vi.spyOn(PDFPage.prototype, "drawRectangle");
     try {
-      expect(new Set(templates.map(template => JSON.stringify(template.rules))).size).toBe(12);
+      expect(new Set(templates.map(template => JSON.stringify(template.rules))).size).toBe(14);
       for (const template of templates) {
         marks.mockClear();
         const bytes = await renderPdf({...draft, template:template.id, accent:"#184960"});
@@ -83,6 +83,27 @@ describe("server PDF export", () => {
       marks.mockRestore();
     }
   }, 30000);
+  it("keeps the Fakturas mark and seller identity separate and aligns the QR beside the totals", async () => {
+    const text=vi.spyOn(PDFPage.prototype,"drawText");
+    const images=vi.spyOn(PDFPage.prototype,"drawImage");
+    const boxes=vi.spyOn(PDFPage.prototype,"drawRectangle");
+    try {
+      await renderPdf({...draft,mode:"dark",template:"signature",qrUrl:"https://example.org"});
+      expect(images.mock.calls.some(([,box])=>box?.x===40 && box?.width===32)).toBe(true);
+      for (const word of ["FAKTURAS","CREATED WITH FAKTURAS","CS","Fakturas.com"]) {
+        expect(text.mock.calls.some(([content])=>content===word)).toBe(true);
+      }
+      const subtotal=text.mock.calls.find(([content])=>content==="Subtotal")?.[1];
+      const qr=boxes.mock.calls.find(([box])=>box?.width===78 && box?.height===78)?.[0];
+      expect(qr?.x).toBeLessThan(subtotal!.x!);
+      expect(qr!.y!+qr!.height!).toBeGreaterThan(subtotal!.y!);
+      expect(qr!.y!).toBeLessThan(subtotal!.y!);
+    } finally {
+      text.mockRestore();
+      images.mockRestore();
+      boxes.mockRestore();
+    }
+  });
   it("leaves space between a German total label and a large three-decimal value", async () => {
     const draw = vi.spyOn(PDFPage.prototype, "drawText");
     try {

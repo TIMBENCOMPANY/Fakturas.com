@@ -2,7 +2,9 @@
 
 Invoicing, reimagined.
 
-The `release/public-tools-only` branch serves an anonymous invoice generator, 12 templates, downloadable PDFs, and VAT and discount calculators. English, French, Spanish, German and Arabic share the same financial calculations. Arabic pages use right-to-left layout. A draft lives in the open page. Download the PDF before leaving or refreshing.
+The anonymous invoice generator supports 14 templates, downloadable PDFs, and VAT and discount calculators. New invoices open in Signature Dark. An issuer can add, replace or remove a PNG or JPEG logo in the editor. English, French, Spanish, German and Arabic share the same financial calculations. Arabic pages use right-to-left layout. A draft lives in the open page unless the visitor explicitly saves a device copy.
+
+For disposable, loopback-only freelancer and business account testing, follow [Local account verification](tests/accounts/README.md). The default public build excludes the registration handlers.
 
 ## Run locally
 

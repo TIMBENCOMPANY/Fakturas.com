@@ -1,10 +1,18 @@
 # FAKTURAS delivery roadmap
 
+## Reference invoice and local accounts
+
+Signature, Meridian and Pavilion lead the 14-template library. Their Dark, Light and Eco Print specimens use the same layout as the corresponding PDF. The gallery contains 210 localized specimens. Local logo processing validates PNG or JPEG sources and keeps an optimized PNG in the draft. The platform mark and optional issuer artwork occupy separate positions. Existing document IDs remain valid. The forward migration extends the authenticated issuance function’s template allowlist and can be evaluated separately from the anonymous PDF tool.
+
+The loopback-only account profile offers freelancer and business registration, confirmation and password sign-in. It uses a disposable provider, synthetic identities and local SMTP capture. A hosted account launch requires separate approval, isolated Auth infrastructure, verified redirect origins and a tested external mail sender. Billing and Verified activation are outside this release.
+
+Local validation passed lint, type checking, the public production build, 73 unit and integration tests, 50 public browser tests and two isolated account browser tests. A business account completed registration in Chromium through actual SMTP receipt in Mailpit, confirmation, session reload, sign-out and password sign-in. A separate freelancer account completed the provider flow. Unconfirmed accounts were denied password sign-in. Delivery to an external mailbox remains untested.
+
 ## Template library and PDF edition
 
 The 12 existing template URLs now showcase localized A4 specimens rasterized from the invoice exporter. The full-page viewer and generator carry the selected Light, Dark or Eco Print mode through to the document. The editor and PDF exporter share the template header geometry.
 
-After changing a template or its printable copy, run `node scripts/generate-template-samples.mjs` with Node 24, the installed project dependencies and Poppler’s `pdftoppm` on PATH. Review the 180 static WebP specimens across the five languages and three modes. The public gallery serves these files without invoking the PDF endpoint. The release gate is owner review of English and Arabic desktop and mobile captures.
+After changing a template or its printable copy, run `node scripts/generate-template-samples.mjs` with Node 24, the installed project dependencies and Poppler’s `pdftoppm` on PATH. Review each template across the five languages and three modes. The public gallery serves these files without invoking the PDF endpoint. The release gate is owner review of English and Arabic desktop and mobile captures.
 
 ## About and Contact editorial candidate
 

@@ -20,4 +20,8 @@ test("account entry points explain access in each language without accepting cre
   for (const path of ["/account/unknown","/workspace/invoices","/workspace/quotes","/workspace/payments","/workspace/balances"]) {
     expect((await request.get(path)).status()).toBe(404);
   }
+  for (const path of ["/account/local/create", "/account/session", "/account/confirm?code=unused"]) {
+    expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(404);
+  }
+  expect((await request.post("/account/access", { form: { mode: "sign-in" } })).status()).toBe(404);
 });

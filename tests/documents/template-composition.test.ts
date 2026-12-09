@@ -5,9 +5,11 @@ import {templateHeader,headerPalette,visibleHeaderBoxes} from "@/lib/documents/t
 describe("the shared invoice letterheads",()=>{
   it("keeps all letterhead slots within the A4 composition and clear of each logo",()=>{
     const plans = templates.map(template=>templateHeader(template.id));
-    expect(new Set(plans.map(plan=>JSON.stringify(plan))).size).toBe(12);
+    expect(new Set(plans.map(plan=>JSON.stringify(plan))).size).toBe(14);
+    expect(templates.slice(0,3).map(t=>t.id)).toEqual(["signature","meridian","pavilion"]);
+    expect(plans.filter(plan=>plan.brand)).toHaveLength(3);
     for (const plan of plans) {
-      expect(plan.texts.map(slot=>slot.role).sort()).toEqual(["number","seller","title"]);
+      expect(plan.texts.map(slot=>slot.role).sort()).toEqual(plan.brand?["number","title"]:["number","seller","title"]);
       for (const box of [...plan.boxes,plan.logo]) {
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.y).toBeGreaterThanOrEqual(0);

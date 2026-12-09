@@ -13,19 +13,19 @@ import { SampleImage, previewModes, type PreviewMode } from "./template-sample";
 
 type Props = {
   lang: PublicLanguage; id: string; title: string; description: string; accent: string;
-  modes: readonly string[]; generatorHref: string;
+  modes: readonly string[]; generatorHref: string; initialMode: PreviewMode;
   labels: { mode: string; close: string; zoom: string; fit: string; paper: string; preview: string; select: string };
 };
 
-export function PreviewDialog({lang,id,title,description,accent,modes,labels,generatorHref}: Props) {
-  const [mode, setMode] = useState<PreviewMode>("light");
+export function PreviewDialog({lang,id,title,description,accent,modes,labels,generatorHref,initialMode}: Props) {
+  const [mode, setMode] = useState<PreviewMode>(initialMode);
   const [zoom, setZoom] = useState(false);
   const [opened, setOpened] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const radioGroup = useId();
   const titleId = useId();
   const currentMode = modes[previewModes.indexOf(mode)];
-  const href = mode === "light" ? generatorHref : generatorHref + "&mode=" + mode;
+  const href = mode === "light" && initialMode === "light" ? generatorHref : generatorHref + "&mode=" + mode;
 
   function open() {
     setZoom(false);

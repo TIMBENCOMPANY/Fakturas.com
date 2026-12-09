@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { localAccountProfile } from "./lib/accounts/local-config";
 
 const privatePaths = [
   "/onboarding",
@@ -9,6 +10,17 @@ const privatePaths = [
   "/share/:path*",
 ];
 const config: NextConfig = {
+  pageExtensions: localAccountProfile() ? ["local.tsx", "local.ts", "tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js"],
+  async rewrites() {
+    if (!localAccountProfile()) return [];
+    return {
+      beforeFiles: [
+        { source: "/account/:view(create|sign-in)", destination: "/account/local/:view?lang=en" },
+        { source: "/:lang(fr|es|ar|de)/account/:view(create|sign-in)", destination: "/account/local/:view?lang=:lang" },
+      ],
+      afterFiles: [], fallback: [],
+    };
+  },
   poweredByHeader: false,
   experimental: { inlineCss: true },
   outputFileTracingIncludes: {

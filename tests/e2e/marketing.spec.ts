@@ -42,7 +42,7 @@ test("a visitor can find a template and open it in the invoice builder", async (
 }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "View all templates" }).click();
-  await expect(page.locator("main .mk-card")).toHaveCount(12);
+  await expect(page.locator("main .mk-card")).toHaveCount(14);
   await page.getByRole("link", { name: "Atelier", exact: true }).click();
   await expect(page).toHaveURL(/\/templates\/atelier$/);
   await page.getByRole("link", { name: "Use this template" }).click();
@@ -68,7 +68,7 @@ test("every gallery card shows the entire invoice on a narrow screen", async ({p
   for (const path of ["/templates", "/ar/templates"]) {
     await page.goto(path);
     const cards = page.locator(".mk-card");
-    await expect(cards).toHaveCount(12);
+    await expect(cards).toHaveCount(14);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
       const fits = await card.evaluate(element => {

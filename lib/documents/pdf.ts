@@ -9,7 +9,7 @@ import { foregroundOn, templateFor } from "./templates";
 import { pdfTextRuns } from "./pdf-text";
 import { documentTitle, displaysDueDate, logoPng, printLabels, totalTitle } from "./document-style";
 import { documentQr } from "./qr";
-import { headerPalette, templateHeader, visibleHeaderBoxes, type HeaderFace } from "./template-header";
+import { compactPlatformMark, issuerInitials, headerPalette, templateHeader, visibleHeaderBoxes, type HeaderFace } from "./template-header";
 
 const pdfColor = (hex:string) => rgb(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255) as [number,number,number]);
 
@@ -52,14 +52,15 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     ink = dark ? rgb(.95,.95,.95) : rgb(0.09, 0.09, 0.09),
     white = rgb(1, 1, 1);
   const contrast = foregroundOn(d.accent) === "#000000" ? rgb(0, 0, 0) : white;
-  const { tableStyle, rules, columnHead, recipientFirst, tintedTotal, itemLeading, itemGap } = templateFor(d.template);
+  const { family, tableStyle, rules, columnHead, recipientFirst, tintedTotal, itemLeading, itemGap } = templateFor(d.template);
   const tint = dark ? rgb(.22,.23,.24) : rgb(...channels.map(channel => 0.83 + 0.17 * channel) as [number,number,number]);
   function addPage() {
     const sheet = pdf.addPage([595,842]);
     if (dark) {
       const bleed=d.paper==="Letter" ? (612*842/792-595)/2 : 0;
-      sheet.drawRectangle({x:-bleed,y:0,width:595+2*bleed,height:842,color:rgb(.09,.1,.11)});
+      sheet.drawRectangle({x:-bleed,y:0,width:595+2*bleed,height:842,color:family?rgb(.035,.035,.035):rgb(.09,.1,.11)});
     }
+    if (family) sheet.drawRectangle({x:15,y:15,width:565,height:812,borderWidth:.65,borderColor:dark?rgb(.33,.33,.33):rgb(.6,.6,.6)});
     return sheet;
   }
   let page = addPage(),
@@ -154,21 +155,40 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       x+=face.widthOfTextAtSize(run,size);
     }
   }
+  const brand = head.brand ?? compactPlatformMark;
+  page.drawImage(mark, {x:rtl?595-brand.x-brand.width:brand.x, y:842-brand.y-brand.height, width:brand.width, height:brand.height});
+  if (head.brand) {
+    const wordmark=pdf.embedStandardFont(StandardFonts.HelveticaBold);
+    const wordWidth=wordmark.widthOfTextAtSize("FAKTURAS",17);
+    page.drawText("FAKTURAS",{x:rtl?595-81-wordWidth:81,y:780,size:17,font:wordmark,color:ink});
+    right(t("Created with Fakturas").toLocaleUpperCase(lang),555,781,8);
+    const slot=head.logo, sx=rtl?595-slot.x-slot.width:slot.x;
+    page.drawRectangle({x:sx,y:842-slot.y-slot.height,width:slot.width,height:slot.height,
+      borderWidth:.55,borderColor:pdfColor(palette.fill.rule),...(eco?{}:{color:dark?rgb(.085,.085,.085):rgb(.974,.974,.97)})});
+    if (!logo) {
+      const initials=issuerInitials(d.seller);
+      const size=Math.min(23,100/Math.max(width(initials,1),1));
+      draw(initials,slot.x+(slot.width-width(initials,size))/2,842-slot.y-slot.height/2-size/3,size,pdfColor(palette.text.accent));
+    }
+  }
   if (logo) {
-    const slot=head.logo, dims=logo.scaleToFit(slot.width,slot.height);
+    const slot=head.logo, dims=logo.scaleToFit(slot.width-(family?16:0),slot.height-(family?12:0));
     const x=slot.x+(slot.width-dims.width)/2;
     page.drawImage(logo,{x:rtl?595-x-dims.width:x,y:842-slot.y-(slot.height+dims.height)/2,width:dims.width,height:dims.height});
   }
   for (const [x, top, w, h] of eco ? [] : rules) {
     page.drawRectangle({x: rtl ? 595 - x - w : x, y:842 - top - h, width:w, height:h, color:accent});
   }
+  if (!family) {
   draw(t("Issued"), 40, 699, 9);
   draw(documentDate(d.date, lang), 40, 682, 11);
   if (displaysDueDate(d)) {
     draw(t(d.kind === "quote" ? "Valid until" : "Due date"), 305, 699, 9);
     draw(documentDate(d.due, lang), 305, 682, 11);
   }
-  y = 648;
+
+  }
+  y = family?603:648;
   const sellerLines = [
     ...wrap(d.seller, 240, 12),
     ...wrap(d.sellerAddress, 240, 10),
@@ -179,14 +199,20 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     ...wrap(d.email, 240, 10),
   ];
   const sellerX=recipientFirst?305:40, clientX=recipientFirst?40:305;
-  draw(t("From").toLocaleUpperCase(lang), sellerX, y, 9);
-  draw(t("Bill to").toLocaleUpperCase(lang), clientX, y, 9);
+  draw(t(family?"Issued by":"From").toLocaleUpperCase(lang), sellerX, y, 9);
+  draw(t(family?"Billed to":"Bill to").toLocaleUpperCase(lang), clientX, y, 9);
   y -= 20;
   for (let i = 0; i < Math.max(sellerLines.length, clientLines.length); i++) {
     ensure(15);
     if (sellerLines[i]) draw(sellerLines[i], sellerX, y, i === 0 ? 12 : 10);
     if (clientLines[i]) draw(clientLines[i], clientX, y, i === 0 ? 12 : 10);
     y -= 15;
+  }
+  if (family) {
+    ensure(29);
+    draw(t("Issue date")+" · "+documentDate(d.date,lang),sellerX,y,9);
+    if (displaysDueDate(d)) draw(t(d.kind==="quote"?"Valid until":"Due date")+" · "+documentDate(d.due,lang),clientX,y,9);
+    y-=22;
   }
   y -= 16;
   function tableHead() {
@@ -236,12 +262,12 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       draw(line, 45, y, 9);
       y -= itemLeading;
     }
-    if (tableStyle === "ruled")
+    if (family || tableStyle === "ruled")
       page.drawLine({
         start: { x: 40, y: y + 5 },
         end: { x: 555, y: y + 5 },
         thickness: 0.4,
-        color: accent,
+        color: family?pdfColor(palette.fill.rule):accent,
       });
     y -= itemGap;
   }
@@ -258,11 +284,21 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
   }));
   // A translated label and a 13-digit total must both fit at full size.
   const start = Math.min(325, ...rows.map(row => 550 - width(row.label, row.size) - width(row.value, row.size) - 14));
+  const qr=documentQr(d.qrUrl);
+  function drawQr(top:number,side:number) {
+    if (!qr) return;
+    const x=rtl?555-side:40, unit=side/qr.size;
+    page.drawRectangle({x,y:top-side,width:side,height:side,color:white});
+    for (const run of qr.runs)
+      page.drawRectangle({x:x+run.x*unit,y:top-(run.y+1)*unit,width:run.length*unit,height:unit,color:rgb(0,0,0)});
+  }
+  const sideQr=family && !!qr && start>135;
+  if (sideQr) drawQr(y+8,78);
   for (const [index, row] of rows.entries()) {
     const isTotal = index === rows.length - 1;
     if (isTotal) {
-      if (tintedTotal && !eco) page.drawRectangle({
-        x: rtl ? 40 : start - 5, y:y - 12, width:560 - start, height:25, color:tint,
+      if ((tintedTotal || family) && !eco) page.drawRectangle({
+        x: rtl ? 40 : start - 5, y:y - 12, width:560 - start, height:25, color:family?accent:tint,
       });
       page.drawLine({
         start: { x: rtl ? 40 : start - 5, y: y + 13 },
@@ -272,8 +308,8 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       });
       y -= 5;
     }
-    draw(row.label, start, y, row.size);
-    right(row.value, 550, y, row.size);
+    draw(row.label, start, y, row.size,isTotal && family && !eco?contrast:ink);
+    right(row.value, 550, y, row.size,isTotal && family && !eco?contrast:ink);
     y -= 20;
   }
   if (d.notes) {
@@ -288,16 +324,10 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
     para(d.paymentDetails);
     y -= 8;
   }
-  const qr = documentQr(d.qrUrl);
-  if (qr) {
-    const side = 92, unit = side / qr.size;
-    ensure(side+27);
-    const x = rtl ? 555-side : 40;
-    page.drawRectangle({x,y:y-side,width:side,height:side,color:white});
-    for (const run of qr.runs) {
-      page.drawRectangle({x:x+run.x*unit,y:y-(run.y+1)*unit,width:run.length*unit,height:unit,color:rgb(0,0,0)});
-    }
-    y -= side+12;
+  if (qr && !sideQr) {
+    ensure(119);
+    drawQr(y,92);
+    y-=104;
     para(new URL(qr.target).host,8);
   }
   if (d.signature) {
@@ -313,6 +343,7 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       thickness: 0.4,
       color: rgb(0.82, 0.82, 0.82),
     });
+    if (!family) {
     p.drawRectangle({
       x: rtl ? 539 : 40,
       y: 21,
@@ -321,8 +352,9 @@ export async function renderPdf(d: Draft, issuedNumber?: string) {
       color: rgb(0, 0, 0),
     });
     p.drawImage(mark, { x: rtl ? 541 : 42, y: 23, width: 12, height: 12 });
+    }
     const imprint = "Fakturas.com";
-    drawRuns(p, imprint, rtl ? 533 - width(imprint, 8) : 62, 25, 8);
+    drawRuns(p, imprint, family?(595-width(imprint,10))/2:rtl?533-width(imprint,8):62, 25, family?10:8, family?pdfColor(palette.text.accent):ink);
     p.drawText(String(i + 1) + " / " + pages.length, {
       x: rtl ? 40 : 520,
       y: 25,

@@ -2,26 +2,38 @@ import {foregroundOn} from "./templates";
 
 export type HeaderFace = "sans" | "bold" | "serif" | "mono";
 type Fill = "ink" | "accent" | "tint" | "rule";
-type TextColor = "ink" | "onAccent" | "onInk";
+type TextColor = "accent" | "ink" | "onAccent" | "onInk";
 type Role = "seller" | "title" | "number";
 type Align = "start" | "center" | "end";
 type Box = {x:number;y:number;width:number;height:number;fill:Fill};
 type Text = {role:Role;x:number;y:number;maxWidth:number;size:number;align:Align;face:HeaderFace;color:TextColor};
 type Logo = {x:number;y:number;width:number;height:number};
-type Header = {height:122;boxes:Box[];texts:Text[];logo:Logo};
+type Header = {height:number;boxes:Box[];texts:Text[];logo:Logo;brand?:Logo};
 
 // Logical start-edge coordinates, measured in points from the top of an A4 page.
 // Text y is its baseline. Preview, marketing specimens and PDF use the same plan.
 const box=(x:number,y:number,width:number,height:number,fill:Fill):Box=>({x,y,width,height,fill});
 const type=(role:Role,x:number,y:number,maxWidth:number,size:number,align:Align="start",face:HeaderFace="sans",color:TextColor="ink"):Text=>({role,x,y,maxWidth,size,align,face,color});
 const logo=(x:number,y:number,width:number,height:number):Logo=>({x,y,width,height});
+export const compactPlatformMark = logo(10,12,15,17);
 const header=(boxes:Box[],texts:Text[],mark:Logo):Header=>({height:122,boxes,texts,logo:mark});
 
+function familyHeader(id:string):Header {
+  const meridian=id==="meridian", pavilion=id==="pavilion", start=pavilion?54:40;
+  const boxes=[box(40,91,515,0.7,"rule")];
+  if (meridian) boxes.push(box(40,94,515,0.65,"accent"));
+  if (pavilion) boxes.push(box(40,117,3,62,"accent"));
+  const plan=header(boxes,[
+    type("title",start,152,360,meridian?42:44,"start",meridian?"serif":"bold"),
+    type("number",start,178,360,12,"start","bold","accent"),
+  ],logo(421,111,134,78));
+  return {...plan,height:218,brand:logo(40,38,32,36)};
+}
+
 const headers:Record<string,Header> = {
-  signature: header(
-    [box(0,0,595,115,"ink"),box(0,115,595,4,"accent"),box(40,81,34,2,"accent")],
-    [type("seller",40,31,310,10,"start","bold","onInk"),type("title",40,70,385,30,"start","bold","onInk"),type("number",555,97,155,10,"end","mono","onInk")],
-    logo(472,13,83,33)),
+  signature: familyHeader("signature"),
+  meridian: familyHeader("meridian"),
+  pavilion: familyHeader("pavilion"),
   atelier: header(
     [box(0,0,176,122,"tint"),box(173,0,3,122,"accent"),box(195,105,360,1,"rule")],
     [type("seller",30,89,130,10,"start","bold"),type("title",200,67,350,31,"start","serif"),type("number",200,93,340,10,"start","mono")],
@@ -78,6 +90,11 @@ export function headerPalette(accent:string,mode:"dark"|"light"|"eco"="light") {
   const tint=dark?"#33373a":"#"+[1,3,5].map(start=>Math.round(255*.86+parseInt(accent.slice(start,start+2),16)*.14).toString(16).padStart(2,"0")).join("");
   return {
     fill:{ink:eco?"#454545":"#202226",accent:eco?"#626262":accent,tint:eco?"#888888":tint,rule:dark?"#686a6c":"#a6a6a3"},
-    text:{ink:dark?"#f4f4f2":"#202124",onAccent:eco?"#202124":foregroundOn(accent),onInk:eco?"#202124":"#ffffff"},
+    text:{accent:eco?"#444444":foregroundOn(accent)===(dark?"#ffffff":"#000000")?(dark?"#F4F4F2":"#71531D"):accent,ink:dark?"#f4f4f2":"#202124",onAccent:eco?"#202124":foregroundOn(accent),onInk:eco?"#202124":"#ffffff"},
   };
+}
+
+
+export function issuerInitials(name:string) {
+  return name.trim().split(/\s+/u).slice(0,2).map(word=>Array.from(word)[0]).join("").toLocaleUpperCase();
 }

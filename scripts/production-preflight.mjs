@@ -19,6 +19,10 @@ export function productionPreflight(env, approvedProject) {
 
 function freeLaunchIssues(env) {
   const issues = [];
+  if (env.FAKTURAS_LOCAL_ACCOUNTS === "1" || env.FAKTURAS_ACCOUNT_ORIGIN ||
+      env.FAKTURAS_AUTH_URL || env.FAKTURAS_AUTH_PUBLISHABLE_KEY) {
+    issues.push("Remove the disposable account profile from the hosted build environment.");
+  }
   for (const name of optionalProviders) {
     if (env[name] !== undefined && env[name] !== "false")
       issues.push(name + " must be absent or false for this launch configuration.");

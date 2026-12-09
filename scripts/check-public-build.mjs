@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { glob, readFile } from "node:fs/promises";
+import { localAccountProfile } from "../lib/accounts/local-config.ts";
 
 async function readManifest(name) {
   return JSON.parse(await readFile(".next/server/" + name + ".json", "utf8"));
@@ -15,7 +16,11 @@ const expected = [
   "/(marketing)/tools/page", "/(marketing)/tools/[slug]/page",
   "/[locale]/[[...sections]]/page", "/generator/page", "/api/document-pdf/route", "/metrics-frame/route",
 ];
-assert.deepEqual(Object.keys(pages).sort(), expected.sort(), "Unexpected public-tools routing surface");
+if (localAccountProfile()) expected.push(
+  "/(marketing)/account/access/route", "/(marketing)/account/confirm/route",
+  "/(marketing)/account/local/[view]/page", "/(marketing)/account/session/page",
+);
+assert.deepEqual(Object.keys(pages).sort(), expected.sort(), "Unexpected routing surface for this profile");
 const actions = await readManifest("server-reference-manifest");
 for (const runtime of ["node", "edge"]) {
   assert.deepEqual(Object.keys(actions[runtime]), [], "Public tools must ship without server actions");
@@ -29,6 +34,7 @@ const serverOnly = [
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  process.env.FAKTURAS_AUTH_PUBLISHABLE_KEY,
 ].filter(Boolean);
 for await (const path of glob(".next/static/**/*.js")) {
   const chunk = await readFile(path, "utf8");

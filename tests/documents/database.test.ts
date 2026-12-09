@@ -46,6 +46,7 @@ beforeAll(async () => {
       (f) =>
         f.endsWith("_workspace.sql") ||
         f.endsWith("_documents.sql") ||
+        f.endsWith("_invoice_template_family.sql") ||
         f.endsWith("_document_delivery.sql") ||
         f.endsWith("_ai_drafts.sql"),
     ))
@@ -59,6 +60,17 @@ beforeAll(async () => {
   await identity(a);
 });
 afterAll(() => db.close());
+it("issues both new stationery designs and rejects an unknown template", async () => {
+  await db.exec("begin");
+  try {
+    for (const template of ["meridian", "pavilion"]) {
+      expect((await issue(crypto.randomUUID(), { ...draft, template })).rows[0].id).toBeTruthy();
+    }
+    await expect(issue(crypto.randomUUID(), { ...draft, template:"unknown" })).rejects.toThrow("Invalid document fields");
+  } finally {
+    await db.exec("rollback");
+  }
+});
 it.each(plans)("enforces the published $name quota at $limit documents", async ({ name, limit }) => {
   await db.exec("begin");
   try {
