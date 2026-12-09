@@ -1,0 +1,75 @@
+{{ if eq (printf "%v" .Data.locale) "fr" }}<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirmez votre adresse e-mail</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Bienvenue sur FAKTURAS.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Confirmez cette adresse pour terminer la création de votre compte.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=invite&amp;lang=fr" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Confirmer mon adresse</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Si vous n’avez pas créé ce compte, vous pouvez ignorer cet e-mail.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "es" }}<!doctype html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirma tu correo electrónico</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Te damos la bienvenida a FAKTURAS.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Confirma esta dirección para terminar de crear tu cuenta.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=invite&amp;lang=es" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Confirmar mi correo</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Si no has creado esta cuenta, puedes ignorar este mensaje.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "ar" }}<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>تأكيد بريدك الإلكتروني</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">مرحبًا بك في FAKTURAS.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">أكّد عنوان بريدك الإلكتروني لإكمال إنشاء حسابك.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=invite&amp;lang=ar" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">تأكيد بريدي الإلكتروني</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">إذا لم تنشئ هذا الحساب، يمكنك تجاهل هذه الرسالة.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "de" }}<!doctype html>
+<html lang="de" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>E-Mail-Adresse bestätigen</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Willkommen bei FAKTURAS.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Bestätigen Sie Ihre E-Mail-Adresse, um Ihr Konto einzurichten.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=invite&amp;lang=de" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">E-Mail-Adresse bestätigen</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Falls Sie dieses Konto nicht erstellt haben, können Sie diese E-Mail ignorieren.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else }}<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirm your email</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Welcome to FAKTURAS.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Confirm this address to finish setting up your account.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=invite&amp;lang=en" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Confirm my email</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">If you didn't create this account, you can ignore this email.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>{{ end }}

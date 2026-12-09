@@ -38,7 +38,18 @@ minimum_password_length = 12
 [auth.email]
 enabled = true
 enable_confirmations = true
+max_frequency = "60s"
+otp_expiry = 900
 
 [auth.email.template.confirmation]
 subject = "Confirm your FAKTURAS account"
 content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "FAKTURAS · Password reset"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "FAKTURAS · Account security"
+content_path = "./supabase/templates/password_changed.html"

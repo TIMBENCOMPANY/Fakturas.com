@@ -1,0 +1,75 @@
+{{ if eq (printf "%v" .Data.locale) "fr" }}<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bienvenue sur FAKTURAS</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Votre adresse est confirmée.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Vous pouvez vous connecter. Votre espace sera accessible une fois votre invitation et vos droits d’accès activés.</p>
+<a href="{{ .SiteURL }}/login" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Me connecter</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">L’administrateur du pilote gère les accès à votre espace.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "es" }}<!doctype html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Te damos la bienvenida a FAKTURAS</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Tu correo está confirmado.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Ya puedes iniciar sesión. Podrás acceder a tu espacio cuando se activen tu invitación y tus permisos.</p>
+<a href="{{ .SiteURL }}/login" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Iniciar sesión</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">La persona que administra el piloto gestiona el acceso a tu espacio.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "ar" }}<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>مرحبًا بك في FAKTURAS</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">تم تأكيد بريدك الإلكتروني.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">يمكنك الآن تسجيل الدخول. ستظهر مساحة عملك بعد تفعيل دعوتك وصلاحيات الوصول.</p>
+<a href="{{ .SiteURL }}/login" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">تسجيل الدخول</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">يتولى مسؤول البرنامج التجريبي إدارة صلاحيات الوصول إلى مساحة عملك.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "de" }}<!doctype html>
+<html lang="de" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Willkommen bei FAKTURAS</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Ihre E-Mail-Adresse ist bestätigt.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Sie können sich jetzt anmelden. Ihr Arbeitsbereich steht bereit, sobald Ihre Einladung und Ihre Zugriffsrechte aktiviert sind.</p>
+<a href="{{ .SiteURL }}/login" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Anmelden</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Die Pilotleitung verwaltet den Zugang zu Ihrem Arbeitsbereich.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else }}<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Welcome to FAKTURAS</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Your email is confirmed.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">You can now sign in. Your workspace will appear once your invitation and membership are active.</p>
+<a href="{{ .SiteURL }}/login" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Sign in</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Workspace access is managed by your pilot administrator.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>{{ end }}

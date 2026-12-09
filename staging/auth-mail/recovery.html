@@ -1,0 +1,75 @@
+{{ if eq (printf "%v" .Data.locale) "fr" }}<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Réinitialisez votre mot de passe</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Choisissez un nouveau mot de passe.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Utilisez le lien sécurisé pour réinitialiser votre mot de passe FAKTURAS.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=fr" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Réinitialiser mon mot de passe</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Si vous n’avez rien demandé, ignorez cet e-mail. Votre mot de passe reste inchangé.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "es" }}<!doctype html>
+<html lang="es" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Restablece tu contraseña</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Elige una nueva contraseña.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Usa el enlace seguro para restablecer tu contraseña de FAKTURAS.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=es" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Restablecer mi contraseña</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Si no lo solicitaste, ignora este mensaje. Tu contraseña sigue siendo la misma.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "ar" }}<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>إعادة تعيين كلمة المرور</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">اختر كلمة مرور جديدة.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">استخدم الرابط الآمن أدناه لإعادة تعيين كلمة مرور حسابك في FAKTURAS.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=ar" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">إعادة تعيين كلمة المرور</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">إذا لم تطلب ذلك، فتجاهل هذه الرسالة. ستبقى كلمة مرورك كما هي.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else if eq (printf "%v" .Data.locale) "de" }}<!doctype html>
+<html lang="de" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Passwort zurücksetzen</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Wählen Sie ein neues Passwort.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Über den sicheren Link können Sie Ihr FAKTURAS-Passwort zurücksetzen.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=de" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Passwort zurücksetzen</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">Falls Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>
+{{ else }}<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reset your password</title></head>
+<body style="margin:0;background:#000;color:#fff;font-family:Arial,Tahoma,sans-serif">
+<table role="presentation" width="100%" bgcolor="#000000" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;color:#fff;text-align:center">
+<tr><td style="padding:24px 8px;border-bottom:1px solid #393939"><span dir="ltr" style="display:inline-block;color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px"><img src="https://fakturas.com/brand/fakturas-mark.png" alt="" width="34" height="34" style="vertical-align:middle;border:0"> FAKTURAS</span></td></tr>
+<tr><td style="padding:32px 16px 8px"><h1 style="margin:0;font-size:27px;line-height:1.4;color:#fff">Choose a new password.</h1>
+<p style="margin:16px 0;color:#ddd;font-size:17px;line-height:1.65">Use the secure link below to reset your FAKTURAS password.</p>
+<a href="{{ .SiteURL }}/account/accept#token_hash={{ .TokenHash }}&amp;type=recovery&amp;lang=en" style="display:inline-block;background:#f5bb48;color:#000;padding:15px 24px;border-radius:6px;font-size:16px;line-height:1.5;font-weight:bold;text-decoration:none">Reset my password</a>
+<p style="margin:22px 0;color:#bcbcbc;font-size:15px;line-height:1.65">If you didn't request this, ignore this email. Your password remains the same.</p></td></tr>
+<tr><td style="border-top:1px solid #393939;padding:24px 8px;color:#f5bb48;font-size:15px;line-height:1.8"><span dir="ltr">Invoicing, reimagined.</span><br>
+<a href="https://fakturas.com" style="color:#ccc">Fakturas.com</a><br>
+<a href="mailto:contact@fakturas.com" dir="ltr" style="color:#ccc">contact@fakturas.com</a></td></tr>
+</table></td></tr></table></body></html>{{ end }}

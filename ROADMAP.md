@@ -1,5 +1,9 @@
 # FAKTURAS delivery roadmap
 
+## Isolated authentication rehearsal
+
+The [authentication and SMTP rehearsal](staging/auth-mail/README.md) tracks the project allocation, costs, five-language email proofs and external delivery gates. The separate V3 pilot candidate retains database-enforced enrollment. Hosted validation awaits an empty project, protected preview and isolated sender credential. Earlier Mailpit receipt is evidence for local SMTP only.
+
 ## Reference invoice and local accounts
 
 Signature, Meridian and Pavilion lead the 14-template library. Their Dark, Light and Eco Print specimens use the same layout as the corresponding PDF. The gallery contains 210 localized specimens. Local logo processing validates PNG or JPEG sources and keeps an optimized PNG in the draft. The platform mark and optional issuer artwork occupy separate positions. Existing document IDs remain valid. The forward migration extends the authenticated issuance function’s template allowlist and can be evaluated separately from the anonymous PDF tool.

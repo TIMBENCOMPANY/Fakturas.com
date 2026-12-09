@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       return back(entry + "?error=fields");
     const { data, error } = await client.auth.signUp({
       email, password,
-      options: { data: { display_name: name, account_type: type }, emailRedirectTo: config.origin + "/account/confirm" },
+      options: { data: { display_name: name, account_type: type, locale: lang }, emailRedirectTo: config.origin + "/account/confirm" },
     });
     if (error || data.session) {
       if (data.session) await client.auth.signOut({ scope: "local" });
