@@ -1,0 +1,12 @@
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4rem);
+  margin-block: 2rem;
+}
+.specimen { margin: 0; }
+.specimen img { display: block; width: 100%; height: auto; }
+.specimen figcaption { color: #c4c1bb; margin-block-start: .75rem; font-size: .875rem; }
+.related { color: #f5bb48; text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 48rem) { .spread { grid-template-columns: 1fr; } }

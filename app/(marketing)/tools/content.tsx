@@ -6,6 +6,9 @@ import {FileDashed} from "@phosphor-icons/react/dist/ssr/FileDashed";
 import {ChartLineUp} from "@phosphor-icons/react/dist/ssr/ChartLineUp";
 import {Scales} from "@phosphor-icons/react/dist/ssr/Scales";
 import Link from "next/link";
+import Image from "next/image";
+import examples from "@/lib/i18n/tool-examples.json";
+import styles from "./example.module.css";
 import { toolLabels, toolSlugs } from "@/lib/i18n/invoice-tools";
 import { documentKind, extraTool } from "@/lib/i18n/additional-tools";
 import { productPath, publicPath, type PublicLanguage } from "@/lib/i18n/public-site";
@@ -20,6 +23,8 @@ import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 export function toolPageInfo(lang: PublicLanguage, path: string) {
   const text = toolLabels[lang];
   const extra=path.startsWith("/tools/") ? extraTool(lang,path.slice(7)) : undefined;
+  const example = examples.find(e => e.lang === lang && path === "/tools/"+e.kind+"-generator");
+  if (example) return {title:example.title, description:example.intro};
   if (extra) return {title:extra[0],description:extra[1]};
   if (path === "/tools") return { title: text.hub, description: text.intro };
   if (path === "/tools/vat-calculator") return { title: text.vat, description: text.vatIntro };
@@ -34,12 +39,27 @@ export function ToolPage({ lang, path }: { lang: PublicLanguage; path: string })
   const slug = path.split("/")[2] ?? "";
   const extra = extraTool(lang,slug);
   const kind = documentKind(slug);
+  const example = examples.find(e => e.lang === lang && e.kind === kind);
   const generator = <Link className="mk-secondary" href={productPath(lang,"/generator")}>{copy[lang].nav[4]}</Link>;
   return <section className="mk-wrap mk-interior mk-tool-page">
     {slug && <Link className="mk-back" href={publicPath(lang,"/tools")}>{text.hub}</Link>}
     <h1>{info.title}</h1>
     <p>{info.description}</p>
-    {extra ? <>
+    {example ? <div className={styles.spread}>
+      <div>
+        <Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator?doc="+kind)}>{example.cta} <ArrowUpRight size={17} aria-hidden="true"/></Link>
+        <section className="mk-tool-example">
+          <h2>{example.heading}</h2>
+          <p>{example.story}</p>
+          <p>{example.instructions}</p>
+        </section>
+        <Link className={styles.related} href={publicPath(lang,"/tools/"+example.relatedSlug)}>{example.related}</Link>
+      </div>
+      <figure className={styles.specimen}>
+        <Image unoptimized src={"/templates/samples/"+lang+"/"+kind+"-example.webp"} width={679} height={960} alt={example.alt}/>
+        <figcaption>{example.caption}</figcaption>
+      </figure>
+    </div> : extra ? <>
       {(slug === "sales-tax-calculator" || slug === "profit-margin-calculator") && <BusinessCalculator lang={lang} tool={slug}/>}
       <div className="mk-tool-example"><p>{extra[2]}</p></div>
       {kind && <Link prefetch={false} className="mk-btn" href={productPath(lang,"/generator?doc="+kind)}>{extra[0]} <ArrowUpRight size={17} aria-hidden="true"/></Link>}

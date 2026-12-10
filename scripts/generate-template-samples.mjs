@@ -38,7 +38,26 @@ const copy = {
 
 const temp = await mkdtemp(path.join(tmpdir(),"fakturas-samples-"));
 try {
-  for (const [language, labels] of Object.entries(copy)) {
+  if (process.argv.includes("--tool-examples")) {
+    const examples = JSON.parse(await readFile(new URL("lib/i18n/tool-examples.json", root), "utf8"));
+    for (const example of examples) {
+      const draft = {
+        ...(example.kind === "quote" ? {kind:"quote"} : {kind:"invoice", documentType:example.kind}),
+        language: example.lang, mode: "light", template: "signature", accent: "#F5BB48",
+        seller: example.seller, client: "Studio Atlas", currency: example.currency,
+        date: "2026-03-10", due: example.kind === "quote" ? "2026-03-31" : "2026-03-10",
+        items: example.items, notes: example.notes, paymentDetails: example.paymentDetails,
+        sellerAddress: "", clientAddress: "", email: "",
+      };
+      const bytes = await renderPdf(draft, example.number);
+      if ((await PDFDocument.load(bytes)).getPageCount() !== 1) throw Error("Expected a single-page example");
+      const base = path.join(temp, "example");
+      await writeFile(base+".pdf", bytes);
+      await execute("pdftoppm", ["-singlefile","-png","-scale-to","960",base+".pdf",base]);
+      const output = new URL("public/templates/samples/"+example.lang+"/"+example.kind+"-example.webp", root);
+      await sharp(await readFile(base+".png")).webp({quality:88}).toFile(fileURLToPath(output));
+    }
+  } else for (const [language, labels] of Object.entries(copy)) {
     const directory = new URL("public/templates/samples/"+language+"/",root);
     await mkdir(directory,{recursive:true});
     for (const template of templates) {

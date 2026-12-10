@@ -1,0 +1,128 @@
+[
+  {
+    "lang": "en",
+    "kind": "receipt",
+    "title": "Receipt generator",
+    "intro": "Create a PDF receipt for a payment you’ve received. Add your logo, record how the client paid and download a copy for their records.",
+    "cta": "Create a receipt",
+    "heading": "A receipt for a paid design session",
+    "story": "Studio Atlas paid North Studio $150 by bank transfer on 10 March. The invoice asked for payment. This receipt acknowledges that the money arrived.",
+    "instructions": "Enter two hours of design consultation at $75 each. In payment details, record the payment date, bank transfer and reference AT-0310. The total received is $150, with no tax in this example.",
+    "caption": "Sample receipt · RC-0310",
+    "alt": "Receipt for two hours of design consultation, paid in full by bank transfer.",
+    "related": "Need to agree a price first? Create a quote",
+    "relatedSlug": "quote-generator",
+    "number": "RC-0310",
+    "seller": "North Studio",
+    "currency": "USD",
+    "paymentDetails": "Paid 10 March 2026 by bank transfer. Reference AT-0310.",
+    "notes": "",
+    "items": [
+      {
+        "description": "Design consultation",
+        "quantity": "2",
+        "price": "75",
+        "vat": "0",
+        "discount": "0"
+      }
+    ]
+  },
+  {
+    "lang": "de",
+    "kind": "quote",
+    "title": "Angebot online erstellen",
+    "intro": "Erstelle ein Angebot mit Leistungsumfang, Einzelpreisen und Gültigkeitsdatum. Lade es ohne Anmeldung als PDF herunter.",
+    "cta": "Angebot erstellen",
+    "heading": "Ein Angebot für einen Logoentwurf",
+    "story": "Studio Atlas fragt bei Studio Nord einen Logoentwurf an. Das Angebot umfasst drei Stunden Gestaltung und eine Korrekturrunde zum Festpreis.",
+    "instructions": "Trage drei Stunden Gestaltung zu je 80 € und eine Korrekturrunde zu 60 € ein. Das ergibt 300 € netto. Bei einem angenommenen Steuersatz von 19 % kommen 57 € hinzu. Der Angebotspreis beträgt 357 €, gültig bis zum 31. März 2026.",
+    "caption": "Musterangebot · AN-0310",
+    "alt": "Angebot über einen Logoentwurf mit Korrekturrunde für insgesamt 357 Euro.",
+    "related": "Bereits bezahlt? Eine Quittung erstellen",
+    "relatedSlug": "receipt-generator",
+    "number": "AN-0310",
+    "seller": "Studio Nord",
+    "currency": "EUR",
+    "paymentDetails": "",
+    "notes": "Gültig bis 31. März 2026.",
+    "items": [
+      {
+        "description": "Logoentwurf",
+        "quantity": "3",
+        "price": "80",
+        "vat": "19",
+        "discount": "0"
+      },
+      {
+        "description": "Korrekturrunde",
+        "quantity": "1",
+        "price": "60",
+        "vat": "19",
+        "discount": "0"
+      }
+    ]
+  },
+  {
+    "lang": "fr",
+    "kind": "quote",
+    "title": "Générateur de devis en ligne",
+    "intro": "Préparez un devis qui précise la prestation, son prix et la durée de validité de l’offre. Téléchargez le PDF sans créer de compte.",
+    "cta": "Créer mon devis",
+    "heading": "Un devis pour une affiche",
+    "story": "Studio Atlas demande à Atelier Nord une affiche prête à imprimer. Le devis détaille la création de la maquette et la préparation du fichier final.",
+    "instructions": "Saisissez deux heures de création à 90 € et un forfait de 40 € pour le fichier d’impression. Le total est de 220 € HT. Avec une TVA de 20 % dans cet exemple, le montant proposé est de 264 € TTC. L’offre est valable jusqu’au 31 mars 2026.",
+    "caption": "Exemple de devis · DV-0310",
+    "alt": "Devis pour une affiche, avec 220 euros hors taxes et 44 euros de TVA.",
+    "related": "Le paiement est arrivé ? Établir un reçu",
+    "relatedSlug": "receipt-generator",
+    "number": "DV-0310",
+    "seller": "Atelier Nord",
+    "currency": "EUR",
+    "paymentDetails": "",
+    "notes": "Offre valable jusqu’au 31 mars 2026.",
+    "items": [
+      {
+        "description": "Création de la maquette",
+        "quantity": "2",
+        "price": "90",
+        "vat": "20",
+        "discount": "0"
+      },
+      {
+        "description": "Préparation du fichier d’impression",
+        "quantity": "1",
+        "price": "40",
+        "vat": "20",
+        "discount": "0"
+      }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "credit-note",
+    "title": "Generador de notas de crédito",
+    "intro": "Prepara una nota de crédito en PDF para documentar un abono total o parcial. Indica la factura de origen y el motivo del ajuste.",
+    "cta": "Crear una nota de crédito",
+    "heading": "Cómo documentar un abono parcial",
+    "story": "La factura F-104 incluye dos horas de diseño a 50 € por hora. Estudio Norte y Studio Atlas acuerdan abonar una hora. En este ejemplo no se aplican impuestos.",
+    "instructions": "Introduce una cantidad positiva de 1 y un precio de 50 €. En las notas, escribe «Abono de una hora de diseño de la factura F-104». El abono es de 50 € y el importe ajustado de la factura queda en 50 €. Para conocer el saldo pendiente, ten en cuenta también los pagos recibidos.",
+    "caption": "Ejemplo de nota de crédito · NC-0310",
+    "alt": "Nota de crédito de 50 euros por una hora de diseño de la factura F-104.",
+    "related": "¿Quieres documentar un pago recibido? Crear un recibo",
+    "relatedSlug": "receipt-generator",
+    "number": "NC-0310",
+    "seller": "Estudio Norte",
+    "currency": "EUR",
+    "paymentDetails": "",
+    "notes": "Abono de una hora de diseño de la factura F-104.",
+    "items": [
+      {
+        "description": "Hora de diseño abonada",
+        "quantity": "1",
+        "price": "50",
+        "vat": "0",
+        "discount": "0"
+      }
+    ]
+  }
+]
