@@ -15,8 +15,8 @@ export function ContactPage({ lang }: { lang: PublicLanguage }) {
     [g.status, "https://github.com/TIMBENCOMPANY/fakturas-status/actions"],
   ];
   return <article className="contact-editorial">
-    <div className="mk-wrap contact-inner">
-      <header><h1>{g.contact}</h1><p>{t.intro}</p></header>
+    <div className="mk-wrap contact-inner section-page">
+      <header className="section-heading"><h1>{g.contact}</h1><p>{t.intro}</p></header>
       <div className="contact-layout">
         <section className="contact-form-panel">
           <h2 id="contact-form-title">{t.formHeading}</h2>

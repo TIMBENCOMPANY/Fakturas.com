@@ -18,10 +18,17 @@ export function AboutStory({ lang }: { lang: PublicLanguage }) {
   const story = aboutStory[lang];
   const c = copy[lang];
   const g = guide[lang];
-  return <article className="mk-wrap about-story">
-    <header className="about-heading"><h1>{g.about}</h1><p>{story.intro}</p></header>
-    <section className="about-introduction" id="who-we-are" aria-labelledby="who-we-are-title">
-      <div><h2 id="who-we-are-title">{story.who[0]}</h2><p>{story.who[1]}</p></div>
+  return <article className="mk-wrap about-story section-page">
+    <header className="section-heading"><h1>{g.about}</h1><p>{story.intro}</p></header>
+    <div className="about-introduction">
+      <div>
+        <TextSection id="who-we-are" text={story.who}/>
+        <TextSection id="offer" text={story.offer}/>
+        <div className="about-links">
+          <Link prefetch={false} href={publicPath(lang, "/tools")}>{c.nav[0]}</Link>
+          <Link prefetch={false} href={publicPath(lang, "/templates/signature")}>{story.example}</Link>
+        </div>
+      </div>
       <figure className="about-concept">
         <picture>
           <source media="(max-width: 640px)" srcSet="/brand/office-concept-640.webp"/>
@@ -29,18 +36,11 @@ export function AboutStory({ lang }: { lang: PublicLanguage }) {
         </picture>
         <figcaption>{story.caption}</figcaption>
       </figure>
-    </section>
+    </div>
     <div className="about-principles">
       <TextSection id="mission" text={story.mission}/>
       <TextSection id="vision" text={story.vision}/>
     </div>
-    <section className="about-offer" id="offer" aria-labelledby="offer-title">
-      <h2 id="offer-title">{story.offer[0]}</h2>
-      <div><p>{story.offer[1]}</p><div className="about-links">
-        <Link prefetch={false} href={publicPath(lang, "/tools")}>{c.nav[0]}</Link>
-        <Link prefetch={false} href={publicPath(lang, "/templates/signature")}>{story.example}</Link>
-      </div></div>
-    </section>
     <section className="about-audience brand-audience" id="audience" aria-labelledby="audience-title">
       <h2 id="audience-title">{story.audience}</h2>
       <div className="about-audience-list">{brandPages[lang].people.map(([name, description]) =>

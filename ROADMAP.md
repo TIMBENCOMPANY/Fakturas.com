@@ -197,3 +197,10 @@ The entries below record the earlier SaaS beta and its controlled release candid
 - Check the two-line hero, desktop fold and five localized interfaces. Exercise account types and amounts using the synthetic loopback stack only.
 - Leave the public site on 66871cc, sign-in and registration links gated, and the hosted workspace unchanged pending approval.
 2026-12-12 · Typography refinement approved for public deployment. Keep workspace access gated and retain 66871cc as rollback. Promote only the tested artifact.
+2026-12-12 · Public 6086b7f live on fakturas.com via dpl_22CoNqUjftsRJ1D957AN2EX5BoQR. One Standard build promoted without rebuilding. Local checks passed including 59 browser tests. All 14 staged and 14 live checks passed including five locales, all three desktop folds and anonymous live exports. Rollback 66871cc remains READY at dpl_BdwLpcRQkvQt2sNXtF3qRpj4odXD. Workspace release remains separate.
+
+### Public page refinement · local review
+- Tools, Templates, Pricing, About and Contact share a gold heading and responsive layout. All 14 template detail links remain server rendered. Native scrolling includes keyboard controls and RTL navigation.
+- Preserve the common header, footer, favicon, editor, legal pages and canonical routes. Paid tiers are informational. Contact form delivery and registration stay disabled. No hosting changes.
+- Local build and targeted lint passed. 37 browser checks passed, followed by 9 passing checks after the spacing and RTL refinement. Gallery covers 75 page, language and viewport combinations.
+Owner approved public release of the five redesigned pages. Retain 6086b7f for rollback and keep registration, billing and form delivery disabled.

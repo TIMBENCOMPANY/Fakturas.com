@@ -1,0 +1,142 @@
+/* Only the five public indexes opt into this spacing system. */
+.mk main:has(.section-page) { background:#000; color:#fff; }
+.mk main .section-page {
+  --rule:#303030;
+  --copy:#c3c3c3;
+  --space:clamp(1.5rem,3vw,2.75rem);
+  padding-block:clamp(2rem,4vw,4rem) clamp(3rem,5vw,5rem);
+}
+.mk .section-page .section-heading {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:1.5rem;
+  max-width:none;
+  margin:0;
+  padding-block-end:var(--space);
+  border-block-end:1px solid var(--rule);
+}
+.mk .section-page .section-heading h1 {
+  margin:0;
+  font-size:clamp(2.5rem,4.1vw,4rem);
+  line-height:1.08;
+  color:var(--gold);
+  text-wrap:balance;
+}
+.mk .section-page .section-heading p {
+  margin:0;
+  max-width:50ch;
+  font-size:clamp(1rem,1.18vw,1.125rem);
+  line-height:1.65;
+  color:var(--copy);
+  text-wrap:pretty;
+}
+.mk .section-page:lang(ar) .section-heading h1 {line-height:1.36}
+.mk :is(.plate-library,.tool-index) .section-heading h1:lang(en) {text-transform:uppercase}
+.mk .section-page:dir(rtl) .tool-pairs svg:last-child,
+.mk .section-page:dir(rtl) :is(.rail-controls,.plan-comparison .mk-btn) svg {transform:scaleX(-1)}
+
+/* The columns share row sizing, including when a translation wraps. */
+.tool-pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1.5rem}
+.mk .tool-pairs .tool-group {display:grid;grid-row:span 6;grid-template-rows:subgrid;margin:0}
+.mk .tool-pairs .tool-group h2 {border:0;padding:1.5rem 0 .4rem;font-size:1.6rem;line-height:1.3}
+.mk .tool-pairs article,.mk .tool-library {
+  position:relative;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:1rem;padding:1rem 1.25rem;background:#0e0e0e;border:1px solid #2c2c2c;border-radius:10px;
+}
+.mk .tool-pairs .tool-group article > svg {margin:0}
+.mk .tool-pairs .tool-group article > svg:last-child {inline-size:17px;block-size:17px;color:#aaa}
+.mk .tool-pairs h3 {font-size:1.24rem;line-height:1.3}
+.mk .tool-pairs p {margin-block-start:.2rem;font-size:.92rem;line-height:1.5;color:var(--copy)}
+.tool-pairs article a::after {position:absolute;inset:0;content:""}
+.mk .tool-library {color:var(--gold);background:#000;font-weight:500;min-height:4.5rem}
+.tool-pairs :is(article,.tool-library):is(:hover,:focus-within) {border-color:var(--gold)}
+.tool-pairs article:is(:hover,:focus-within) :is(h3,svg) {color:var(--gold)}
+
+/* Full documents, native scrolling, no autoplay or duplicated slides. */
+.rail-controls {display:flex;gap:.6rem;align-items:center;padding-block:1.1rem;color:#bcbcbc;font-size:.9rem}
+.rail-controls span:first-child {margin-inline-end:auto;color:white;font-weight:500}
+.rail-controls span[aria-live] {margin-inline-end:.55rem;font-variant-numeric:tabular-nums}
+.rail-controls button {
+  display:grid;place-items:center;width:44px;height:44px;background:#101010;
+  border:1px solid #555;border-radius:50%;color:white;cursor:pointer;
+}
+.rail-controls button:disabled {cursor:default;border-color:#343434;color:#797979}
+.rail-controls button:enabled:hover {color:var(--gold);border-color:var(--gold)}
+.template-rail {
+  --gap:clamp(1rem,1.6vw,1.5rem);
+  display:grid;grid-auto-flow:column;gap:var(--gap);
+  grid-auto-columns:calc((100% - 3 * var(--gap))/4);
+  overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+  padding-block:2px 1.5rem;scrollbar-color:var(--gold) #272727;scrollbar-width:thin;
+}
+.mk .plate-library .template-rail .plate-card {
+  min-width:0;scroll-snap-align:start;border:1px solid var(--rule);
+  background:#101010;border-radius:12px;overflow:hidden;
+}
+.mk .template-rail .plate-card .plate-mat {
+  background:#1c1c1c;border:0;border-radius:0;padding:clamp(1rem,1.5vw,1.4rem);
+}
+.mk .template-rail .plate-card .template-sample {box-shadow:none}
+.template-rail .plate-caption {padding:1rem;gap:.6rem;border-block-start:1px solid var(--rule)}
+.mk .template-rail .plate-caption h2 {font-size:1.45rem}
+.mk .plate-library .template-rail .plate-card:is(:hover,:focus-within) {border-color:var(--gold);outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){.template-rail{scroll-behavior:smooth}}
+@media(max-width:1120px){.template-rail{grid-auto-columns:calc((100% - 2 * var(--gap))/3)}}
+@media(max-width:840px){.template-rail{grid-auto-columns:calc((100% - var(--gap))/2)}}
+@media(max-width:560px){.template-rail{grid-auto-columns:100%}}
+
+/* The active plan alone offers an action. */
+.plan-comparison {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-block-start:var(--space)}
+.plan-comparison article {
+  padding:clamp(1.15rem,1.65vw,1.65rem);background:#0f0f0f;border:1px solid var(--rule);
+  border-radius:12px;display:flex;flex-direction:column;min-width:0;
+}
+.plan-comparison .available-plan {border-color:var(--gold)}
+.plan-comparison h2 {display:flex;align-items:center;gap:.75rem;font-size:1.85rem;line-height:1.3}
+.plan-comparison h2 svg,.plan-comparison li svg {color:var(--gold);flex:none}
+.plan-status {display:flex;align-items:center;min-height:4.5rem;border-block-end:1px solid var(--rule);font-size:1rem;color:var(--gold);font-weight:500}
+.available-plan .plan-status {font-size:2rem;font-weight:600}
+.mk .plan-comparison :is(p,ul) {margin:1.25rem 0 0;padding:0;color:var(--copy);font-size:.95rem;line-height:1.6}
+.plan-comparison p strong {display:block;margin-block-end:.75rem;color:white;font-weight:500}
+.plan-comparison li {display:flex;align-items:baseline;gap:.5rem}
+.plan-comparison li + li {margin-block-start:.35rem}
+.plan-comparison li svg {align-self:flex-start;margin-block-start:.23rem}
+.plan-comparison li a:hover {color:var(--gold);text-decoration:underline}
+.plan-comparison .mk-btn {margin-block-start:1.15rem;justify-content:center;padding-inline:.8rem}
+@media(max-width:1060px){.plan-comparison{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.plan-comparison{grid-template-columns:1fr}.plan-status{min-height:3.5rem}}
+
+/* Story and support share the same title baseline as the directories. */
+.mk .about-story :is(h2,h3) {color:var(--gold)}
+.mk .about-story .about-introduction {margin-block:var(--space);padding:0;grid-template-columns:1fr 1fr;gap:var(--space)}
+.about-introduction #offer {margin-block-start:1.5rem}
+.about-story .about-introduction h2 {margin-block-end:.55rem}
+.about-story .about-links {margin-block-start:.4rem}
+.about-story .about-principles {background:#0e0e0e;padding:1.65rem;border-color:var(--rule)}
+.about-story .about-closing {background:#101010;border-color:var(--rule)}
+.mk .about-story .about-outlook {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;padding:var(--space) 0}
+.mk .about-outlook > section {display:block;padding:0;border:0}
+.about-outlook h2 {margin-block-end:.65rem}
+.mk .about-story .about-audience {padding-block:var(--space)}
+.contact-inner.section-page .contact-layout {margin-block-start:var(--space);gap:clamp(2rem,6vw,5.5rem)}
+.mk .contact-inner.section-page h2 {font-size:1.5rem;line-height:1.35}
+.section-page .contact-form-panel {background:#0e0e0e;padding:clamp(1.1rem,2.25vw,2rem);border-color:var(--rule)}
+.section-page .contact-fields {margin-block-start:1.35rem;gap:1rem}
+.section-page .contact-info {padding:0}
+.section-page .contact-info > * + * {padding-block:1.35rem}
+.section-page .contact-resources a {display:flex;width:100%;justify-content:space-between;min-height:44px}
+.section-page .contact-resources a svg {color:var(--gold)}
+@media(max-width:800px){
+  .mk .section-page .section-heading,.mk .about-story .about-introduction,.mk .about-story .about-outlook {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .mk .about-story .about-outlook {gap:1.75rem}
+  .tool-pairs {grid-template-columns:1fr;grid-auto-rows:auto}
+  .mk .tool-pairs .tool-group {grid-template-rows:auto;grid-auto-rows:1fr;grid-row:auto;row-gap:.75rem}
+  .mk .tool-pairs article,.mk .tool-library {gap:.75rem;padding:.9rem}
+  .section-page .contact-form-panel {max-width:100%}
+}
+@media(max-width:480px){
+  .mk .section-page .section-heading h1 {font-size:clamp(2rem,10vw,2.7rem)}
+  .section-page .contact-address {font-size:1rem;overflow-wrap:anywhere}
+  .section-page .contact-fields {grid-template-columns:minmax(0,1fr)}
+}

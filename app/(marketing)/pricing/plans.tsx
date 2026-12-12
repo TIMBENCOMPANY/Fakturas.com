@@ -3,6 +3,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { Check } from "@phosphor-icons/react/dist/ssr/Check";
 import { Briefcase } from "@phosphor-icons/react/dist/ssr/Briefcase";
 import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { productPath, publicPath, type PublicLanguage } from "@/lib/i18n/public-site";
 import { toolLabels } from "@/lib/i18n/invoice-tools";
@@ -27,22 +28,21 @@ export function Pricing({lang}: {lang:PublicLanguage}) {
   const generator=productPath(lang,"/generator");
   const features=[[generator,c.nav[4]],[publicPath(lang,"/templates"),c.library[3]],
     [publicPath(lang,"/tools/vat-calculator"),tools.vat],[publicPath(lang,"/tools/invoice-discount-calculator"),tools.discount]];
-  return <section className="mk-wrap mk-interior offer-page">
-    <h1>{c.plans[0]}</h1><p>{productCopy[lang].pricing}</p>
-    <div className="offer-grid">
-      <article className="free-offer">
-        <h2>{free}</h2>
-        <strong className="offer-price"><bdi>{new Intl.NumberFormat(lang,{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(0)}</bdi></strong>
+  return <section className="mk-wrap section-page">
+    <header className="section-heading"><h1>{c.plans[0]}</h1><p>{productCopy[lang].pricing}</p></header>
+    <div className="plan-comparison">
+      <article className="available-plan">
+        <h2><FileText size={26} aria-hidden="true"/>{free}</h2>
+        <strong className="plan-status"><bdi>{new Intl.NumberFormat(lang,{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(0)}</bdi></strong>
         <ul>{features.map(([href,title])=><li key={href}><Check aria-hidden="true" size={18}/><Link prefetch={false} href={href}>{title}</Link></li>)}</ul>
         <Link prefetch={false} href={generator} className="mk-btn">{c.hero[3]} <ArrowRight aria-hidden="true" size={17}/></Link>
       </article>
-      <div className="future-offers">{tiers.map(({name,Icon},i)=>
+      {tiers.map(({name,Icon},i)=>
         <article key={name}>
-          <Icon size={26} aria-hidden="true"/>
-          <h2 lang="en">{name}</h2>
-          <span>{soon}</span>
+          <h2><Icon size={26} aria-hidden="true"/><bdi lang="en">{name}</bdi></h2>
+          <span className="plan-status">{soon}</span>
           <p><strong>{productCopy[lang].planFit[i]}</strong>{planned[lang][i]}</p>
-        </article>)}</div>
+        </article>)}
     </div>
   </section>;
 }

@@ -36,6 +36,7 @@ import "./polish.css";
 import "./product-surfaces.css";
 import "./home-hero.css";
 import "./template-edition.css";
+import "./public-sections.css";
 
 type Props = {lang: PublicLanguage, path: string};
 const origin = "https://fakturas.com";

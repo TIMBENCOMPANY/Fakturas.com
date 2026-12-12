@@ -9,6 +9,7 @@ import { copy } from "./copy";
 import { productCopy } from "./product-copy";
 import { PreviewDialog } from "./preview-dialog";
 import { SampleImage } from "./template-sample";
+import { TemplateRail } from "./template-rail";
 
 export { templates };
 type Template = (typeof templates)[number];
@@ -41,11 +42,12 @@ export function TemplateCard({ template, lang, eager = false, sectionHeading = f
 
 export function TemplateGallery({ lang }: { lang: PublicLanguage }) {
   const c = copy[lang];
-  return <section className="mk-wrap plate-library">
-    <header className="plate-intro"><h1>{c.library[3]}</h1><p>{c.library[4]}</p></header>
-    <div className="plate-count"><span>{captions[lang].count}</span><span dir="ltr">PDF / A4</span></div>
-    <div className="plate-grid">{templates.map((t,i) =>
-      <TemplateCard lang={lang} template={t} key={t.id} eager={i===0} sectionHeading/>)}</div>
+  return <section className="mk-wrap plate-library section-page">
+    <header className="section-heading"><h1 id="library-title">{c.library[3]}</h1><p>{c.library[4]}</p></header>
+    <TemplateRail lang={lang} count={captions[lang].count}>
+      {templates.map((t,i) =>
+        <TemplateCard lang={lang} template={t} key={t.id} eager={i===0} sectionHeading/>)}
+    </TemplateRail>
   </section>;
 }
 
