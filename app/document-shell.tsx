@@ -1,17 +1,8 @@
 import {publicAnalyticsEnabled} from "@/lib/analytics/enabled";
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import {AnalyticsChoice} from "./analytics-choice";
 import {documentLanguage} from "@/lib/documents/language";
-
-const body = localFont({
-  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  variable: "--inter",
-  preload: false,
-  weight: "100 900",
-  display: "optional",
-});
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL("https://fakturas.com"),
@@ -34,12 +25,14 @@ export default function DocumentShell({
   publicTools?: boolean;
 }) {
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={body.variable}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <head>
+        <link rel="icon" type="image/png" sizes="128x128" href="/brand/fakturas-mark.png" />
+        <link rel="apple-touch-icon" href="/brand/fakturas-mark.png" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous"
           href={locale === "ar"
-            ? "/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2"
-            : "/brand/fonts/manrope/manrope-latin-wght-normal.woff2"} />
+            ? "/brand/fonts/tajawal/tajawal-arabic-700-normal.woff2"
+            : "/brand/fonts/saira-condensed/saira-condensed-latin-700-normal.woff2"} />
       </head>
       <body>{children}{publicTools && publicAnalyticsEnabled() && <AnalyticsChoice lang={documentLanguage(locale)}/>}</body>
     </html>

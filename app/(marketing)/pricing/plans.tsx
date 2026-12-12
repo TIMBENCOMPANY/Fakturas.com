@@ -14,6 +14,13 @@ const labels = {
   ar:["مجاني","قريبًا"],de:["Kostenlos","Demnächst"],
 };
 const tiers = [{name:"Starter",Icon:Stack},{name:"Pro",Icon:Briefcase},{name:"Business",Icon:Buildings}];
+const planned = {
+  en: ["Save clients and reuse invoice details.", "Turn quotes into invoices and track partial payments.", "Review balances and reports across your team."],
+  fr: ["Enregistrez vos clients et réutilisez leurs coordonnées.", "Convertissez vos devis en factures et suivez les paiements partiels.", "Consultez les soldes et les rapports avec votre équipe."],
+  es: ["Guarda clientes y reutiliza sus datos de facturación.", "Convierte presupuestos en facturas y registra pagos parciales.", "Consulta saldos e informes con tu equipo."],
+  de: ["Kundendaten speichern und für weitere Rechnungen nutzen.", "Angebote in Rechnungen umwandeln und Teilzahlungen verfolgen.", "Offene Beträge und Berichte im Team prüfen."],
+  ar: ["احفظ بيانات عملائك واستخدمها في الفواتير التالية.", "حوّل عروض الأسعار إلى فواتير وتابع الدفعات الجزئية.", "راجع الأرصدة والتقارير مع فريقك."],
+};
 
 export function Pricing({lang}: {lang:PublicLanguage}) {
   const c=copy[lang], tools=toolLabels[lang], [free,soon]=labels[lang];
@@ -30,7 +37,12 @@ export function Pricing({lang}: {lang:PublicLanguage}) {
         <Link prefetch={false} href={generator} className="mk-btn">{c.hero[3]} <ArrowRight aria-hidden="true" size={17}/></Link>
       </article>
       <div className="future-offers">{tiers.map(({name,Icon},i)=>
-        <article key={name}><Icon size={27} aria-hidden="true"/><h2 lang="en">{name}</h2><p>{productCopy[lang].planFit[i]}</p><span>{soon}</span></article>)}</div>
+        <article key={name}>
+          <Icon size={26} aria-hidden="true"/>
+          <h2 lang="en">{name}</h2>
+          <span>{soon}</span>
+          <p><strong>{productCopy[lang].planFit[i]}</strong>{planned[lang][i]}</p>
+        </article>)}</div>
     </div>
   </section>;
 }

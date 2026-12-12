@@ -35,8 +35,13 @@ export function PublicHeader({lang,path}: Props) {
   const sections = [["/tools",c.nav[0]],["/templates",c.nav[1]],["/pricing",c.nav[2]],["/about",about],["/contact",g.contact]];
   const links = sections.map(([href,name]) => <Link key={href} prefetch={false} href={publicPath(lang,href)}
     aria-current={path === href ? "page" : undefined}>{name}</Link>);
-  const accounts = <><Link prefetch={false} className="account-entry" href={publicPath(lang,"/account/sign-in")}>{login}</Link>
-    <Link prefetch={false} className="account-entry account-register" href={publicPath(lang,"/account/create")}>{register}</Link></>;
+  const access = process.env.FAKTURAS_WORKSPACE_LINKS;
+  const signInUrl = access === "login" || access === "approved-registration"
+    ? `https://app.fakturas.com/login?lang=${lang}` : publicPath(lang,"/account/sign-in");
+  const createUrl = access === "approved-registration"
+    ? `https://app.fakturas.com/register?lang=${lang}` : publicPath(lang,"/account/create");
+  const accounts = <><Link prefetch={false} className="account-entry" href={signInUrl}>{login}</Link>
+    <Link prefetch={false} className="account-entry account-register" href={createUrl}>{register}</Link></>;
   return <header className="mk-header"><div className="mk-wrap mk-nav">
     <div className="mk-nav-identity">
       <Brand lang={lang}/>

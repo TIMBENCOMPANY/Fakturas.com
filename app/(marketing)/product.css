@@ -13,7 +13,13 @@
 .offer-grid .future-offers {display:contents;}
 .offer-grid .free-offer,.offer-grid .future-offers article {padding:clamp(18px,2vw,30px);min-width:0;}
 .offer-grid .future-offers article {flex-flow:column;align-items:flex-start;gap:14px;}
-.offer-grid .future-offers article > span {margin:auto 0 0;padding-block-start:2rem;color:#d4c9af;}
+.offer-page .offer-grid article {background:#0d0d0d;border-color:#303030;overflow-wrap:anywhere}
+.offer-page .offer-grid .free-offer {border-color:#a67a2f;background:#12100c}
+.offer-grid .future-offers article > span {margin:0;color:#f5bb48;font-weight:600;text-align:start}
+.offer-page .future-offers article svg {color:#f5bb48}
+.offer-page .future-offers article p {width:100%;border-block-start:1px solid #303030;padding-block-start:1.2rem;margin-block-start:.4rem;font-size:.95rem}
+.offer-page .future-offers article strong {display:block;color:#fff;margin-block-end:.6rem;font-weight:600}
+@media(max-width:520px){.offer-page .future-offers article p {grid-column:1/-1}.offer-page .future-offers article>span{max-width:9rem}}
 .offer-grid .free-offer h2,.offer-grid .future-offers h2 {font:650 clamp(1.5rem,2.5vw,2.5rem)/1.15 var(--display-font);}
 .offer-grid .free-offer a.mk-btn {padding-inline:14px;}
 .mk-sheet .mk-sheet-title {font-size:clamp(16px,5.7cqw,29px);letter-spacing:-.035em;}

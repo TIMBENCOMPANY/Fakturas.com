@@ -1,44 +1,69 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: Manrope;
-  src: url("/brand/fonts/manrope/manrope-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: optional;
+  font-family: "Saira Condensed";
+  src: url("/brand/fonts/saira-condensed/saira-condensed-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
-  src: url("/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  font-family: "Saira Condensed";
+  src: url("/brand/fonts/saira-condensed/saira-condensed-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Saira Condensed";
+  src: url("/brand/fonts/saira-condensed/saira-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Saira Condensed";
+  src: url("/brand/fonts/saira-condensed/saira-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Tajawal;
+  src: url("/brand/fonts/tajawal/tajawal-arabic-400-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Sans Arabic";
-  src: url("/brand/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  font-family: Tajawal;
+  src: url("/brand/fonts/tajawal/tajawal-arabic-500-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
-  font-weight: 600;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Tajawal;
+  src: url("/brand/fonts/tajawal/tajawal-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+  font-weight: 700;
   font-display: swap;
 }
 
 :root {
-  --manrope: Manrope;
-  --plex-arabic: "IBM Plex Sans Arabic";
+  --latin: "Saira Condensed";
+  --tajawal: Tajawal;
   --ink: #000000;
   --gold: #f5bb48;
   --white: #ffffff;
   --surface: #161619;
   --edge: #353537;
   --muted: #b1b1b4;
-  --body-font: var(--inter), Arial, sans-serif;
-  --display-font: var(--manrope), var(--body-font);
+  --body-font: var(--latin), Arial, sans-serif;
+  --display-font: var(--body-font);
 }
 * {
   box-sizing: border-box;
 }
 /* Language can change inside the editor and the navigation independently of the page. */
 [lang="ar"] {
-  --body-font: var(--plex-arabic), var(--inter), Tahoma, Arial, sans-serif;
+  --body-font: var(--tajawal), var(--latin), Tahoma, Arial, sans-serif;
   --display-font: var(--body-font);
   font-family: var(--body-font);
 }
@@ -58,6 +83,28 @@ html:lang(ar) .mk :is(nav,footer) a:lang(ar),
 .doc-grid:lang(ar) .doc-form :is(button,input,select,textarea) {
   letter-spacing: normal;
   line-height: 1.55;
+}
+/* Shared type scale for the public site, editor, account and workspace. */
+html body {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+html body :is(h1,h2,h3,h4,h5,h6) {
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+html body :is(h3,h4,h5,h6,legend,button,[role="button"],.mk-btn,.account-entry) {
+  font-weight: 600 !important;
+}
+html body :is(.mk-brand,.pilot-brand,.pilot-mobile-brand,.pilot-auth-brand) {
+  font-weight: 700;
+  letter-spacing: .025em;
+}
+html body :is(button,input,select,textarea,label,p,a):lang(ar) {
+  letter-spacing: normal;
+}
+html body :where(p,li,label,input,textarea,select):not(:lang(ar)) {
+  letter-spacing: .012em;
 }
 ::selection {
   background: var(--gold);
