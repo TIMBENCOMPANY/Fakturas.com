@@ -16,14 +16,14 @@
 .mk .invoice-intro h1 {
   margin: 0;
   color: #fff;
-  font-size: clamp(2.8rem, 4.85vw, 4.6rem);
+  font-size: clamp(3.22rem, 5.58vw, 5.29rem);
   line-height: 1.015;
-  font-weight: 600;
-  letter-spacing: -.065em;
+  font-weight: 700;
 }
 .invoice-intro h1 em { font-style: normal; color: #f5bb48; }
 .invoice-intro > p {
-  max-width: 45ch;
+  max-width: 48ch;
+  text-wrap: pretty;
   margin: 1.6rem 0 1.8rem;
   color: #c1beb7;
   font-size: clamp(1rem, 1.25vw, 1.17rem);
@@ -83,7 +83,7 @@
 .invoice-art-items td, .invoice-art-items th { text-align: start; padding: .45rem 0; }
 .invoice-art-items :is(th, td):last-child { text-align: end; white-space: nowrap; padding-inline-start: .65rem; }
 .invoice-art-items thead, .invoice-art-items tfoot { border-block: 1px solid #49463e; }
-.invoice-art-items tfoot { color: #f6c562; font-size: .97rem; font-weight: 700; }
+.invoice-art-items tfoot { color: #f6c562; font-size: .97rem; font-weight: 600; }
 .invoice-art-items tfoot :is(th,td) { padding-block: .75rem; }
 .invoice-art-foot { padding-block-start: .9rem; color: #a9a69f; font-size: .68rem; }
 [dir="rtl"] .invoice-intro h1, [dir="rtl"] .invoice-art-title strong { letter-spacing: normal; line-height: 1.35; }
@@ -116,7 +116,7 @@
 }
 @media (max-width: 760px) {
   .invoice-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.65rem; padding-block: 3.25rem 2.25rem; }
-  .mk .invoice-intro h1 { font-size: clamp(2.7rem, 9vw, 4.15rem); }
+  .mk .invoice-intro h1 { font-size: clamp(min(3.1rem, 14vw), 10.35vw, 4.77rem); }
   .invoice-intro > p { margin-block: 1rem 1.3rem; }
   .invoice-art { justify-self: center; width: min(100%, 29rem); }
   .invoice-art-title strong { font-size: 1.65rem; }

@@ -189,3 +189,11 @@ The entries below record the earlier SaaS beta and its controlled release candid
 - Use the original golden mark for tab and touch icons, with a matching ICO fallback. Check glyphs, RTL, mobile width and the registration lock in local Chromium.
 - Keep FAKTURAS_WORKSPACE_LINKS unset until app.fakturas.com passes the commercial access checks. The login setting enables sign-in alone. approved-registration requires separate authorization and working server-side signup protections.
 2026-12-12 · Visual approval received for the local Saira Condensed and Tajawal previews and golden F favicon. Both local builds passed, with seven public browser checks and two synthetic workspace checks. No deployment or activation authorized by this visual review.
+
+2026-12-12 · Public release 66871cc approved and promoted to fakturas.com. One Vercel Standard build dpl_BdwLpcRQkvQt2sNXtF3qRpj4odXD. Rollback bd32846 remains READY at dpl_FH8rNLVeRKizRVgoy1QzgjyKFiT5. Local lint, typecheck, build, 73 unit and 59 browser tests passed including one isolated timeout rerun. Protected PDF checks used staging authorization. All 11 live checks passed including anonymous VAT and multilingual PDF exports. Commercial workspace access stays gated.
+
+### Typography refinement · local review
+- Separate self-hosted Saira variable Latin UI text from Saira Condensed headings. Preserve the logo, golden icon and document rendering. Retain Tajawal for Arabic, with its native 700 face matching 600 subheading requests.
+- Check the two-line hero, desktop fold and five localized interfaces. Exercise account types and amounts using the synthetic loopback stack only.
+- Leave the public site on 66871cc, sign-in and registration links gated, and the hosted workspace unchanged pending approval.
+2026-12-12 · Typography refinement approved for public deployment. Keep workspace access gated and retain 66871cc as rollback. Promote only the tested artifact.

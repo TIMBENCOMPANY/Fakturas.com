@@ -11,6 +11,11 @@ for (const viewport of [{width:1366,height:768},{width:1440,height:900},{width:1
       const features=page.locator(".mk-feature-grid article");
       await expect(features).toHaveCount(4);
       const fold = await page.evaluate(() => innerHeight);
+      const title=await page.locator(".invoice-intro h1").evaluate(el=>({
+        lines: Math.round(el.getBoundingClientRect().height/parseFloat(getComputedStyle(el).lineHeight)),
+        overflow:el.scrollWidth>el.clientWidth+1
+      }));
+      expect(title,lang).toEqual({lines:2,overflow:false});
       const barEnd = await page.locator(".mk-features").evaluate(el => el.getBoundingClientRect().bottom);
       expect(Math.abs(barEnd - fold)).toBeLessThan(1);
       for (const el of await page.locator(".mk-library .mk-sectionhead > *").all()) {

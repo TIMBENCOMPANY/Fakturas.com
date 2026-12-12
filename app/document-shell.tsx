@@ -32,7 +32,7 @@ export default function DocumentShell({
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous"
           href={locale === "ar"
             ? "/brand/fonts/tajawal/tajawal-arabic-700-normal.woff2"
-            : "/brand/fonts/saira-condensed/saira-condensed-latin-700-normal.woff2"} />
+            : "/brand/fonts/saira/saira-latin-wght-normal.woff2"} />
       </head>
       <body>{children}{publicTools && publicAnalyticsEnabled() && <AnalyticsChoice lang={documentLanguage(locale)}/>}</body>
     </html>

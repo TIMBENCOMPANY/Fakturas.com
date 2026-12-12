@@ -1,15 +1,9 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Saira Condensed";
-  src: url("/brand/fonts/saira-condensed/saira-condensed-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Saira Condensed";
-  src: url("/brand/fonts/saira-condensed/saira-condensed-latin-500-normal.woff2") format("woff2");
-  font-weight: 500;
+  font-family: Saira;
+  src: url("/brand/fonts/saira/saira-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 600;
   font-display: swap;
 }
 @font-face {
@@ -47,7 +41,7 @@
 }
 
 :root {
-  --latin: "Saira Condensed";
+  --latin: Saira;
   --tajawal: Tajawal;
   --ink: #000000;
   --gold: #f5bb48;
@@ -57,6 +51,7 @@
   --muted: #b1b1b4;
   --body-font: var(--latin), Arial, sans-serif;
   --display-font: var(--body-font);
+  --heading-font: "Saira Condensed", var(--body-font);
 }
 * {
   box-sizing: border-box;
@@ -65,6 +60,7 @@
 [lang="ar"] {
   --body-font: var(--tajawal), var(--latin), Tahoma, Arial, sans-serif;
   --display-font: var(--body-font);
+  --heading-font: var(--body-font);
   font-family: var(--body-font);
 }
 html:lang(ar) .mk[lang="ar"] :is(h1,h2,h3,h4,.mk-kicker,.mk-eyebrow),
@@ -84,27 +80,49 @@ html:lang(ar) .mk :is(nav,footer) a:lang(ar),
   letter-spacing: normal;
   line-height: 1.55;
 }
-/* Shared type scale for the public site, editor, account and workspace. */
+/* Keep the wordmark independent from interface and document typography. */
 html body {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
-html body :is(h1,h2,h3,h4,h5,h6) {
-  font-weight: 700 !important;
-  letter-spacing: 0 !important;
-}
-html body :is(h3,h4,h5,h6,legend,button,[role="button"],.mk-btn,.account-entry) {
-  font-weight: 600 !important;
+html body :is(.mk-brand,.pilot-brand,.pilot-mobile-brand,.pilot-auth-brand,.doc-brand,.invoice-art-brand) {
+  font-family: "Saira Condensed", sans-serif !important;
+  font-weight: 700;
 }
 html body :is(.mk-brand,.pilot-brand,.pilot-mobile-brand,.pilot-auth-brand) {
-  font-weight: 700;
   letter-spacing: .025em;
 }
-html body :is(button,input,select,textarea,label,p,a):lang(ar) {
+html body :is(h1,h2,h3,h4,h5,h6):not(.print-sheet *) {
+  font-family: var(--heading-font) !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+}
+html body h1:not(.print-sheet *) {
+  font-weight: 700 !important;
+}
+html body :is(legend,button,[role="button"],.mk-btn,.account-register) {
+  font-weight: 600 !important;
+}
+html body :is(input,select,textarea,table,.ov-metrics,.ov-range,.ov-status-total,.pilot-identity,.pilot-pref) {
+  font-family: var(--body-font);
+  font-variant-numeric: tabular-nums;
+}
+html body :is(input,textarea,select) { font-weight: 400; }
+html body :is(.doc-form,.pilot-auth-shell,.pilot-settings) label { font-weight: 500; }
+html body :is(.mk-desktop-links,.mk-mobile-menu,.pilot-rail,.pilot-drawer) a:not(.mk-brand,.pilot-brand,.account-register) {
+  font-weight: 500;
+}
+html body :is(button,input,select,textarea,label,p,a,dt,dd,th,td):lang(ar) {
   letter-spacing: normal;
 }
-html body :where(p,li,label,input,textarea,select):not(:lang(ar)) {
-  letter-spacing: .012em;
+html body :is(.pilot-shell,.pilot-auth-shell,.doc-form,.mk) :is(p,label):lang(ar) {
+  line-height: 1.75;
+}
+html body :is(.pilot-shell,.pilot-auth-shell) :is(h1,h2,h3):lang(ar) {
+  line-height: 1.4;
+}
+html body :is(.pilot-shell,.pilot-auth-shell,.doc-form) :is(button,input,select,textarea):lang(ar) {
+  line-height: 1.5;
 }
 ::selection {
   background: var(--gold);
